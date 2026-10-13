@@ -1,0 +1,124 @@
+.fw-shortcode-bidopenings .accordion {
+	--bs-accordion-color: #fff;
+	--bs-accordion-bg: transparent;
+	--bs-accordion-border-color: rgb(var(--bs-dark-rgb));
+	--bs-accordion-border-radius: 0;
+	--bs-accordion-inner-border-radius: 0;
+	--bs-accordion-active-color: #ff0;
+	--bs-accordion-active-bg: transparent;
+	--bs-accordion-body-padding-x: 1rem;
+	--bs-accordion-body-padding-y: 1rem;
+
+	--bs-accordion-btn-color: #fff;
+	--bs-accordion-btn-bg: #000;
+}
+.fw-shortcode-bidopenings .accordion .accordion-button {
+	font-weight: 600;
+	justify-content: center;
+	text-align: center;
+}
+.fw-shortcode-bidopenings .accordion .accordion-button:not(.collapsed) {
+	background: #000;
+}
+.fw-shortcode-bidopenings .accordion .accordion-button::after {
+	display: none;
+}
+.fw-shortcode-bidopenings .accordion .accordion-item:not(:first-of-type) {
+	border-top: rgb(var(--bs-dark-rgb)) 1px solid;
+}
+.fw-shortcode-bidopenings .accordion .accordion-button:focus {
+	box-shadow: none;
+}
+.fw-shortcode-bidopenings .bidopening-thumbnail {
+	padding-bottom: 60%;
+	overflow: hidden;
+}
+.fw-shortcode-bidopenings .thumbnail-image {
+	background: #0e0d0d;
+}
+.fw-shortcode-bidopenings .thumbnail-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.fw-shortcode-bidopenings .bidopening-item .bidopening-thumbnail .thumbnail-image,
+.fw-shortcode-bidopenings .bidopening-item .bidopening-info {
+	opacity: 0.3;
+}
+.fw-shortcode-bidopenings .bidopening-item .progressing-bar,
+.fw-shortcode-bidopenings .bidopening-item .bidopening-images,
+.fw-shortcode-bidopenings .bidopening-item .bidopening-thumbnail .bidopening-control {
+	opacity: 0.7;
+}
+.fw-shortcode-bidopenings .bidopening-item.active .progressing-bar,
+.fw-shortcode-bidopenings .bidopening-item.active .bidopening-images,
+.fw-shortcode-bidopenings .bidopening-item.active .bidopening-thumbnail .thumbnail-image,
+.fw-shortcode-bidopenings .bidopening-item.active .bidopening-thumbnail .bidopening-control,
+.fw-shortcode-bidopenings .bidopening-item.active .bidopening-info {
+	opacity: 1;
+}
+.fw-shortcode-bidopenings .bidopening-item .bidopening-thumbnail:after {
+	display: block;
+	content: "ẨN";
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	opacity: 1;
+	font-size: 40px;
+	z-index: 2;
+}
+.fw-shortcode-bidopenings .bidopening-item.active .bidopening-thumbnail:after {
+	display: none;
+}
+.fw-shortcode-bidopenings .bidopening-item.removed .bidopening {
+	border-color: #f00 !important;
+	border-width: 2px !important;
+}
+.fw-shortcode-bidopenings .bidopening-item .bidopening-toggle::before,
+.fw-shortcode-bidopenings .bidopening-item .bidopening-show::before {
+	display: inline-block;
+	font-family: 'dashicons';
+	content: "\f543";
+    line-height: 1;
+    font-weight: normal;
+    font-style: normal;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    vertical-align: top;
+}
+.fw-shortcode-bidopenings .bidopening-item.active .bidopening-show::before {
+	content: "\f460";
+}
+.fw-shortcode-bidopenings .bidopening-item .bidopening-toggle::before {
+	content: "\f335";
+}
+.fw-shortcode-bidopenings .bidopening-item.removed .bidopening-toggle::before {
+	content: "\f147";
+}
+
+.upload_images_wrap .upload_image .upload_image_preview {
+	width: 80px;
+	height: 80px;
+}
+.upload_images_wrap .upload_image .upload_image_preview img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.upload_images_wrap .upload_image .upload_image_remove {
+	cursor: pointer;
+	opacity: 0;
+	visibility: hidden;
+}
+.upload_images_wrap .upload_image:hover .upload_image_remove {
+	opacity: 1;
+	visibility: visible;
+}
+.upload_images_wrap .upload_images .ui-state-highlight {
+	width: 82px;
+	height: 82px;
+	background: #ffc107b8;
+}

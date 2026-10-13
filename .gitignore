@@ -1,0 +1,14 @@
+# Composer dependencies: cài bằng `composer install` (xem README). Không đưa vào git vì ~185 MB.
+/vendor/
+
+# Khóa service account Google Drive: TUYỆT ĐỐI không commit
+/private/
+*.pem
+*-credentials.json
+
+# Rác hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

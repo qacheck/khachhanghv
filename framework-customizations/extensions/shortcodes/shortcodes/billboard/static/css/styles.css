@@ -1,0 +1,100 @@
+.fw-shortcode-billboards .accordion {
+	--bs-accordion-color: #fff;
+	--bs-accordion-bg: transparent;
+	--bs-accordion-border-color: rgb(var(--bs-dark-rgb));
+	--bs-accordion-border-radius: 0;
+	--bs-accordion-inner-border-radius: 0;
+	--bs-accordion-active-color: #ff0;
+	--bs-accordion-active-bg: transparent;
+	--bs-accordion-body-padding-x: 1rem;
+	--bs-accordion-body-padding-y: 1rem;
+
+	--bs-accordion-btn-color: #fff;
+	--bs-accordion-btn-bg: #000;
+}
+.fw-shortcode-billboards .accordion .accordion-button {
+	font-weight: 600;
+	justify-content: center;
+	text-align: center;
+}
+.fw-shortcode-billboards .accordion .accordion-button:not(.collapsed) {
+	background: #000;
+}
+.fw-shortcode-billboards .accordion .accordion-button::after {
+	display: none;
+}
+.fw-shortcode-billboards .accordion .accordion-item:not(:first-of-type) {
+	border-top: rgb(var(--bs-dark-rgb)) 1px solid;
+}
+.fw-shortcode-billboards .accordion .accordion-button:focus {
+	box-shadow: none;
+}
+.fw-shortcode-billboards .billboard-thumbnail {
+	padding-bottom: 60%;
+	overflow: hidden;
+}
+.fw-shortcode-billboards .thumbnail-image {
+	background: #0e0d0d;
+}
+.fw-shortcode-billboards .thumbnail-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.fw-shortcode-billboards .billboard-item .billboard-thumbnail .thumbnail-image,
+.fw-shortcode-billboards .billboard-item .billboard-info {
+	opacity: 0.3;
+}
+.fw-shortcode-billboards .billboard-item .progressing-bar,
+.fw-shortcode-billboards .billboard-item .billboard-thumbnail .billboard-control {
+	opacity: 0.7;
+}
+.fw-shortcode-billboards .billboard-item.active .progressing-bar,
+.fw-shortcode-billboards .billboard-item.active .billboard-thumbnail .thumbnail-image,
+.fw-shortcode-billboards .billboard-item.active .billboard-thumbnail .billboard-control,
+.fw-shortcode-billboards .billboard-item.active .billboard-info {
+	opacity: 1;
+}
+.fw-shortcode-billboards .billboard-item .billboard-thumbnail:after {
+	display: block;
+	content: "ẨN";
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	opacity: 1;
+	font-size: 40px;
+}
+.fw-shortcode-billboards .billboard-item.active .billboard-thumbnail:after {
+	display: none;
+}
+.fw-shortcode-billboards .billboard-item.removed .billboard {
+	border-color: #f00 !important;
+	border-width: 2px !important;
+}
+.fw-shortcode-billboards .billboard-item .billboard-toggle::before,
+.fw-shortcode-billboards .billboard-item .billboard-show::before {
+	display: inline-block;
+	font-family: 'dashicons';
+	content: "\f543";
+    line-height: 1;
+    font-weight: normal;
+    font-style: normal;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    vertical-align: top;
+}
+.fw-shortcode-billboards .billboard-item.active .billboard-show::before {
+	content: "\f460";
+}
+.fw-shortcode-billboards .billboard-item .billboard-toggle::before {
+	content: "\f335";
+}
+.fw-shortcode-billboards .billboard-item.removed .billboard-toggle::before {
+	content: "\f147";
+}
+table.billboard-data tr td:first-child {
+	white-space: nowrap;
+}

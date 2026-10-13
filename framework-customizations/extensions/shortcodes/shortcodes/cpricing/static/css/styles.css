@@ -1,0 +1,105 @@
+.fw-shortcode-cpricings .accordion {
+	--bs-accordion-color: #fff;
+	--bs-accordion-bg: transparent;
+	--bs-accordion-border-color: rgb(var(--bs-dark-rgb));
+	--bs-accordion-border-radius: 0;
+	--bs-accordion-inner-border-radius: 0;
+	--bs-accordion-active-color: #ff0;
+	--bs-accordion-active-bg: transparent;
+	--bs-accordion-body-padding-x: 1rem;
+	--bs-accordion-body-padding-y: 1rem;
+
+	--bs-accordion-btn-color: #fff;
+	--bs-accordion-btn-bg: #000;
+}
+.fw-shortcode-cpricings .accordion .accordion-button {
+	font-weight: 600;
+	justify-content: center;
+	text-align: center;
+}
+.fw-shortcode-cpricings .accordion .accordion-button:not(.collapsed) {
+	background: #000;
+}
+.fw-shortcode-cpricings .accordion .accordion-button::after {
+	display: none;
+}
+.fw-shortcode-cpricings .accordion .accordion-item:not(:first-of-type) {
+	border-top: rgb(var(--bs-dark-rgb)) 1px solid;
+}
+.fw-shortcode-cpricings .accordion .accordion-button:focus {
+	box-shadow: none;
+}
+.fw-shortcode-cpricings .cpricing-thumbnail {
+	padding-bottom: 60%;
+	overflow: hidden;
+}
+.fw-shortcode-cpricings .thumbnail-image {
+	background: #0e0d0d;
+}
+.fw-shortcode-cpricings .thumbnail-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.fw-shortcode-cpricings .cpricing-item .cpricing-thumbnail .thumbnail-image,
+.fw-shortcode-cpricings .cpricing-item .cpricing-info {
+	opacity: 0.3;
+}
+.fw-shortcode-cpricings .cpricing-item .arrange-item,
+.fw-shortcode-cpricings .cpricing-item .cpricing-images,
+.fw-shortcode-cpricings .cpricing-item .progressing-bar,
+.fw-shortcode-cpricings .cpricing-item .cpricing-thumbnail .cpricing-control {
+	opacity: 0.7;
+}
+.fw-shortcode-cpricings .cpricing-item.active .arrange-item,
+.fw-shortcode-cpricings .cpricing-item.active .cpricing-images,
+.fw-shortcode-cpricings .cpricing-item.active .progressing-bar,
+.fw-shortcode-cpricings .cpricing-item.active .cpricing-thumbnail .thumbnail-image,
+.fw-shortcode-cpricings .cpricing-item.active .cpricing-thumbnail .cpricing-control,
+.fw-shortcode-cpricings .cpricing-item.active .cpricing-info {
+	opacity: 1;
+}
+.fw-shortcode-cpricings .cpricing-item .cpricing-thumbnail:after {
+	display: block;
+	content: "ẨN";
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	opacity: 1;
+	font-size: 40px;
+	z-index: 2;
+}
+.fw-shortcode-cpricings .cpricing-item.active .cpricing-thumbnail:after {
+	display: none;
+}
+.fw-shortcode-cpricings .cpricing-item.removed .cpricing {
+	border-color: #f00 !important;
+	border-width: 2px !important;
+}
+.fw-shortcode-cpricings .cpricing-item .cpricing-toggle::before,
+.fw-shortcode-cpricings .cpricing-item .cpricing-hide::before {
+	display: inline-block;
+	font-family: 'dashicons';
+	content: "\f543";
+    line-height: 1;
+    font-weight: normal;
+    font-style: normal;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    vertical-align: top;
+}
+.fw-shortcode-cpricings .cpricing-item.active .cpricing-hide::before {
+	content: "\f460";
+}
+.fw-shortcode-cpricings .cpricing-item .cpricing-toggle::before {
+	content: "\f335";
+}
+.fw-shortcode-cpricings .cpricing-item.removed .cpricing-toggle::before {
+	content: "\f147";
+}
+table.cpricing-data tr td:first-child {
+	white-space: nowrap;
+}

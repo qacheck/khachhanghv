@@ -1,0 +1,78 @@
+<?php
+namespace HomeViet;
+
+class Theme {
+
+	private static $instance = null;
+
+	private function __construct() {
+
+		include_once THEME_DIR.'/inc/class-authentication.php';
+	
+		include_once THEME_DIR.'/inc/global-functions.php';
+		include_once THEME_DIR.'/inc/unyson/class-unyson.php';
+		include_once THEME_DIR.'/inc/class-api.php';
+		include_once THEME_DIR.'/inc/admin/class-admin.php';
+
+		include_once THEME_DIR.'/inc/class-custom-types.php';
+		//include_once THEME_DIR.'/inc/class-background-process.php';
+		include_once THEME_DIR.'/inc/class-scheduler.php';
+
+		if(class_exists('\\FileBird\\Plugin')) {
+			include_once THEME_DIR.'/inc/filebird/class-filebird.php';
+		}
+
+		if(defined('CUSTOMTAXORDER_VER')) {
+			include_once THEME_DIR.'/inc/custom-taxonomy-order-ne/custom-taxonomy-order-ne.php';
+		}
+		
+		if(unyson_exists()) {
+
+			include_once THEME_DIR.'/inc/class-common.php';
+			include_once THEME_DIR.'/inc/class-template-tags.php';
+			include_once THEME_DIR.'/inc/class-setup.php';
+			include_once THEME_DIR.'/inc/class-query.php';
+			include_once THEME_DIR.'/inc/class-assets.php';
+			include_once THEME_DIR.'/inc/class-ajax.php';
+			include_once THEME_DIR.'/inc/class-head.php';
+			include_once THEME_DIR.'/inc/class-body.php';
+			include_once THEME_DIR.'/inc/class-header.php';
+			include_once THEME_DIR.'/inc/class-footer.php';
+
+		}
+
+		add_action('after_switch_theme', [$this, 'theme_activation']);
+		add_action('switch_theme', [$this, 'theme_deactivation']);
+
+		// add_action('after_setup_theme', [$this, 'theme_deactivation']);
+		// add_action('after_setup_theme', [$this, 'theme_activation']);
+	}
+
+	public function theme_activation() {
+		add_role(
+			'manager', // Slug của quyền (viết thường, không dấu, không khoảng trắng)
+			'Thành viên quản lý', // Tên hiển thị của quyền trong trang Admin
+			array(
+				'level_0'         => true,
+				'read'         => true,
+				'copy_posts'         => true,
+				'edit_posts'         => true,
+				'manage_categories'         => true,
+				//'upload_files' => true,  // Cho phép tải lên tệp tin/hình ảnh
+			)
+		);
+	}
+
+	public function theme_deactivation() {
+		remove_role( 'manager' );
+	}
+
+	public static function instance() {
+		if(empty(self::$instance))
+			self::$instance = new self;
+
+		return self::$instance;
+	}
+
+}
+

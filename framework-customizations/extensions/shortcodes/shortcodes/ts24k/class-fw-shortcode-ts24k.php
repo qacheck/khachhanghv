@@ -1,0 +1,837 @@
+<?php if (!defined('FW')) die('Forbidden');
+
+class FW_Shortcode_Ts24k extends FW_Shortcode
+{
+	public $default = [
+		'content'=>'',
+		'proc1_label'=>'',
+		'proc1'=>'',
+		'proc2_label'=>'',
+		'proc2'=>'',
+		'proc3_label'=>'',
+		'proc3'=>'',
+		'proc4_label'=>'',
+		'proc4'=>'',
+		'phone'=>'',
+		'note'=>'',
+		'zalo'=>'',
+		'url'=>'',
+		'file1'=>'',
+		'file2'=>'',
+		'file3'=>'',
+		'file4'=>'',
+		'file5'=>'',
+	];
+
+	public function _init()
+	{
+		add_action( 'wp_footer', [$this, 'edit_modal'] );
+
+		add_action( 'rest_api_init', [$this, 'rest_api_init'] );
+	}
+
+	public function rest_api_init() {
+
+		register_rest_route('theme-api/v1', '/ts24k/edit-form', [
+			'methods' => WP_REST_Server::READABLE,
+			'callback' => [$this, 'get_edit_form'],
+			'permission_callback' => [$this, 'check_permission'],
+			'args' => [ // làm sạch tham số
+				'ts24k' => [
+					'required'          => true,
+					'validate_callback' => function($param) {
+						return is_numeric($param);
+					},
+					'sanitize_callback' => 'absint',
+				]
+			]
+		]);
+
+		register_rest_route('theme-api/v1', '/ts24k/get-info', [
+			'methods' => WP_REST_Server::READABLE,
+			'callback' => [$this, 'get_info'],
+			'permission_callback' => [$this, 'check_permission'],
+			'args' => [ // làm sạch tham số
+				'ts24k' => [
+					'required'          => true,
+					'validate_callback' => function($param) {
+						return is_numeric($param);
+					},
+					'sanitize_callback' => 'absint',
+				]
+			]
+		]);
+
+		register_rest_route('theme-api/v1', '/ts24k/update', [
+			'methods' => WP_REST_Server::CREATABLE,
+			'callback' => [$this, 'update_ts24k'],
+			'permission_callback' => [$this, 'check_permission'],
+		]);
+
+		register_rest_route('theme-api/v1', '/ts24k/toggle-hide', [
+			'methods' => WP_REST_Server::CREATABLE,
+			'callback' => [$this, 'ts24k_toggle_hide'],
+			'permission_callback' => [$this, 'check_permission'],
+			'args' => [ // làm sạch tham số
+				'ts24k' => [
+					'required'          => true,
+					'validate_callback' => function($param) {
+						return is_numeric($param);
+					},
+					'sanitize_callback' => 'absint',
+				]
+			]
+		]);
+
+		register_rest_route('theme-api/v1', '/ts24k/toggle', [
+			'methods' => WP_REST_Server::CREATABLE,
+			'callback' => [$this, 'ts24k_toggle'],
+			'permission_callback' => [$this, 'check_permission'],
+			'args' => [ // làm sạch tham số
+				'ts24k' => [
+					'required'          => true,
+					'validate_callback' => function($param) {
+						return is_numeric($param);
+					},
+					'sanitize_callback' => 'absint',
+				]
+			]
+		]);
+
+		register_rest_route('theme-api/v1', '/ts24k/sort', [
+			'methods' => WP_REST_Server::CREATABLE,
+			'callback' => [$this, 'sort'],
+			'permission_callback' => [$this, 'check_permission'],
+			'args' => [ // làm sạch tham số
+				'ids' => [
+					'required'          => true,
+					'validate_callback' => function($param) {
+						return is_array($param); // Bắt buộc phải là số
+					},
+					'sanitize_callback' => [$this, 'sanitize_ids'], //
+				]
+			]
+		]);
+
+		register_rest_route('theme-api/v1', '/ts24k/arrange-item', [
+			'methods' => 'POST',
+			'callback' => [$this, 'arrange_item'],
+			'permission_callback' => [$this, 'check_permission'],
+			'args' => [ // làm sạch tham số
+				'id' => [
+					'required'          => true,
+					'validate_callback' => function($param) {
+						return is_numeric($param);
+					},
+					'sanitize_callback' => 'absint',
+				],
+				'ids' => [
+					'required'          => true,
+					'validate_callback' => function($param) {
+						return is_array($param);
+					},
+					'sanitize_callback' => [$this, 'sanitize_ids'],
+				],
+				'direction' => [
+					'required'          => true,
+					'validate_callback' => function($param) {
+						return in_array($param, ['start', 'end']);
+					},
+					'sanitize_callback' => 'sanitize_key',
+				]
+			]
+		]);
+	}
+
+	public function arrange_item( \WP_REST_Request $request ) {
+		$id = $request->get_param('id');
+		$ids = $request->get_param('ids');
+		$direction = $request->get_param('direction');
+
+		$ts24k = get_post( $id );
+
+		if(!($ts24k instanceof \WP_Post)) {
+			return new WP_Error(
+				'rest_ts24k_incorrect',
+				'Phần tử không hợp lệ.',
+				array('status' => 404)
+			);
+		}
+
+		unset($ids[array_search($id, $ids)]);
+
+		if($direction=='start') {
+			array_unshift($ids, $id);
+		} elseif ($direction=='end') {
+			array_push($ids, $id);
+		}
+
+		//debug_log($ids);
+
+		foreach($ids as $i => $ID) {
+			wp_update_post( ['ID' => $ID, 'menu_order' => $i] );
+		} 
+
+		$response = [
+			'success' => true,
+			'message' => 'Đã sắp xếp',
+			'data'    => [
+				'ids' => $ids
+			],
+		];
+
+		// 4. Trả về kết quả thành công chuẩn RESTful JSON
+		return new WP_REST_Response(
+			$response,
+			200
+		);
+	}
+
+	public function sort( \WP_REST_Request $request ) {
+		$ids = ($request->has_param('ids'))?$request->get_param('ids'):[];
+
+		if (empty($ids)) {
+			return new WP_Error(
+				'rest_items_is_empty',
+				'Không có danh sách cần sắp xếp.',
+				array('status' => 404)
+			);
+		}
+
+		foreach ($ids as $index => $id) {
+			wp_update_post( ['ID' => $id, 'menu_order' => $index] );
+		}
+
+		// 4. Trả về kết quả thành công chuẩn RESTful JSON
+		return new WP_REST_Response(
+			[
+				'success' => true,
+				'message' => 'Kết quả đã sẵn sàng',
+				'data'    => [],
+			],
+			200
+		);
+	}
+
+	public function sanitize_ids($ids) {
+		return array_map('absint', $ids);
+	}
+
+	public function ts24k_toggle(\WP_REST_Request $request) {
+		$ts24k = $request->has_param('ts24k')?absint($request->get_param('ts24k')):0;
+
+		$ts24k_post = get_post($ts24k);
+
+		if (!$ts24k_post || $ts24k_post->post_type !== 'ts24k') {
+			return new WP_Error(
+				'rest_ts24k_not_found',
+				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
+				array('status' => 404)
+			);
+		}
+
+		$response = 0;
+		
+		$ts24k_removed = get_post_meta( $ts24k, '_ts24k_removed', true );
+
+		if($ts24k_removed=='yes') {
+			$ts24k_removed = 'no';
+			$response = -1;
+		} else {
+			$ts24k_removed = 'yes';
+			$response = 1;
+		}
+
+		update_post_meta($ts24k, '_ts24k_removed', $ts24k_removed);
+		
+		return new \WP_REST_Response(
+			[
+				'success' => true,
+				'message' => 'Kết quả đã sẵn sàng',
+				'data'    => [
+					'status' => $response
+				],
+			],
+			200
+		);
+	}
+
+	public function ts24k_toggle_hide(\WP_REST_Request $request) {
+		$ts24k = $request->has_param('ts24k')?absint($request->get_param('ts24k')):0;
+
+		$ts24k_post = get_post($ts24k);
+
+		if (!$ts24k_post || $ts24k_post->post_type !== 'ts24k') {
+			return new WP_Error(
+				'rest_ts24k_not_found',
+				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
+				array('status' => 404)
+			);
+		}
+
+		$response = 0;
+		
+		$ts24k_hide = get_post_meta( $ts24k, '_ts24k_hide', true );
+
+		if($ts24k_hide=='no') {
+			$ts24k_hide = 'yes';
+			$response = 1;
+		} else {
+			$ts24k_hide = 'no';
+			$response = -1;
+		}
+
+		update_post_meta($ts24k, '_ts24k_hide', $ts24k_hide);
+		
+		return new \WP_REST_Response(
+			[
+				'success' => true,
+				'message' => 'Kết quả đã sẵn sàng',
+				'data'    => [
+					'status' => $response
+				],
+			],
+			200
+		);
+	}
+
+	public function update_ts24k(\WP_REST_Request $request) {
+		$ts24k = $request->has_param('ts24k')?absint($request->get_param('ts24k')):0;
+
+		$ts24k_post = get_post($ts24k);
+
+		if (!$ts24k_post || $ts24k_post->post_type !== 'ts24k') {
+			return new WP_Error(
+				'rest_ts24k_not_found',
+				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
+				array('status' => 404)
+			);
+		}
+
+		$ts24k_content = $request->has_param('ts24k_content')?wp_kses_post($request->get_param('ts24k_content')):'';
+		$ts24k_proc1_label = $request->has_param('ts24k_proc1_label')?sanitize_text_field($request->get_param('ts24k_proc1_label')):'';
+		$ts24k_proc1 = $request->has_param('ts24k_proc1')?sanitize_text_field($request->get_param('ts24k_proc1')):'';
+		$ts24k_proc2_label = $request->has_param('ts24k_proc2_label')?sanitize_text_field($request->get_param('ts24k_proc2_label')):'';
+		$ts24k_proc2 = $request->has_param('ts24k_proc2')?sanitize_text_field($request->get_param('ts24k_proc2')):'';
+		$ts24k_proc3_label = $request->has_param('ts24k_proc3_label')?sanitize_text_field($request->get_param('ts24k_proc3_label')):'';
+		$ts24k_proc3 = $request->has_param('ts24k_proc3')?sanitize_text_field($request->get_param('ts24k_proc3')):'';
+		$ts24k_proc4_label = $request->has_param('ts24k_proc4_label')?sanitize_text_field($request->get_param('ts24k_proc4_label')):'';
+		$ts24k_proc4 = $request->has_param('ts24k_proc4')?sanitize_text_field($request->get_param('ts24k_proc4')):'';
+		$ts24k_phone = $request->has_param('ts24k_phone')?sanitize_text_field($request->get_param('ts24k_phone')):'';
+		$ts24k_note = $request->has_param('ts24k_note')?sanitize_text_field($request->get_param('ts24k_note')):'';
+		$ts24k_zalo = $request->has_param('ts24k_zalo')?sanitize_text_field($request->get_param('ts24k_zalo')):'';
+		$ts24k_url = $request->has_param('ts24k_url')?sanitize_text_field($request->get_param('ts24k_url')):'';
+		$ts24k_file1 = $request->has_param('ts24k_file1')?absint($request->get_param('ts24k_file1')):'';
+		$ts24k_file2 = $request->has_param('ts24k_file2')?absint($request->get_param('ts24k_file2')):'';
+		$ts24k_file3 = $request->has_param('ts24k_file3')?absint($request->get_param('ts24k_file3')):'';
+		$ts24k_file4 = $request->has_param('ts24k_file4')?absint($request->get_param('ts24k_file4')):'';
+		$ts24k_file5 = $request->has_param('ts24k_file5')?absint($request->get_param('ts24k_file5')):'';
+
+		$new_ts24k_data = [
+			'content' => $ts24k_content,
+			'proc1_label' => $ts24k_proc1_label,
+			'proc1' => $ts24k_proc1,
+			'proc2_label' => $ts24k_proc2_label,
+			'proc2' => $ts24k_proc2,
+			'proc3_label' => $ts24k_proc3_label,
+			'proc3' => $ts24k_proc3,
+			'proc4_label' => $ts24k_proc4_label,
+			'proc4' => $ts24k_proc4,
+			'phone' => $ts24k_phone,
+			'note' => $ts24k_note,
+			'zalo' => $ts24k_zalo,
+			'url' => $ts24k_url,
+			'file1' => $ts24k_file1,
+			'file2' => $ts24k_file2,
+			'file3' => $ts24k_file3,
+			'file4' => $ts24k_file4,
+			'file5' => $ts24k_file5,
+		];
+
+		$this->set_data($ts24k, $new_ts24k_data);
+
+		return new WP_REST_Response(
+			[
+				'success' => true,
+				'message' => 'Kết quả đã sẵn sàng',
+				'data'    => [
+					'msg' => '<p class="text-success">Đã lưu</p>'
+				],
+			],
+			200
+		);
+	}
+
+	public function get_info(\WP_REST_Request $request) {
+		$ts24k = $request->get_param('ts24k');
+
+		$ts24k_post = get_post($ts24k);
+
+		if (!$ts24k_post || $ts24k_post->post_type !== 'ts24k') {
+			return new WP_Error(
+				'rest_ts24k_not_found',
+				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
+				array('status' => 404)
+			);
+		}
+
+		$response = [
+			'content' => '',
+			'info' => '',
+			'zalo' => '',
+			'proc1' => '',
+			'proc2' => '',
+			'proc3' => '',
+			'proc4' => '',
+		];
+		
+		$default = $this->get_default_data($ts24k);
+
+		$ts24k_data = $this->get_data($ts24k);
+
+		$default_files = [];
+
+		if($default['file1']) $default_files['file1'] = $default['file1'];
+		if($default['file2']) $default_files['file2'] = $default['file2'];
+		if($default['file3']) $default_files['file3'] = $default['file3'];
+		if($default['file4']) $default_files['file4'] = $default['file4'];
+		if($default['file5']) $default_files['file5'] = $default['file5'];
+
+		$response['zalo'] = ($ts24k_data['zalo'])?'<a class="btn btn-sm btn-danger btn-shadow fw-bold ms-1" href="'.esc_url($ts24k_data['zalo']).'" target="_blank">Zalo</a>':'';
+		$response['zalo'] .= ($default['zalo'])?'<a class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" href="'.esc_url($default['zalo']).'" target="_blank">Zalo</a>':'';
+		
+		$response['proc1'] = (isset($ts24k_data['proc1']) && $ts24k_data['proc1']!='')?'<div class="bg-danger" title="'.esc_attr($ts24k_data['proc1_label']).'">'.esc_html(date('d/m', strtotime($ts24k_data['proc1']))).'</div>':'';
+		$response['proc2'] = (isset($ts24k_data['proc2']) && $ts24k_data['proc2']!='')?'<div class="bg-danger" title="'.esc_attr($ts24k_data['proc2_label']).'">'.esc_html(date('d/m', strtotime($ts24k_data['proc2']))).'</div>':'';
+		$response['proc3'] = (isset($ts24k_data['proc3']) && $ts24k_data['proc3']!='')?'<div class="bg-danger" title="'.esc_attr($ts24k_data['proc3_label']).'">'.esc_html(date('d/m', strtotime($ts24k_data['proc3']))).'</div>':'';
+		$response['proc4'] = (isset($ts24k_data['proc4']) && $ts24k_data['proc4']!='')?'<div class="bg-danger" title="'.esc_attr($ts24k_data['proc4_label']).'">'.esc_html(date('d/m', strtotime($ts24k_data['proc4']))).'</div>':'';
+
+		ob_start();
+		
+		if($ts24k_data['content']!='') {
+			$content = '<div class="copy-text">'.wp_format_content($ts24k_data['content']).'</div><div class="text-end mb-3"><a class="zalo-copy btn btn-sm btn-primary" href="#">Copy</a></div>';
+			?>
+			<button type="button" class="btn-shadow btn btn-sm btn-danger fw-bold me-1" data-bs-toggle="popover" data-bs-title="Nội dung áp dụng" data-bs-content="<?=esc_attr($content)?>" data-bs-html="true" data-bs-sanitize="false">ÁP DỤNG</button>
+			<?php
+		}
+
+		$response['content'] = ob_get_clean();
+
+		ob_start();
+		?>
+		<div class="ts24k-title pt-3 mb-2 fs-5 text-green text-uppercase">
+			<?php echo esc_html(get_the_title( $ts24k )); ?>
+		</div>
+
+		<?php
+		if($default['phone']) {
+			$phone_number_2 = sanitize_phone_number($default['phone']);
+			?>
+			<div class="ts24k-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
+				<span class="text-yellow fw-bold"><?php echo esc_html($default['phone']); ?></span>
+				<?php
+				if($phone_number_2!='') {
+					?>
+					<a href="<?=esc_url(zalo_chat_url($phone_number_2))?>" class="btn btn-sm btn-warning ms-2" target="_blank">Zalo</a>
+					<?php
+				}
+				?>
+			</div>
+			<?php
+		}
+		?>
+
+		<?php
+		if($ts24k_data['phone']) {
+			$phone_number_2 = sanitize_phone_number($ts24k_data['phone']);
+			?>
+			<div class="ts24k-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
+				<span class="text-red fw-bold"><?php echo esc_html($ts24k_data['phone']); ?></span>
+				<?php
+				if($phone_number_2!='') {
+					?>
+					<a href="<?=esc_url(zalo_chat_url($phone_number_2))?>" class="btn btn-sm btn-warning ms-2" target="_blank">Zalo</a>
+					<?php
+				}
+				?>
+			</div>
+			<?php
+		}
+		?>
+
+		<?php
+		if($default['note']) {
+		?>
+		<div class="ts24k-note mt-2">
+			<div class="text-yellow fw-bold"><?php echo esc_html($default['note']); ?></div>
+		</div>
+		<?php
+		}
+		?>
+
+		<?php
+		if($ts24k_data['note']) {
+		?>
+		<div class="ts24k-note mt-2">
+			<div class="text-red fw-bold"><?php echo esc_html($ts24k_data['note']); ?></div>
+		</div>
+		<?php
+		}
+		?>
+
+		<?php if($default_files) { ?>
+		<div class="d-flex flex-wrap justify-content-center ts24k-files mt-2">
+			<?php
+			if(isset($default_files['file1'])) {
+				$file_url = wp_get_attachment_url($default_files['file1']['attachment_id']);
+				?>
+				<a class="btn btn-sm btn-primary my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 1</a>
+				<?php
+			}
+			if(isset($default_files['file2'])) {
+				$file_url = wp_get_attachment_url($default_files['file2']['attachment_id']);
+				?>
+				<a class="btn btn-sm btn-primary my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 2</a>
+				<?php
+			}
+			if(isset($default_files['file3'])) {
+				$file_url = wp_get_attachment_url($default_files['file3']['attachment_id']);
+				?>
+				<a class="btn btn-sm btn-primary my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 3</a>
+				<?php
+			}
+			if(isset($default_files['file4'])) {
+				$file_url = wp_get_attachment_url($default_files['file4']['attachment_id']);
+				?>
+				<a class="btn btn-sm btn-primary my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 4</a>
+				<?php
+			}
+			if(isset($default_files['file5'])) {
+				$file_url = wp_get_attachment_url($default_files['file5']['attachment_id']);
+				?>
+				<a class="btn btn-sm btn-primary my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 5</a>
+				<?php
+			}
+			?>
+		</div>
+		<?php } ?>
+
+		<?php if($ts24k_data['file1'] || $ts24k_data['file2'] || $ts24k_data['file3'] || $ts24k_data['file4'] || $ts24k_data['file5']) { ?>
+		<div class="d-flex flex-wrap justify-content-center ts24k-files mt-2">
+			<?php
+			if($ts24k_data['file1']) {
+				$file_url = wp_get_attachment_url($ts24k_data['file1']);
+				?>
+				<a class="btn btn-sm btn-danger my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 1</a>
+				<?php
+			}
+			if($ts24k_data['file2']) {
+				$file_url = wp_get_attachment_url($ts24k_data['file2']);
+				?>
+				<a class="btn btn-sm btn-danger my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 2</a>
+				<?php
+			}
+			if($ts24k_data['file3']) {
+				$file_url = wp_get_attachment_url($ts24k_data['file3']);
+				?>
+				<a class="btn btn-sm btn-danger my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 3</a>
+				<?php
+			}
+			if($ts24k_data['file4']) {
+				$file_url = wp_get_attachment_url($ts24k_data['file4']);
+				?>
+				<a class="btn btn-sm btn-danger my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 4</a>
+				<?php
+			}
+			if($ts24k_data['file5']) {
+				$file_url = wp_get_attachment_url($ts24k_data['file5']);
+				?>
+				<a class="btn btn-sm btn-danger my-1 mx-1" href="<?=esc_url($file_url)?>" target="_blank">File 5</a>
+				<?php
+			}
+			?>
+		</div>
+		<?php } ?>
+
+		<div class="d-flex flex-wrap justify-content-center ts24k-urls mt-2">
+			<?php
+			if($ts24k_data['url']) {
+				?>
+				<a class="btn btn-sm btn-danger my-1 mx-1" href="<?=esc_url($ts24k_data['url'])?>" target="_blank">Link dữ liệu</a>
+				<?php
+			}
+			?>
+		</div>
+		<?php
+		$response['info'] = ob_get_clean();
+
+		return new \WP_REST_Response(
+			[
+				'success' => true,
+				'message' => 'Kết quả đã sẵn sàng',
+				'data'    => $response,
+			],
+			200
+		);
+	}
+
+	public function get_edit_form(\WP_REST_Request $request) {
+
+		$ts24k = $request->get_param('ts24k');
+
+		$ts24k_post = get_post($ts24k);
+
+		if (!$ts24k_post || $ts24k_post->post_type !== 'ts24k') {
+			return new WP_Error(
+				'rest_ts24k_not_found',
+				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
+				array('status' => 404)
+			);
+		}
+
+		$ts24k_data = $this->get_data($ts24k);
+		
+		ob_start();
+		?>
+		<form id="frm-edit-ts24k" method="POST" action="">
+			<input type="hidden" id="ts24k" name="ts24k" value="<?=$ts24k?>">
+			<div class="row">
+				<div class="col-lg-7">
+					<div class="h-100">
+						<div class="mb-3 sticky-top">
+							Nội dung áp dụng
+							<?php
+							$settings = [
+								'media_buttons' => false,
+								'teeny'         => false,
+								'quicktags'     => false,
+								'editor_height' => '560',
+								'tinymce'       => [
+									'toolbar1' => 'bold,italic,underline,alignleft,aligncenter,alignright,alignjustify,link,unlink,bullist,numlist,undo,redo,fullscreen',
+									'toolbar2' => 'fontsizeselect,forecolor,pastetext,removeformat,charmap',
+									'content_style' => 'body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; }',
+									'fontsize_formats' => "8px 10px 12px 14px 16px 18px 20px 22px 24px 26px 28px 30px 32px 34px 36px 38px 40px 48px"
+								]
+							];
+							wp_editor( $ts24k_data['content'], 'ts24k_content', $settings);
+							?>
+							<input type="hidden" id="ts24k_content_settings" value="<?=esc_attr(json_encode($settings))?>">
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-5 pb-3">
+					<div class="h-100">
+						<div class="sticky-top">
+							<div class="mb-3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($ts24k_data['proc1_label']!='')?esc_html($ts24k_data['proc1_label']):''; ?>" name="ts24k_proc1_label" id="ts24k_proc1_label" placeholder="Ghi chú ngày 1">
+								<input class="form-control" type="date" value="<?php echo ($ts24k_data['proc1']!='')?esc_html(date('Y-m-d', strtotime($ts24k_data['proc1']))):''; ?>" name="ts24k_proc1" id="ts24k_proc1">
+							</div>
+							<div class="mb-3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($ts24k_data['proc2_label']!='')?esc_html($ts24k_data['proc2_label']):''; ?>" name="ts24k_proc2_label" id="ts24k_proc2_label" placeholder="Ghi chú ngày 2">
+								<input class="form-control" type="date" value="<?php echo ($ts24k_data['proc2']!='')?esc_html(date('Y-m-d', strtotime($ts24k_data['proc2']))):''; ?>" name="ts24k_proc2" id="ts24k_proc2">
+							</div>
+							<div class="mb-3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($ts24k_data['proc3_label']!='')?esc_html($ts24k_data['proc3_label']):''; ?>" name="ts24k_proc3_label" id="ts24k_proc3_label" placeholder="Ghi chú ngày 3">
+								<input class="form-control" type="date" value="<?php echo ($ts24k_data['proc3']!='')?esc_html(date('Y-m-d', strtotime($ts24k_data['proc3']))):''; ?>" name="ts24k_proc3" id="ts24k_proc3">
+							</div>
+							<div class="mb-3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($ts24k_data['proc4_label']!='')?esc_html($ts24k_data['proc4_label']):''; ?>" name="ts24k_proc4_label" id="ts24k_proc4_label" placeholder="Ghi chú ngày 4">
+								<input class="form-control" type="date" value="<?php echo ($ts24k_data['proc4']!='')?esc_html(date('Y-m-d', strtotime($ts24k_data['proc4']))):''; ?>" name="ts24k_proc4" id="ts24k_proc4">
+							</div>
+							<div class="mb-3">
+								Số điện thoại
+								<input type="text" id="ts24k_phone" name="ts24k_phone" class="form-control" value="<?php echo esc_attr($ts24k_data['phone']); ?>">
+							</div>
+							<div class="mb-3">
+								Ghi chú
+								<input type="text" id="ts24k_note" name="ts24k_note" class="form-control" value="<?php echo esc_attr($ts24k_data['note']); ?>">
+							</div>
+							<div class="mb-3">
+								Link nhóm zalo
+								<input type="text" id="ts24k_zalo" name="ts24k_zalo" class="form-control" value="<?php echo esc_attr($ts24k_data['zalo']); ?>">
+							</div>
+							<div class="mb-3">
+								Link dữ liệu
+								<input type="text" id="ts24k_url" name="ts24k_url" class="form-control" value="<?php echo esc_attr($ts24k_data['url']); ?>">
+							</div>
+							<div class="mb-3">
+								File 1
+								<div class="ts24k-file-upload-wrap d-flex border p-1">
+									<input type="hidden" class="ts24k_file" name="ts24k_file1" value="<?php echo ($ts24k_data['file1'])?absint($ts24k_data['file1']):''; ?>">
+									<div class="flex-grow-1 file_preview">
+										<div class="d-flex align-items-start flex-wrap">
+											<span class="filename">
+											<?php
+											if($ts24k_data['file1']) {
+												echo esc_html(basename(wp_get_attachment_url($ts24k_data['file1'])));
+											}
+											?>
+											</span>
+											<a href="#" class="fileremove text-red ms-2<?php echo ($ts24k_data['file1'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
+										</div>
+									</div>
+									<div class=""><button type="button" class="btn btn-sm btn-danger ts24k_file_upload_button text-nowrap">Tải lên</button></div>
+								</div>
+								
+							</div>
+							<div class="mb-3">
+								File 2
+								<div class="ts24k-file-upload-wrap d-flex border p-1">
+									<input type="hidden" class="ts24k_file" name="ts24k_file2" value="<?php echo ($ts24k_data['file2'])?absint($ts24k_data['file2']):''; ?>">
+									<div class="flex-grow-1 file_preview">
+										<div class="d-flex align-items-start flex-wrap">
+											<span class="filename">
+											<?php
+											if($ts24k_data['file2']) {
+												echo esc_html(basename(wp_get_attachment_url($ts24k_data['file2'])));
+											}
+											?>
+											</span>
+											<a href="#" class="fileremove text-red ms-2<?php echo ($ts24k_data['file2'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
+										</div>
+									</div>
+									<div class=""><button type="button" class="btn btn-sm btn-danger ts24k_file_upload_button text-nowrap">Tải lên</button></div>
+								</div>
+								
+							</div>
+							<div class="mb-3">
+								File 3
+								<div class="ts24k-file-upload-wrap d-flex border p-1">
+									<input type="hidden" class="ts24k_file" name="ts24k_file3" value="<?php echo ($ts24k_data['file3'])?absint($ts24k_data['file3']):''; ?>">
+									<div class="flex-grow-1 file_preview">
+										<div class="d-flex align-items-start flex-wrap">
+											<span class="filename">
+											<?php
+											if($ts24k_data['file3']) {
+												echo esc_html(basename(wp_get_attachment_url($ts24k_data['file3'])));
+											}
+											?>
+											</span>
+											<a href="#" class="fileremove text-red ms-2<?php echo ($ts24k_data['file3'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
+										</div>
+									</div>
+									<div class=""><button type="button" class="btn btn-sm btn-danger ts24k_file_upload_button text-nowrap">Tải lên</button></div>
+								</div>
+								
+							</div>
+							<div class="mb-3">
+								File 4
+								<div class="ts24k-file-upload-wrap d-flex border p-1">
+									<input type="hidden" class="ts24k_file" name="ts24k_file4" value="<?php echo ($ts24k_data['file4'])?absint($ts24k_data['file4']):''; ?>">
+									<div class="flex-grow-1 file_preview">
+										<div class="d-flex align-items-start flex-wrap">
+											<span class="filename">
+											<?php
+											if($ts24k_data['file4']) {
+												echo esc_html(basename(wp_get_attachment_url($ts24k_data['file4'])));
+											}
+											?>
+											</span>
+											<a href="#" class="fileremove text-red ms-2<?php echo ($ts24k_data['file4'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
+										</div>
+									</div>
+									<div class=""><button type="button" class="btn btn-sm btn-danger ts24k_file_upload_button text-nowrap">Tải lên</button></div>
+								</div>
+								
+							</div>
+							<div class="mb-3">
+								File 5
+								<div class="ts24k-file-upload-wrap d-flex border p-1">
+									<input type="hidden" class="ts24k_file" name="ts24k_file5" value="<?php echo ($ts24k_data['file5'])?absint($ts24k_data['file5']):''; ?>">
+									<div class="flex-grow-1 file_preview">
+										<div class="d-flex align-items-start flex-wrap">
+											<span class="filename">
+											<?php
+											if($ts24k_data['file5']) {
+												echo esc_html(basename(wp_get_attachment_url($ts24k_data['file5'])));
+											}
+											?>
+											</span>
+											<a href="#" class="fileremove text-red ms-2<?php echo ($ts24k_data['file5'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
+										</div>
+									</div>
+									<div class=""><button type="button" class="btn btn-sm btn-danger ts24k_file_upload_button text-nowrap">Tải lên</button></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="edit-ts24k-response" class="text-center"></div>
+			<div class="mb-3">
+				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-ts24k-submit">Lưu lại</button>
+			</div>
+		</form>
+		<?php
+		$form = ob_get_clean();
+
+		return new \WP_REST_Response(
+			[
+				'success' => true,
+				'message' => 'Kết quả đã sẵn sàng',
+				'data'    => [
+					'form' => $form
+				],
+			],
+			200
+		);
+	}
+
+	public function check_permission( \WP_REST_Request $request ) {
+		// 1. Kiểm tra đăng nhập trước
+		if (!is_user_logged_in()) {
+			return new WP_Error('rest_forbidden', 'Bạn phải đăng nhập trước.', array('status' => 401));
+		}
+
+		// 4. Quyền đặc cách: Nếu là Admin thì cho qua luôn
+		if (current_user_can('manage_options') || current_user_can('edit_ts24ks')) {
+			return true;
+		}
+
+		// 6. Trả về mã lỗi 403 chuẩn RESTful
+		return new WP_Error('rest_cannot_edit', 'Không có quyền!', array('status' => 403));
+	}
+
+	public function get_default_data($ts24k) {
+		return [
+			'content' => fw_get_db_post_option($ts24k, 'ts24k_content'),
+			'content_voice' => fw_get_db_post_option($ts24k, 'ts24k_content_voice'),
+			'phone' => fw_get_db_post_option($ts24k, 'ts24k_phone'),
+			'zalo' => fw_get_db_post_option($ts24k, 'ts24k_zalo'),
+			'note' => fw_get_db_post_option($ts24k,'ts24k_note'),
+			'url' => fw_get_db_post_option($ts24k,'ts24k_url'),
+			'pcpath' => fw_get_db_post_option($ts24k,'ts24k_pcpath'),
+			'file1' => fw_get_db_post_option($ts24k,'ts24k_file1'),
+			'file2' => fw_get_db_post_option($ts24k,'ts24k_file2'),
+			'file3' => fw_get_db_post_option($ts24k,'ts24k_file3'),
+			'file4' => fw_get_db_post_option($ts24k,'ts24k_file4'),
+			'file5' => fw_get_db_post_option($ts24k,'ts24k_file5'),
+		];
+	}
+
+	public function set_data($ts24k, $data) {
+		return update_post_meta($ts24k, '_data', $data);
+	}
+
+	public function get_data($ts24k) {
+		$ts24k_data = get_post_meta($ts24k, '_data', true);
+		if(empty($ts24k_data)) $ts24k_data = [];
+		$ts24k_data += $this->default;
+		return $ts24k_data;
+	}
+
+	public function edit_modal() {
+		?>
+		<div class="modal fade" id="edit-ts24ks" data-bs-backdrop="static" data-bs-focus="false" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="edit-ts24ks-label">
+			<div class="modal-dialog modal-xl modal-dialog-scrollable">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="edit-ts24ks-label"></h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body"></div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+}

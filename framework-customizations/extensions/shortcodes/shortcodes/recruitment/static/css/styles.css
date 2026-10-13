@@ -1,0 +1,116 @@
+
+.fw-shortcode-recruitments .accordion {
+	--bs-accordion-color: #fff;
+	--bs-accordion-bg: transparent;
+	--bs-accordion-border-color: rgb(var(--bs-dark-rgb));
+	--bs-accordion-border-radius: 0;
+	--bs-accordion-inner-border-radius: 0;
+	--bs-accordion-active-color: #ff0;
+	--bs-accordion-active-bg: transparent;
+	--bs-accordion-body-padding-x: 1rem;
+	--bs-accordion-body-padding-y: 1rem;
+
+	--bs-accordion-btn-color: #fff;
+	--bs-accordion-btn-bg: #000;
+}
+.fw-shortcode-recruitments .accordion .accordion-button {
+	font-weight: 600;
+	justify-content: center;
+	text-align: center;
+}
+.fw-shortcode-recruitments .accordion .accordion-button:not(.collapsed) {
+	background: #000;
+}
+.fw-shortcode-recruitments .accordion .accordion-button::after {
+	display: none;
+}
+.fw-shortcode-recruitments .accordion .accordion-item:not(:first-of-type) {
+	border-top: rgb(var(--bs-dark-rgb)) 1px solid;
+}
+.fw-shortcode-recruitments .accordion .accordion-button:focus {
+	box-shadow: none;
+}
+.fw-shortcode-recruitments .recruitment-thumbnail {
+	padding-bottom: 60%;
+	overflow: hidden;
+}
+
+.fw-shortcode-recruitments .thumbnail-image {
+	background: #0e0d0d;
+}
+.fw-shortcode-recruitments .thumbnail-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.fw-shortcode-recruitments .recruitment-item .recruitment-thumbnail .thumbnail-image,
+.fw-shortcode-recruitments .recruitment-item .recruitment-info {
+	opacity: 0.3;
+}
+.fw-shortcode-recruitments .recruitment-item .progressing-bar,
+.fw-shortcode-recruitments .recruitment-item .recruitment-thumbnail .recruitment-control {
+	opacity: 0.6;
+}
+.fw-shortcode-recruitments .recruitment-item.active .progressing-bar,
+.fw-shortcode-recruitments .recruitment-item.active .recruitment-thumbnail .thumbnail-image,
+.fw-shortcode-recruitments .recruitment-item.active .recruitment-thumbnail .recruitment-control,
+.fw-shortcode-recruitments .recruitment-item.active .recruitment-info {
+	opacity: 1;
+}
+.fw-shortcode-recruitments .recruitment .links .col {
+	height: 40px;
+	line-height: 40px;
+}
+.fw-shortcode-recruitments .recruitment .links .col::after {
+	display: block;
+	content: "";
+	width: 1px;
+	height: 100%;
+	position: absolute;
+	background: rgba(var(--bs-dark-rgb),var(--bs-border-opacity));
+	top: 0;
+	right: 0;
+}
+.fw-shortcode-recruitments .recruitment .links .col:last-child::after {
+	display: none;
+}
+
+.fw-shortcode-recruitments .recruitment-item.removed .recruitment {
+	border-color: #f00 !important;
+	border-width: 2px !important;
+} 
+.fw-shortcode-recruitments .recruitment-item .recruitment-thumbnail:after {
+	display: block;
+	content: "ẨN";
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	opacity: 1;
+	font-size: 40px;
+}
+.fw-shortcode-recruitments .recruitment-item.active .recruitment-thumbnail:after {
+	display: none;
+}
+.fw-shortcode-recruitments .recruitment-item .recruitment-toggle::before,
+.fw-shortcode-recruitments .recruitment-item .recruitment-hide::before {
+	display: inline-block;
+	font-family: 'dashicons';
+	content: "\f543";
+    line-height: 1;
+    font-weight: normal;
+    font-style: normal;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    vertical-align: top;
+}
+.fw-shortcode-recruitments .recruitment-item.active .recruitment-hide::before {
+	content: "\f460";
+}
+.fw-shortcode-recruitments .recruitment-item .recruitment-toggle::before {
+	content: "\f335";
+}
+.fw-shortcode-recruitments .recruitment-item.removed .recruitment-toggle::before {
+	content: "\f147";
+}

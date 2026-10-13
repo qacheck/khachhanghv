@@ -1,0 +1,9 @@
+.inline-edit-col label:last-child,
+#slug-description,
+#name-description,
+#description-description,
+.term-slug-wrap,
+.term-description-wrap,
+.term-parent-wrap {
+	display: none;
+}

@@ -1,0 +1,17 @@
+<?php
+$shortcodes_extension = fw_ext( 'shortcodes' );
+
+wp_enqueue_style(
+	'fw-shortcode-idea',
+	$shortcodes_extension->locate_URI( '/shortcodes/idea/static/css/styles.css' ),
+	['jquery-ui-theme'],
+	'1.0'
+);
+
+wp_enqueue_script(
+	'fw-shortcode-idea',
+	$shortcodes_extension->locate_URI('/shortcodes/idea/static/js/scripts.js'),
+	['jquery','jquery-ui-sortable'],
+	'1.0',
+	true
+);

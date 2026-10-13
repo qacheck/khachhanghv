@@ -1,0 +1,100 @@
+.fw-shortcode-events .accordion {
+	--bs-accordion-color: #fff;
+	--bs-accordion-bg: transparent;
+	--bs-accordion-border-color: rgb(var(--bs-dark-rgb));
+	--bs-accordion-border-radius: 0;
+	--bs-accordion-inner-border-radius: 0;
+	--bs-accordion-active-color: #ff0;
+	--bs-accordion-active-bg: transparent;
+	--bs-accordion-body-padding-x: 1rem;
+	--bs-accordion-body-padding-y: 1rem;
+
+	--bs-accordion-btn-color: #fff;
+	--bs-accordion-btn-bg: #000;
+}
+.fw-shortcode-events .accordion .accordion-button {
+	font-weight: 600;
+	justify-content: center;
+	text-align: center;
+}
+.fw-shortcode-events .accordion .accordion-button:not(.collapsed) {
+	background: #000;
+}
+.fw-shortcode-events .accordion .accordion-button::after {
+	display: none;
+}
+.fw-shortcode-events .accordion .accordion-item:not(:first-of-type) {
+	border-top: rgb(var(--bs-dark-rgb)) 1px solid;
+}
+.fw-shortcode-events .accordion .accordion-button:focus {
+	box-shadow: none;
+}
+.fw-shortcode-events .event-thumbnail {
+	padding-bottom: 60%;
+	overflow: hidden;
+}
+.fw-shortcode-events .thumbnail-image {
+	background: #0e0d0d;
+}
+.fw-shortcode-events .thumbnail-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.fw-shortcode-events .event-item .event-thumbnail .thumbnail-image,
+.fw-shortcode-events .event-item .event-info {
+	opacity: 0.3;
+}
+.fw-shortcode-events .event-item .progressing-bar,
+.fw-shortcode-events .event-item .event-thumbnail .event-control {
+	opacity: 0.7;
+}
+.fw-shortcode-events .event-item.active .progressing-bar,
+.fw-shortcode-events .event-item.active .event-thumbnail .thumbnail-image,
+.fw-shortcode-events .event-item.active .event-thumbnail .event-control,
+.fw-shortcode-events .event-item.active .event-info {
+	opacity: 1;
+}
+.fw-shortcode-events .event-item .event-thumbnail:after {
+	display: block;
+	content: "ẨN";
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	opacity: 1;
+	font-size: 40px;
+}
+.fw-shortcode-events .event-item.active .event-thumbnail:after {
+	display: none;
+}
+.fw-shortcode-events .event-item.removed .event {
+	border-color: #f00 !important;
+	border-width: 2px !important;
+}
+.fw-shortcode-events .event-item .event-toggle::before,
+.fw-shortcode-events .event-item .event-show::before {
+	display: inline-block;
+	font-family: 'dashicons';
+	content: "\f543";
+    line-height: 1;
+    font-weight: normal;
+    font-style: normal;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    vertical-align: top;
+}
+.fw-shortcode-events .event-item.active .event-show::before {
+	content: "\f460";
+}
+.fw-shortcode-events .event-item .event-toggle::before {
+	content: "\f335";
+}
+.fw-shortcode-events .event-item.removed .event-toggle::before {
+	content: "\f147";
+}
+table.event-data tr td:first-child {
+	white-space: nowrap;
+}

@@ -1,0 +1,104 @@
+.fw-shortcode-ispecs .accordion {
+	--bs-accordion-color: #fff;
+	--bs-accordion-bg: transparent;
+	--bs-accordion-border-color: rgb(var(--bs-dark-rgb));
+	--bs-accordion-border-radius: 0;
+	--bs-accordion-inner-border-radius: 0;
+	--bs-accordion-active-color: #ff0;
+	--bs-accordion-active-bg: transparent;
+	--bs-accordion-body-padding-x: 1rem;
+	--bs-accordion-body-padding-y: 1rem;
+
+	--bs-accordion-btn-color: #fff;
+	--bs-accordion-btn-bg: #000;
+}
+.fw-shortcode-ispecs .accordion .accordion-button {
+	font-weight: 600;
+	justify-content: center;
+	text-align: center;
+}
+.fw-shortcode-ispecs .accordion .accordion-button:not(.collapsed) {
+	background: #000;
+}
+.fw-shortcode-ispecs .accordion .accordion-button::after {
+	display: none;
+}
+.fw-shortcode-ispecs .accordion .accordion-item:not(:first-of-type) {
+	border-top: rgb(var(--bs-dark-rgb)) 1px solid;
+}
+.fw-shortcode-ispecs .accordion .accordion-button:focus {
+	box-shadow: none;
+}
+.fw-shortcode-ispecs .ispec-thumbnail {
+	padding-bottom: 60%;
+	overflow: hidden;
+}
+.fw-shortcode-ispecs .thumbnail-image {
+	background: #0e0d0d;
+}
+.fw-shortcode-ispecs .thumbnail-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.fw-shortcode-ispecs .ispec-item .ispec-thumbnail .thumbnail-image,
+.fw-shortcode-ispecs .ispec-item .ispec-info {
+	opacity: 0.3;
+}
+.fw-shortcode-ispecs .ispec-item .progressing-bar,
+.fw-shortcode-ispecs .ispec-item .ispec-images,
+.fw-shortcode-ispecs .ispec-item .ispec-thumbnail .ispec-control {
+	opacity: 0.7;
+}
+.fw-shortcode-ispecs .ispec-item.active .progressing-bar,
+.fw-shortcode-ispecs .ispec-item.active .ispec-images,
+.fw-shortcode-ispecs .ispec-item.active .ispec-thumbnail .thumbnail-image,
+.fw-shortcode-ispecs .ispec-item.active .ispec-thumbnail .ispec-control,
+.fw-shortcode-ispecs .ispec-item.active .ispec-info {
+	opacity: 1;
+}
+.fw-shortcode-ispecs .ispec-item .ispec-thumbnail:after {
+	display: block;
+	content: "ẨN";
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	opacity: 1;
+	font-size: 40px;
+	z-index: 2;
+}
+.fw-shortcode-ispecs .ispec-item.active .ispec-thumbnail:after {
+	display: none;
+}
+.fw-shortcode-ispecs .ispec-item.removed .ispec {
+	border-color: #f00 !important;
+	border-width: 2px !important;
+}
+.fw-shortcode-ispecs .ispec-item .ispec-toggle::before,
+.fw-shortcode-ispecs .ispec-item .ispec-show::before {
+	display: inline-block;
+	font-family: 'dashicons';
+	content: "\f543";
+    line-height: 1;
+    font-weight: normal;
+    font-style: normal;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    vertical-align: top;
+}
+.fw-shortcode-ispecs .ispec-item.active .ispec-show::before {
+	content: "\f460";
+}
+.fw-shortcode-ispecs .ispec-item .ispec-toggle::before {
+	content: "\f335";
+}
+.fw-shortcode-ispecs .ispec-item.removed .ispec-toggle::before {
+	content: "\f147";
+}
+
+table.ispec-data tr td:first-child {
+	white-space: nowrap;
+}

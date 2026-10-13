@@ -1,0 +1,30 @@
+window.addEventListener('DOMContentLoaded', function(){
+	jQuery(function($){
+		$('label[for="tag-name"],label[for="name"]').html('Tên gọi');
+		$('label[for="tag-description"],label[for="description"]').html('Số điện thoại');
+		$('#description-description').html('');
+
+		$(document).on('change', 'input.external_url', function(e){
+			let $input = $(this),
+				external_url = $input.val(),
+				id = $input.data('id'),
+				nonce = $input.data('nonce');
+			$input.prop('readonly', true);
+			$.ajax({
+				url: ajaxurl,
+				type: 'POST',
+				data: {action: 'change_client_external_url', id: id, nonce: nonce, external_url: external_url},
+				dataType: 'json',
+				beforeSend: function() {
+
+				},
+				success: function(response) {
+					$input.val(response['data']);
+				},
+				complete: function() {
+					$input.prop('readonly', false);
+				}
+			});
+		});
+	});
+});

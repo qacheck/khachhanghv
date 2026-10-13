@@ -1,0 +1,104 @@
+.fw-shortcode-abis .accordion {
+	--bs-accordion-color: #fff;
+	--bs-accordion-bg: transparent;
+	--bs-accordion-border-color: rgb(var(--bs-dark-rgb));
+	--bs-accordion-border-radius: 0;
+	--bs-accordion-inner-border-radius: 0;
+	--bs-accordion-active-color: #ff0;
+	--bs-accordion-active-bg: transparent;
+	--bs-accordion-body-padding-x: 1rem;
+	--bs-accordion-body-padding-y: 1rem;
+
+	--bs-accordion-btn-color: #fff;
+	--bs-accordion-btn-bg: #000;
+}
+.fw-shortcode-abis .accordion .accordion-button {
+	font-weight: 600;
+	justify-content: center;
+	text-align: center;
+}
+.fw-shortcode-abis .accordion .accordion-button:not(.collapsed) {
+	background: #000;
+}
+.fw-shortcode-abis .accordion .accordion-button::after {
+	display: none;
+}
+.fw-shortcode-abis .accordion .accordion-item:not(:first-of-type) {
+	border-top: rgb(var(--bs-dark-rgb)) 1px solid;
+}
+.fw-shortcode-abis .accordion .accordion-button:focus {
+	box-shadow: none;
+}
+.fw-shortcode-abis .abi-thumbnail {
+	padding-bottom: 60%;
+	overflow: hidden;
+}
+.fw-shortcode-abis .thumbnail-image {
+	background: #0e0d0d;
+}
+.fw-shortcode-abis .thumbnail-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.fw-shortcode-abis .abi-item .abi-thumbnail .thumbnail-image,
+.fw-shortcode-abis .abi-item .abi-info {
+	opacity: 0.3;
+}
+.fw-shortcode-abis .abi-item .progressing-bar,
+.fw-shortcode-abis .abi-item .abi-images,
+.fw-shortcode-abis .abi-item .abi-thumbnail .abi-control {
+	opacity: 0.7;
+}
+.fw-shortcode-abis .abi-item.active .progressing-bar,
+.fw-shortcode-abis .abi-item.active .abi-images,
+.fw-shortcode-abis .abi-item.active .abi-thumbnail .thumbnail-image,
+.fw-shortcode-abis .abi-item.active .abi-thumbnail .abi-control,
+.fw-shortcode-abis .abi-item.active .abi-info {
+	opacity: 1;
+}
+.fw-shortcode-abis .abi-item .abi-thumbnail:after {
+	display: block;
+	content: "ẨN";
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	opacity: 1;
+	font-size: 40px;
+	z-index: 2;
+}
+.fw-shortcode-abis .abi-item.active .abi-thumbnail:after {
+	display: none;
+}
+.fw-shortcode-abis .abi-item.removed .abi {
+	border-color: #f00 !important;
+	border-width: 2px !important;
+}
+.fw-shortcode-abis .abi-item .abi-toggle::before,
+.fw-shortcode-abis .abi-item .abi-show::before {
+	display: inline-block;
+	font-family: 'dashicons';
+	content: "\f543";
+    line-height: 1;
+    font-weight: normal;
+    font-style: normal;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    vertical-align: top;
+}
+.fw-shortcode-abis .abi-item.active .abi-show::before {
+	content: "\f460";
+}
+.fw-shortcode-abis .abi-item .abi-toggle::before {
+	content: "\f335";
+}
+.fw-shortcode-abis .abi-item.removed .abi-toggle::before {
+	content: "\f147";
+}
+
+table.abi-data tr td:first-child {
+	white-space: nowrap;
+}
