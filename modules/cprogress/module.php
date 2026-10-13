@@ -12,4 +12,8 @@ require_once __DIR__ . '/class-cprogress-module.php';
 return new HV_Cprogress_Module( 'cprogress', [
 	'title'         => 'Tiến độ thi công',
 	'template_file' => 'cprogress.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.5',
+		'js_version'   => '2.0',
+	],
 ] );

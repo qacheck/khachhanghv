@@ -12,4 +12,9 @@ require_once __DIR__ . '/class-mexterior-module.php';
 return new HV_Mexterior_Module( 'mexterior', [
 	'title'         => 'Ảnh kiến trúc',
 	'template_file' => 'mexterior.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.1',
+		'css_template' => 'mconstruction-family.css',
+		'js_template'  => 'mconstruction-family.js',
+	],
 ] );

@@ -12,4 +12,8 @@ require_once __DIR__ . '/class-event-module.php';
 return new HV_Event_Module( 'event', [
 	'title'         => 'Sự kiện',
 	'template_file' => 'event.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '0.1',
+		'css_template' => 'billboard-family.css',
+	],
 ] );

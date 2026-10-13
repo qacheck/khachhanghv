@@ -12,4 +12,9 @@ require_once __DIR__ . '/class-notion-module.php';
 return new HV_Notion_Module( 'notion', [
 	'title'         => 'Dự án',
 	'template_file' => 'notion.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.0',
+		'css_template' => 'branding-family.css',
+		'js_template'  => 'idea-family.js',
+	],
 ] );

@@ -12,4 +12,8 @@ require_once __DIR__ . '/class-bidconstruction-module.php';
 return new HV_Bidconstruction_Module( 'bidconstruction', [
 	'title'         => 'Mở thầu XD',
 	'template_file' => 'bidconstruction.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.2',
+		'js_version'   => '1.4',
+	],
 ] );

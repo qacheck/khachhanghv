@@ -12,4 +12,7 @@ require_once __DIR__ . '/class-econstruction-module.php';
 return new HV_Econstruction_Module( 'econstruction', [
 	'title'         => 'BOQ Xây dựng',
 	'template_file' => 'econstruction.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.3',
+	],
 ] );

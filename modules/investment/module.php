@@ -12,4 +12,8 @@ require_once __DIR__ . '/class-investment-module.php';
 return new HV_Investment_Module( 'investment', [
 	'title'         => 'Đầu tư',
 	'template_file' => 'investment.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '0.1',
+		'css_template' => 'advert-family.css',
+	],
 ] );

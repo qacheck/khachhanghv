@@ -12,4 +12,10 @@ require_once __DIR__ . '/class-transandn-module.php';
 return new HV_Transandn_Module( 'transandn', [
 	'title'         => 'Trần sàn + ĐN',
 	'template_file' => 'transandn.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.2',
+		'js_version'   => '1.3',
+		'css_template' => 'dconstruction-family.css',
+		'js_template'  => 'dconstruction-family.js',
+	],
 ] );

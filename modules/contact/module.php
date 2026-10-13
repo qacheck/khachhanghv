@@ -12,4 +12,8 @@ require_once __DIR__ . '/class-contact-module.php';
 return new HV_Contact_Module( 'contact', [
 	'title'         => 'Danh bạ',
 	'template_file' => 'contact.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.0',
+		'js_version'   => '1.1',
+	],
 ] );

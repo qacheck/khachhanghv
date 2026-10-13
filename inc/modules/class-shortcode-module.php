@@ -5,12 +5,12 @@ namespace HomeViet\Modules;
  * Lớp cơ sở cho các module được chuyển từ shortcode Unyson sang (giữ nguyên logic nghiệp vụ).
  *
  * Mỗi module nằm trong modules/<slug>/:
- *   module.php               cấu hình + return new HV_<Slug>_Module('<slug>', [...])
+ *   module.php               cấu hình (tên, template, CSS/JS...) + return new HV_<Slug>_Module('<slug>', [...])
  *   class-<slug>-module.php   lớp nghiệp vụ (trước là FW_Shortcode_<Slug>)
  *   views/view.php            giao diện chính
- *   static.php, static/       CSS/JS
+ *   static/                   CSS/JS riêng (module giống hệt nhau dùng file mẫu trong modules/_shared/)
  *
- * Lớp này thay vai trò của FW_Shortcode (Unyson): vẽ view, nạp static.php, in modal, đăng ký REST.
+ * Lớp này thay vai trò của FW_Shortcode (Unyson): vẽ view, nạp CSS/JS, in modal, đăng ký REST.
  * Các phương thức trùng lặp giữa các module (sort, arrange_item, sanitize_ids...) được kéo lên đây
  * (refactoring "Pull Up Method") để mỗi module chỉ còn phần riêng của nó.
  */
@@ -80,12 +80,62 @@ abstract class Shortcode_Module extends Module {
 		}
 	}
 
+	/**
+	 * Nạp CSS/JS của module (thay cho static.php của shortcode Unyson).
+	 *
+	 * Cấu hình trong module.php, khóa 'assets' (mọi khóa đều có mặc định):
+	 *   version      phiên bản (?ver=) của file CSS/JS
+	 *   js_version   phiên bản riêng cho JS nếu khác CSS
+	 *   style_deps   phụ thuộc CSS          (mặc định ['jquery-ui-theme'])
+	 *   script_deps  phụ thuộc JS           (mặc định ['jquery', 'jquery-ui-sortable'])
+	 *   css, js      đường dẫn file trong thư mục module (mặc định static/css/styles.css, static/js/scripts.js)
+	 *   css_template, js_template
+	 *                tên file dùng chung trong modules/_shared/{css,js}/ cho các module giống hệt nhau
+	 *                (chỉ khác slug). Chuỗi __SLUG__ trong file được thay bằng slug rồi in inline.
+	 *
+	 * Handle giữ tên cũ 'fw-shortcode-<slug>'.
+	 */
 	protected function enqueue_assets() {
-		$static = $this->dir( 'static.php' );
-		if ( file_exists( $static ) ) {
-			$shortcodes_extension = $this; // tên biến code cũ trong static.php đang dùng
-			include $static;
+		$a = array_merge( [
+			'version'      => null,
+			'js_version'   => null,
+			'style_deps'   => [ 'jquery-ui-theme' ],
+			'script_deps'  => [ 'jquery', 'jquery-ui-sortable' ],
+			'css'          => 'static/css/styles.css',
+			'js'           => 'static/js/scripts.js',
+			'css_template' => '',
+			'js_template'  => '',
+		], (array) $this->arg( 'assets', [] ) );
+
+		$handle = 'fw-shortcode-' . $this->slug;
+		$js_ver = null !== $a['js_version'] ? $a['js_version'] : $a['version'];
+
+		if ( $a['css_template'] ) {
+			wp_register_style( $handle, false, $a['style_deps'], $a['version'] );
+			wp_enqueue_style( $handle );
+			wp_add_inline_style( $handle, $this->shared_template( 'css/' . $a['css_template'] ) );
+		} elseif ( file_exists( $this->dir( $a['css'] ) ) ) {
+			wp_enqueue_style( $handle, $this->uri( $a['css'] ), $a['style_deps'], $a['version'] );
 		}
+
+		if ( $a['js_template'] ) {
+			wp_register_script( $handle, false, $a['script_deps'], $js_ver, true );
+			wp_enqueue_script( $handle );
+			wp_add_inline_script( $handle, $this->shared_template( 'js/' . $a['js_template'] ) );
+		} elseif ( file_exists( $this->dir( $a['js'] ) ) ) {
+			wp_enqueue_script( $handle, $this->uri( $a['js'] ), $a['script_deps'], $js_ver, true );
+		}
+	}
+
+	/**
+	 * Nội dung file mẫu dùng chung (modules/_shared/...) với __SLUG__ đã thay bằng slug module.
+	 */
+	protected function shared_template( $rel ) {
+		$file = THEME_DIR . '/modules/_shared/' . $rel;
+		if ( ! file_exists( $file ) ) {
+			return '';
+		}
+		return str_replace( '__SLUG__', $this->slug, file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
 
 	/**

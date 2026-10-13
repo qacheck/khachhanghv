@@ -12,4 +12,9 @@ require_once __DIR__ . '/class-media-module.php';
 return new HV_Media_Module( 'media', [
 	'title'         => 'Ảnh nội thất',
 	'template_file' => 'media.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.1',
+		'css_template' => 'mconstruction-family.css',
+		'js_template'  => 'mconstruction-family.js',
+	],
 ] );

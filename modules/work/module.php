@@ -12,4 +12,8 @@ require_once __DIR__ . '/class-work-module.php';
 return new HV_Work_Module( 'work', [
 	'title'         => 'Nhân sự',
 	'template_file' => 'work.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '0.2',
+		'css_template' => 'billboard-family.css',
+	],
 ] );

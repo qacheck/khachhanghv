@@ -12,4 +12,8 @@ require_once __DIR__ . '/class-zalo-module.php';
 return new HV_Zalo_Module( 'zalo', [
 	'title'         => 'Zalo',
 	'template_file' => 'zalo.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.1',
+		'css_template' => 'branding-family.css',
+	],
 ] );

@@ -15,4 +15,8 @@ return new HV_Documents_Module( 'documents', [
 	'post_type'     => 'document',
 	'cap_read'      => 'read_documents',
 	'cap_edit'      => 'edit_documents',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.2',
+		'js_version'   => '1.3',
+	],
 ] );

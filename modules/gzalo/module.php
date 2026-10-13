@@ -12,4 +12,7 @@ require_once __DIR__ . '/class-gzalo-module.php';
 return new HV_Gzalo_Module( 'gzalo', [
 	'title'         => 'Văn phòng',
 	'template_file' => 'gzalo.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.1',
+	],
 ] );

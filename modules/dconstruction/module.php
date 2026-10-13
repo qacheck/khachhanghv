@@ -12,4 +12,10 @@ require_once __DIR__ . '/class-dconstruction-module.php';
 return new HV_Dconstruction_Module( 'dconstruction', [
 	'title'         => 'Kỹ thuật',
 	'template_file' => 'dconstruction.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '1.2',
+		'js_version'   => '1.3',
+		'css_template' => 'dconstruction-family.css',
+		'js_template'  => 'dconstruction-family.js',
+	],
 ] );

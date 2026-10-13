@@ -12,4 +12,8 @@ require_once __DIR__ . '/class-billboard-module.php';
 return new HV_Billboard_Module( 'billboard', [
 	'title'         => 'Biển bảng',
 	'template_file' => 'billboard.php',
+	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+		'version'      => '0.1',
+		'css_template' => 'billboard-family.css',
+	],
 ] );
