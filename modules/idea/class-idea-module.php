@@ -662,18 +662,7 @@ class HV_Idea_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function edit_modal() {
-		?>
-		<div class="modal fade" id="edit-ideas" data-bs-backdrop="static" data-bs-focus="false" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="edit-ideas-label">
-			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="edit-ideas-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body"></div>
-				</div>
-			</div>
-		</div>
-		<?php
+		$this->modal( 'edit-ideas', [ 'static' => true ] );
 	}
+
 }

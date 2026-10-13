@@ -664,18 +664,7 @@ class HV_Facebook_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function edit_modal() {
-		?>
-		<div class="modal fade" id="edit-facebooks" data-bs-backdrop="static" data-bs-focus="false" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="edit-facebooks-label">
-			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="edit-facebooks-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body"></div>
-				</div>
-			</div>
-		</div>
-		<?php
+		$this->modal( 'edit-facebooks', [ 'static' => true ] );
 	}
+
 }

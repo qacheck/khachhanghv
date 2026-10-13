@@ -1354,29 +1354,8 @@ class HV_Dprogress_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function edit_modal() {
-		?>
-		<div class="modal fade" id="edit-dprogress" data-bs-backdrop="static" data-bs-focus="false" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="edit-dprogress-label">
-			<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="edit-dprogress-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body"></div>
-				</div>
-			</div>
-		</div>
-		<div class="modal fade" id="dprogress-data" tabindex="-1" role="dialog" aria-labelledby="dprogress-data-label">
-			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="dprogress-data-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body">Đang tải...</div>
-				</div>
-			</div>
-		</div>
-		<?php
+		$this->modal( 'edit-dprogress', [ 'static' => true, 'dialog' => 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable' ] );
+		$this->modal( 'dprogress-data', [ 'body' => 'Đang tải...' ] );
 	}
+
 }

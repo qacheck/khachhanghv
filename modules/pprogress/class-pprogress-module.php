@@ -1204,29 +1204,8 @@ class HV_Pprogress_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function edit_modal() {
-		?>
-		<div class="modal fade" id="edit-pprogress" data-bs-backdrop="static" data-bs-focus="false" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="edit-pprogress-label">
-			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="edit-pprogress-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body"></div>
-				</div>
-			</div>
-		</div>
-		<div class="modal fade" id="pprogress-data" tabindex="-1" role="dialog" aria-labelledby="pprogress-data-label">
-			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="pprogress-data-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body">Đang tải...</div>
-				</div>
-			</div>
-		</div>
-		<?php
+		$this->modal( 'edit-pprogress', [ 'static' => true ] );
+		$this->modal( 'pprogress-data', [ 'body' => 'Đang tải...' ] );
 	}
+
 }

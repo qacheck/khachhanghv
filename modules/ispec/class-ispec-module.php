@@ -1207,29 +1207,8 @@ class HV_Ispec_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function edit_modal() {
-		?>
-		<div class="modal fade" id="edit-ispec" data-bs-backdrop="static" data-bs-focus="false" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="edit-ispec-label">
-			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="edit-ispec-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body"></div>
-				</div>
-			</div>
-		</div>
-		<div class="modal fade" id="ispec-data" tabindex="-1" role="dialog" aria-labelledby="ispec-data-label">
-			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="ispec-data-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body">Đang tải...</div>
-				</div>
-			</div>
-		</div>
-		<?php
+		$this->modal( 'edit-ispec', [ 'static' => true ] );
+		$this->modal( 'ispec-data', [ 'body' => 'Đang tải...' ] );
 	}
+
 }

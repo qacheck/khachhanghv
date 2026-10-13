@@ -1527,29 +1527,8 @@ class HV_Cprovince_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function modals() {
-		?>
-		<div class="modal fade" id="edit-cprovince" data-bs-backdrop="static" data-bs-focus="false" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="edit-cprovince-label">
-			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="edit-cprovince-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body"></div>
-				</div>
-			</div>
-		</div>
-		<div class="modal fade" id="cprovince-data" tabindex="-1" role="dialog" aria-labelledby="cprovince-data-label">
-			<div class="modal-dialog modal-xl modal-dialog-scrollable">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="cprovince-data-label"></h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body">Đang tải...</div>
-				</div>
-			</div>
-		</div>
-		<?php
+		$this->modal( 'edit-cprovince', [ 'static' => true ] );
+		$this->modal( 'cprovince-data', [ 'body' => 'Đang tải...' ] );
 	}
+
 }

@@ -101,6 +101,36 @@ abstract class Shortcode_Module extends Module {
 		return ob_get_clean();
 	}
 
+	/**
+	 * In 1 modal Bootstrap rỗng (nội dung được JS nạp qua REST khi mở).
+	 * Dùng trong edit_modal() của các module thay cho khối HTML chép lặp lại.
+	 *
+	 * @param string $id   id modal; tiêu đề có id "<id>-label"
+	 * @param array  $args static   : true => không đóng khi bấm ra ngoài / phím Esc (modal sửa có form)
+	 *                     dialog   : class của .modal-dialog
+	 *                     body     : nội dung ban đầu của .modal-body
+	 */
+	protected function modal( $id, array $args = [] ) {
+		$args = array_merge( [
+			'static' => false,
+			'dialog' => 'modal-dialog modal-xl modal-dialog-scrollable',
+			'body'   => '',
+		], $args );
+		?>
+		<div class="modal fade" id="<?php echo esc_attr( $id ); ?>"<?php if ( $args['static'] ) { ?> data-bs-backdrop="static" data-bs-focus="false" data-bs-keyboard="false"<?php } ?> tabindex="-1" role="dialog" aria-labelledby="<?php echo esc_attr( $id ); ?>-label">
+			<div class="<?php echo esc_attr( $args['dialog'] ); ?>">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="<?php echo esc_attr( $id ); ?>-label"></h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body"><?php echo esc_html( $args['body'] ); ?></div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
 	/* ------------------------------------------------------------------ *
 	 * Phương thức dùng chung (Pull Up Method)
 	 * ------------------------------------------------------------------ */
