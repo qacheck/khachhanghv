@@ -1212,3 +1212,12 @@ input#searchInput::placeholder {
 		max-width: 1600px;
 	}
 }
+
+/*
+ * Nút xóa file (dấu x đỏ) trong form "Sửa nhanh" của các module: ẩn khi chưa có file.
+ * Markup + JS đã dùng class "hide" từ trước nhưng chưa có CSS cho class này
+ * (Bootstrap 5 không còn class .hide như Bootstrap 3) => nút luôn hiện.
+ */
+.fileremove.hide {
+	display: none !important;
+}
