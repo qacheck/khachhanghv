@@ -9,6 +9,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return new \HomeViet\Modules\Card_Module( 'ngoc', [
 	'title' => 'Ngọc',
-	// Tương tự Cường: file option admin dùng khóa 'regulation_*'.
-	'option_prefix' => 'regulation',
 ] );

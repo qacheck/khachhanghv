@@ -52,6 +52,13 @@ Trang cũ dựng bằng page builder (có `[abc]` trong nội dung) vẫn hiển
 
 Module đã chuyển: cuong, exterior, filming, furniture, ngoc, regulation. Các chức năng khác vẫn chạy bằng shortcode Unyson như trước.
 
+### Migration dữ liệu
+`inc/class-migrations.php` chạy các bước chuyển đổi dữ liệu **một lần** (hook `init`), đánh dấu bằng option `hv_db_version`.
+Thêm bước mới: viết `migration_N()` và tăng `DB_VERSION`. Mỗi bước phải chạy lặp lại vẫn an toàn.
+
+- v1: sửa tiền tố khóa option admin chép nhầm — Cường, Ngọc (`regulation_*` → `cuong_*`, `ngoc_*`), TS24K (`notion_*` → `ts24k_*`).
+  Giá trị cũ được chép sang khóa mới (không đè nếu khóa mới đã có), khóa cũ giữ lại để khôi phục khi cần.
+
 ### Phân quyền
 - Role `manager` (Thành viên quản lý) chỉ có quyền cơ bản; quyền từng mảng được cấp theo **capability** `read_<type>s` / `edit_<type>s`
   qua giao diện phân quyền (chỉ người có `edit_users` thấy và gọi được API `users_can/*`).

@@ -9,7 +9,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return new \HomeViet\Modules\Card_Module( 'cuong', [
 	'title' => 'Cường',
-	// File option admin (framework-customizations/theme/options/posts/cuong.php) đặt nhầm khóa 'regulation_*'
-	// (chép từ module Nội quy). Dữ liệu mặc định admin đã nhập nằm dưới các khóa đó, nên đọc theo đúng khóa đã lưu.
-	'option_prefix' => 'regulation',
 ] );
