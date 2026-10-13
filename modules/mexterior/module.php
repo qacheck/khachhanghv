@@ -1,15 +1,15 @@
 <?php
 /**
- * Module "Ảnh kiến trúc" - chuyển từ shortcode Unyson, logic nằm trong class-mexterior-module.php.
+ * Module "Ảnh kiến trúc" - chuyển từ shortcode Unyson, logic dùng chung trong modules/_shared/families/mconstruction/.
  * Trang: page template mexterior.php (file ở thư mục gốc theme).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-mexterior-module.php';
+require_once THEME_DIR . '/modules/_shared/families/mconstruction/class-mconstruction-family.php';
 
-return new HV_Mexterior_Module( 'mexterior', [
+return new HV_Mconstruction_Family_Module( 'mexterior', [
 	'title'         => 'Ảnh kiến trúc',
 	'template_file' => 'mexterior.php',
 	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()

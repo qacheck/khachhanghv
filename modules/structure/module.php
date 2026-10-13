@@ -1,15 +1,15 @@
 <?php
 /**
- * Module "Kết cấu" - chuyển từ shortcode Unyson, logic nằm trong class-structure-module.php.
+ * Module "Kết cấu" - chuyển từ shortcode Unyson, logic dùng chung trong modules/_shared/families/dconstruction/.
  * Trang: page template structure.php (file ở thư mục gốc theme).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-structure-module.php';
+require_once THEME_DIR . '/modules/_shared/families/dconstruction/class-dconstruction-family.php';
 
-return new HV_Structure_Module( 'structure', [
+return new HV_Dconstruction_Family_Module( 'structure', [
 	'title'         => 'Kết cấu',
 	'template_file' => 'structure.php',
 	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()

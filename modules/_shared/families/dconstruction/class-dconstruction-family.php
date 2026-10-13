@@ -1,14 +1,21 @@
 <?php
 /**
- * Module "dconstruction" (chuyển từ shortcode Unyson [dconstruction]). Khai báo trong modules/dconstruction/module.php.
+ * Lớp dùng chung cho nhóm module: dconstruction, dientuong, mande, structure, transandn (Kỹ thuật, Diện tường, ME, Kết cấu, Trần sàn + ĐN).
+ * Trước đây mỗi module 1 bản chép (class + view), chỉ khác slug; nay slug lấy từ $this->slug.
+ * Mỗi module chỉ còn modules/<slug>/module.php: return new HV_Dconstruction_Family_Module( '<slug>', [...] ).
  * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Dconstruction_Family_Module extends \HomeViet\Modules\Shortcode_Module
 {
+	/** View chung của nhóm (Shortcode_Module::render). */
+	protected function view_file() {
+		return __DIR__ . '/view.php';
+	}
+
 	public $default = [
 		'required_content' => '',
 		'required_label' => '',
@@ -39,7 +46,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 
 
 	public function rest_api_init() {
-		register_rest_route('theme-api/v1', '/dconstruction/data', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/data'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'fetch_dconstruction_data'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -54,7 +61,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/dconstruction/edit-form', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/edit-form'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_edit_form'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -66,7 +73,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 					},
 					'sanitize_callback' => 'absint',
 				],
-				'dconstruction' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -76,7 +83,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/dconstruction/get-info', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/get-info'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_info'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -88,7 +95,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 					},
 					'sanitize_callback' => 'absint',
 				],
-				'dconstruction' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -98,13 +105,13 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/dconstruction/update', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/update'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'update_dconstruction'],
 			'permission_callback' => [$this, 'check_permission'],
 		]);
 
-		register_rest_route('theme-api/v1', '/dconstruction/toggle-hide', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/toggle-hide'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'dconstruction_toggle_hide'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -116,7 +123,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 					},
 					'sanitize_callback' => 'absint',
 				],
-				'dconstruction' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -126,7 +133,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/dconstruction/toggle', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/toggle'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'dconstruction_toggle'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -138,7 +145,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 					},
 					'sanitize_callback' => 'absint',
 				],
-				'dconstruction' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -148,7 +155,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/dconstruction/sort', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/sort'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'sort'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -163,7 +170,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/dconstruction/arrange-item', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/arrange-item'), [
 			'methods' => 'POST',
 			'callback' => [$this, 'arrange_item'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -194,16 +201,16 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function dconstruction_toggle( \WP_REST_Request $request ) {
-		return $this->rest_toggle_term_list( $request, 'dconstruction_removed' );
+		return $this->rest_toggle_term_list( $request, ($this->slug . '_removed') );
 	}
 
 	public function dconstruction_toggle_hide( \WP_REST_Request $request ) {
-		return $this->rest_toggle_term_list( $request, 'dconstruction_hide' );
+		return $this->rest_toggle_term_list( $request, ($this->slug . '_hide') );
 	}
 
 	public function update_dconstruction(\WP_REST_Request $request) {
 		$client = $request->get_param('client');
-		$dconstruction = $request->get_param('dconstruction');
+		$dconstruction = $request->get_param($this->slug);
 
 		$client_term = get_term_by( 'term_id', $client, 'passwords' );
 		$dconstruction_post = get_post($dconstruction);
@@ -212,41 +219,41 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$dconstruction_post || $dconstruction_post->post_type !== 'dconstruction') {
-			return $this->error( 'rest_dconstruction_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$dconstruction_post || $dconstruction_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 			
 		$required_content = $request->has_param('required_content')?wp_kses_post($request->get_param('required_content')):'';
 
-		$dconstruction_required_label = $request->has_param('dconstruction_required_label')?sanitize_text_field($request->get_param('dconstruction_required_label')):'';
-		$dconstruction_required = $request->has_param('dconstruction_required')?sanitize_text_field($request->get_param('dconstruction_required')):'';
-		$dconstruction_created_label = $request->has_param('dconstruction_created_label')?sanitize_text_field($request->get_param('dconstruction_created_label')):'';
-		$dconstruction_created = $request->has_param('dconstruction_created')?sanitize_text_field($request->get_param('dconstruction_created')):'';
-		$dconstruction_completed_label = $request->has_param('dconstruction_completed_label')?sanitize_text_field($request->get_param('dconstruction_completed_label')):'';
-		$dconstruction_completed = $request->has_param('dconstruction_completed')?sanitize_text_field($request->get_param('dconstruction_completed')):'';
-		$dconstruction_sent_label = $request->has_param('dconstruction_sent_label')?sanitize_text_field($request->get_param('dconstruction_sent_label')):'';
-		$dconstruction_sent = $request->has_param('dconstruction_sent')?sanitize_text_field($request->get_param('dconstruction_sent')):'';
+		$dconstruction_required_label = $request->has_param(($this->slug . '_required_label'))?sanitize_text_field($request->get_param(($this->slug . '_required_label'))):'';
+		$dconstruction_required = $request->has_param(($this->slug . '_required'))?sanitize_text_field($request->get_param(($this->slug . '_required'))):'';
+		$dconstruction_created_label = $request->has_param(($this->slug . '_created_label'))?sanitize_text_field($request->get_param(($this->slug . '_created_label'))):'';
+		$dconstruction_created = $request->has_param(($this->slug . '_created'))?sanitize_text_field($request->get_param(($this->slug . '_created'))):'';
+		$dconstruction_completed_label = $request->has_param(($this->slug . '_completed_label'))?sanitize_text_field($request->get_param(($this->slug . '_completed_label'))):'';
+		$dconstruction_completed = $request->has_param(($this->slug . '_completed'))?sanitize_text_field($request->get_param(($this->slug . '_completed'))):'';
+		$dconstruction_sent_label = $request->has_param(($this->slug . '_sent_label'))?sanitize_text_field($request->get_param(($this->slug . '_sent_label'))):'';
+		$dconstruction_sent = $request->has_param(($this->slug . '_sent'))?sanitize_text_field($request->get_param(($this->slug . '_sent'))):'';
 
-		$dconstruction_note = $request->has_param('dconstruction_note')?sanitize_text_field($request->get_param('dconstruction_note')):'';
-		$dconstruction_zalo1 = $request->has_param('dconstruction_zalo1')?sanitize_text_field($request->get_param('dconstruction_zalo1')):'';
-		$dconstruction_zalo2 = $request->has_param('dconstruction_zalo2')?sanitize_text_field($request->get_param('dconstruction_zalo2')):'';
-		$dconstruction_zalo3 = $request->has_param('dconstruction_zalo3')?sanitize_text_field($request->get_param('dconstruction_zalo3')):'';
-		$dconstruction_zalo4 = $request->has_param('dconstruction_zalo4')?sanitize_text_field($request->get_param('dconstruction_zalo4')):'';
-		$dconstruction_zalo5 = $request->has_param('dconstruction_zalo5')?sanitize_text_field($request->get_param('dconstruction_zalo5')):'';
-		$dconstruction_url1 = $request->has_param('dconstruction_url1')?sanitize_text_field($request->get_param('dconstruction_url1')):'';
-		$dconstruction_url2 = $request->has_param('dconstruction_url2')?sanitize_text_field($request->get_param('dconstruction_url2')):'';
-		$dconstruction_url3 = $request->has_param('dconstruction_url3')?sanitize_text_field($request->get_param('dconstruction_url3')):'';
-		$dconstruction_url4 = $request->has_param('dconstruction_url4')?sanitize_text_field($request->get_param('dconstruction_url4')):'';
-		$dconstruction_url5 = $request->has_param('dconstruction_url5')?sanitize_text_field($request->get_param('dconstruction_url5')):'';
-		$dconstruction_url6 = $request->has_param('dconstruction_url6')?sanitize_text_field($request->get_param('dconstruction_url6')):'';
-		$dconstruction_url7 = $request->has_param('dconstruction_url7')?sanitize_text_field($request->get_param('dconstruction_url7')):'';
-		$dconstruction_url8 = $request->has_param('dconstruction_url8')?sanitize_text_field($request->get_param('dconstruction_url8')):'';
-		$dconstruction_url9 = $request->has_param('dconstruction_url9')?sanitize_text_field($request->get_param('dconstruction_url9')):'';
-		$dconstruction_url10 = $request->has_param('dconstruction_url10')?sanitize_text_field($request->get_param('dconstruction_url10')):'';
+		$dconstruction_note = $request->has_param(($this->slug . '_note'))?sanitize_text_field($request->get_param(($this->slug . '_note'))):'';
+		$dconstruction_zalo1 = $request->has_param(($this->slug . '_zalo1'))?sanitize_text_field($request->get_param(($this->slug . '_zalo1'))):'';
+		$dconstruction_zalo2 = $request->has_param(($this->slug . '_zalo2'))?sanitize_text_field($request->get_param(($this->slug . '_zalo2'))):'';
+		$dconstruction_zalo3 = $request->has_param(($this->slug . '_zalo3'))?sanitize_text_field($request->get_param(($this->slug . '_zalo3'))):'';
+		$dconstruction_zalo4 = $request->has_param(($this->slug . '_zalo4'))?sanitize_text_field($request->get_param(($this->slug . '_zalo4'))):'';
+		$dconstruction_zalo5 = $request->has_param(($this->slug . '_zalo5'))?sanitize_text_field($request->get_param(($this->slug . '_zalo5'))):'';
+		$dconstruction_url1 = $request->has_param(($this->slug . '_url1'))?sanitize_text_field($request->get_param(($this->slug . '_url1'))):'';
+		$dconstruction_url2 = $request->has_param(($this->slug . '_url2'))?sanitize_text_field($request->get_param(($this->slug . '_url2'))):'';
+		$dconstruction_url3 = $request->has_param(($this->slug . '_url3'))?sanitize_text_field($request->get_param(($this->slug . '_url3'))):'';
+		$dconstruction_url4 = $request->has_param(($this->slug . '_url4'))?sanitize_text_field($request->get_param(($this->slug . '_url4'))):'';
+		$dconstruction_url5 = $request->has_param(($this->slug . '_url5'))?sanitize_text_field($request->get_param(($this->slug . '_url5'))):'';
+		$dconstruction_url6 = $request->has_param(($this->slug . '_url6'))?sanitize_text_field($request->get_param(($this->slug . '_url6'))):'';
+		$dconstruction_url7 = $request->has_param(($this->slug . '_url7'))?sanitize_text_field($request->get_param(($this->slug . '_url7'))):'';
+		$dconstruction_url8 = $request->has_param(($this->slug . '_url8'))?sanitize_text_field($request->get_param(($this->slug . '_url8'))):'';
+		$dconstruction_url9 = $request->has_param(($this->slug . '_url9'))?sanitize_text_field($request->get_param(($this->slug . '_url9'))):'';
+		$dconstruction_url10 = $request->has_param(($this->slug . '_url10'))?sanitize_text_field($request->get_param(($this->slug . '_url10'))):'';
 
 
 		$data = $this->get_data($client);
-		//$dconstruction_data = $this->item_data_from_data($dconstruction, $data);
+		//$<slug>_data = $this->item_data_from_data($<slug>, $data);
 
 		$new_dconstruction_data = [
 			'required_content' => $required_content,
@@ -289,7 +296,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_info(\WP_REST_Request $request) {
 		$client = $request->get_param('client');
-		$dconstruction = $request->get_param('dconstruction');
+		$dconstruction = $request->get_param($this->slug);
 
 		$client_term = get_term_by( 'term_id', $client, 'passwords' );
 		$dconstruction_post = get_post($dconstruction);
@@ -298,8 +305,8 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$dconstruction_post || $dconstruction_post->post_type !== 'dconstruction') {
-			return $this->error( 'rest_dconstruction_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$dconstruction_post || $dconstruction_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -331,7 +338,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		ob_start();
 		if($default_data['stage_options']) {
 			?>
-			<div class="dconstruction-state-options mt-3 d-flex justify-content-center align-items-center flex-wrap">
+			<div class="<?php echo $this->slug; ?>-state-options mt-3 d-flex justify-content-center align-items-center flex-wrap">
 			<?php
 			foreach ($default_data['stage_options'] as $op) {
 				if($op['images']) {
@@ -360,7 +367,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			<?php
 		}
 		?>
-		<div class="dconstruction-title pt-3 mb-1 fs-5 text-green text-uppercase">
+		<div class="<?php echo $this->slug; ?>-title pt-3 mb-1 fs-5 text-green text-uppercase">
 			<?php echo esc_html(get_the_title( $dconstruction )); ?>
 		</div>
 		
@@ -483,7 +490,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_edit_form(\WP_REST_Request $request) {
 		$client = $request->get_param('client');
-		$dconstruction = $request->get_param('dconstruction');
+		$dconstruction = $request->get_param($this->slug);
 
 		$client_term = get_term_by( 'term_id', $client, 'passwords' );
 		$dconstruction_post = get_post($dconstruction);
@@ -492,17 +499,17 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$dconstruction_post || $dconstruction_post->post_type !== 'dconstruction') {
-			return $this->error( 'rest_dconstruction_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$dconstruction_post || $dconstruction_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$dconstruction_data = $this->get_dconstruction_data($dconstruction, $client);
 
 		ob_start();
 		?>
-		<form id="frm-edit-dconstruction" method="POST" action="" enctype="multipart/form-data">
+		<form id="frm-edit-<?php echo $this->slug; ?>" method="POST" action="" enctype="multipart/form-data">
 			<input type="hidden" id="client" name="client" value="<?=$client?>">
-			<input type="hidden" id="dconstruction" name="dconstruction" value="<?=$dconstruction?>">
+			<input type="hidden" id="<?php echo $this->slug; ?>" name="<?php echo $this->slug; ?>" value="<?=$dconstruction?>">
 			<div class="row">
 				<div class="col-lg-7">
 					<div class="h-100">
@@ -531,84 +538,84 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 					<div class="h-100">
 						<div class="sticky-top">
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($dconstruction_data['required_label']!='')?esc_html($dconstruction_data['required_label']):''; ?>" name="dconstruction_required_label" id="dconstruction_required_label" placeholder="Ghi chú ngày 1">
-								<input class="form-control" type="date" value="<?php echo ($dconstruction_data['required']!='')?esc_html(date('Y-m-d', strtotime($dconstruction_data['required']))):''; ?>" name="dconstruction_required" id="dconstruction_required">
+								<input class="form-control mb-2" type="text" value="<?php echo ($dconstruction_data['required_label']!='')?esc_html($dconstruction_data['required_label']):''; ?>" name="<?php echo $this->slug; ?>_required_label" id="<?php echo $this->slug; ?>_required_label" placeholder="Ghi chú ngày 1">
+								<input class="form-control" type="date" value="<?php echo ($dconstruction_data['required']!='')?esc_html(date('Y-m-d', strtotime($dconstruction_data['required']))):''; ?>" name="<?php echo $this->slug; ?>_required" id="<?php echo $this->slug; ?>_required">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($dconstruction_data['created_label']!='')?esc_html($dconstruction_data['created_label']):''; ?>" name="dconstruction_created_label" id="dconstruction_created_label" placeholder="Ghi chú ngày 2">
-								<input class="form-control" type="date" value="<?php echo ($dconstruction_data['created']!='')?esc_html(date('Y-m-d', strtotime($dconstruction_data['created']))):''; ?>" name="dconstruction_created" id="dconstruction_created">
+								<input class="form-control mb-2" type="text" value="<?php echo ($dconstruction_data['created_label']!='')?esc_html($dconstruction_data['created_label']):''; ?>" name="<?php echo $this->slug; ?>_created_label" id="<?php echo $this->slug; ?>_created_label" placeholder="Ghi chú ngày 2">
+								<input class="form-control" type="date" value="<?php echo ($dconstruction_data['created']!='')?esc_html(date('Y-m-d', strtotime($dconstruction_data['created']))):''; ?>" name="<?php echo $this->slug; ?>_created" id="<?php echo $this->slug; ?>_created">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($dconstruction_data['completed_label']!='')?esc_html($dconstruction_data['completed_label']):''; ?>" name="dconstruction_completed_label" id="dconstruction_completed_label" placeholder="Ghi chú ngày 3">
-								<input class="form-control" type="date" value="<?php echo ($dconstruction_data['completed']!='')?esc_html(date('Y-m-d', strtotime($dconstruction_data['completed']))):''; ?>" name="dconstruction_completed" id="dconstruction_completed">
+								<input class="form-control mb-2" type="text" value="<?php echo ($dconstruction_data['completed_label']!='')?esc_html($dconstruction_data['completed_label']):''; ?>" name="<?php echo $this->slug; ?>_completed_label" id="<?php echo $this->slug; ?>_completed_label" placeholder="Ghi chú ngày 3">
+								<input class="form-control" type="date" value="<?php echo ($dconstruction_data['completed']!='')?esc_html(date('Y-m-d', strtotime($dconstruction_data['completed']))):''; ?>" name="<?php echo $this->slug; ?>_completed" id="<?php echo $this->slug; ?>_completed">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($dconstruction_data['sent_label']!='')?esc_html($dconstruction_data['sent_label']):''; ?>" name="dconstruction_sent_label" id="dconstruction_sent_label" placeholder="Ghi chú ngày 4">
-								<input class="form-control" type="date" value="<?php echo ($dconstruction_data['sent']!='')?esc_html(date('Y-m-d', strtotime($dconstruction_data['sent']))):''; ?>" name="dconstruction_sent" id="dconstruction_sent">
+								<input class="form-control mb-2" type="text" value="<?php echo ($dconstruction_data['sent_label']!='')?esc_html($dconstruction_data['sent_label']):''; ?>" name="<?php echo $this->slug; ?>_sent_label" id="<?php echo $this->slug; ?>_sent_label" placeholder="Ghi chú ngày 4">
+								<input class="form-control" type="date" value="<?php echo ($dconstruction_data['sent']!='')?esc_html(date('Y-m-d', strtotime($dconstruction_data['sent']))):''; ?>" name="<?php echo $this->slug; ?>_sent" id="<?php echo $this->slug; ?>_sent">
 							</div>
 							<div class="mb-3">
 								Ghi chú
-								<input type="text" id="dconstruction_note" name="dconstruction_note" class="form-control" value="<?php echo esc_attr($dconstruction_data['note']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_note" name="<?php echo $this->slug; ?>_note" class="form-control" value="<?php echo esc_attr($dconstruction_data['note']); ?>">
 							</div>
 							<div class="mb-3">
 								Link nhóm zalo 1
-								<input type="text" id="dconstruction_zalo1" name="dconstruction_zalo1" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo1']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_zalo1" name="<?php echo $this->slug; ?>_zalo1" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo1']); ?>">
 							</div>
 							<div class="mb-3">
 								Link nhóm zalo 2
-								<input type="text" id="dconstruction_zalo2" name="dconstruction_zalo2" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo2']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_zalo2" name="<?php echo $this->slug; ?>_zalo2" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo2']); ?>">
 							</div>
 							<div class="mb-3">
 								Link nhóm zalo 3
-								<input type="text" id="dconstruction_zalo3" name="dconstruction_zalo3" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo3']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_zalo3" name="<?php echo $this->slug; ?>_zalo3" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo3']); ?>">
 							</div>
 							<div class="mb-3">
 								Link nhóm zalo 4
-								<input type="text" id="dconstruction_zalo4" name="dconstruction_zalo4" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo4']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_zalo4" name="<?php echo $this->slug; ?>_zalo4" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo4']); ?>">
 							</div>
 							<div class="mb-3">
 								Link nhóm zalo 5
-								<input type="text" id="dconstruction_zalo5" name="dconstruction_zalo5" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo5']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_zalo5" name="<?php echo $this->slug; ?>_zalo5" class="form-control" value="<?php echo esc_attr($dconstruction_data['zalo5']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 1
-								<input type="text" id="dconstruction_url1" name="dconstruction_url1" class="form-control" value="<?php echo esc_attr($dconstruction_data['url1']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url1" name="<?php echo $this->slug; ?>_url1" class="form-control" value="<?php echo esc_attr($dconstruction_data['url1']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 2
-								<input type="text" id="dconstruction_url2" name="dconstruction_url2" class="form-control" value="<?php echo esc_attr($dconstruction_data['url2']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url2" name="<?php echo $this->slug; ?>_url2" class="form-control" value="<?php echo esc_attr($dconstruction_data['url2']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 3
-								<input type="text" id="dconstruction_url3" name="dconstruction_url3" class="form-control" value="<?php echo esc_attr($dconstruction_data['url3']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url3" name="<?php echo $this->slug; ?>_url3" class="form-control" value="<?php echo esc_attr($dconstruction_data['url3']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 4
-								<input type="text" id="dconstruction_url4" name="dconstruction_url4" class="form-control" value="<?php echo esc_attr($dconstruction_data['url4']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url4" name="<?php echo $this->slug; ?>_url4" class="form-control" value="<?php echo esc_attr($dconstruction_data['url4']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 5
-								<input type="text" id="dconstruction_url5" name="dconstruction_url5" class="form-control" value="<?php echo esc_attr($dconstruction_data['url5']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url5" name="<?php echo $this->slug; ?>_url5" class="form-control" value="<?php echo esc_attr($dconstruction_data['url5']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 6
-								<input type="text" id="dconstruction_url6" name="dconstruction_url6" class="form-control" value="<?php echo esc_attr($dconstruction_data['url6']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url6" name="<?php echo $this->slug; ?>_url6" class="form-control" value="<?php echo esc_attr($dconstruction_data['url6']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 7
-								<input type="text" id="dconstruction_url7" name="dconstruction_url7" class="form-control" value="<?php echo esc_attr($dconstruction_data['url7']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url7" name="<?php echo $this->slug; ?>_url7" class="form-control" value="<?php echo esc_attr($dconstruction_data['url7']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 8
-								<input type="text" id="dconstruction_url8" name="dconstruction_url8" class="form-control" value="<?php echo esc_attr($dconstruction_data['url8']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url8" name="<?php echo $this->slug; ?>_url8" class="form-control" value="<?php echo esc_attr($dconstruction_data['url8']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 9
-								<input type="text" id="dconstruction_url9" name="dconstruction_url9" class="form-control" value="<?php echo esc_attr($dconstruction_data['url9']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url9" name="<?php echo $this->slug; ?>_url9" class="form-control" value="<?php echo esc_attr($dconstruction_data['url9']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu 10
-								<input type="text" id="dconstruction_url10" name="dconstruction_url10" class="form-control" value="<?php echo esc_attr($dconstruction_data['url10']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url10" name="<?php echo $this->slug; ?>_url10" class="form-control" value="<?php echo esc_attr($dconstruction_data['url10']); ?>">
 							</div>
 							
 						</div>
@@ -616,9 +623,9 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 				</div>
 				
 			</div>
-			<div id="edit-dconstruction-response" class="text-center"></div>
+			<div id="edit-<?php echo $this->slug; ?>-response" class="text-center"></div>
 			<div class="mb-3">
-				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-dconstruction-submit">Lưu lại</button>
+				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-<?php echo $this->slug; ?>-submit">Lưu lại</button>
 			</div>	
 		</form>
 		<?php
@@ -633,13 +640,13 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		$id = ($request->has_param('id'))?absint($request->get_param('id')):0;
 
 		if (!$id) {
-			return $this->error( 'rest_dconstruction_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$dconstruction = get_post($id);
 
-		if (!$dconstruction || $dconstruction->post_type !== 'dconstruction') {
-			return $this->error( 'rest_dconstruction_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$dconstruction || $dconstruction->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$clients = get_terms([
@@ -650,7 +657,7 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		$has_data = false;
 		
 		ob_start();
-		echo '<table class="dconstruction-data table table-striped table-hover table-bordered">';
+		echo ('<table class="' . $this->slug . '-data table table-striped table-hover table-bordered">');
 		foreach ($clients as $client) {
 			$dconstruction_data = $this->get_dconstruction_data($id, $client->term_id);
 
@@ -773,18 +780,18 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_default_data($dconstruction_id) {
 		return [
-			'stage_options' => fw_get_db_post_option($dconstruction_id, 'dconstruction_stage_options'),
-			'content' => fw_get_db_post_option($dconstruction_id, 'dconstruction_content'),
-			'content_voice' => fw_get_db_post_option($dconstruction_id, 'dconstruction_content_voice'),
-			'zalo' => fw_get_db_post_option($dconstruction_id, 'dconstruction_zalo'),
-			'pcpath' => fw_get_db_post_option($dconstruction_id, 'dconstruction_pcpath'),
-			'url' => fw_get_db_post_option($dconstruction_id, 'dconstruction_default_url'),
+			'stage_options' => fw_get_db_post_option($dconstruction_id, ($this->slug . '_stage_options')),
+			'content' => fw_get_db_post_option($dconstruction_id, ($this->slug . '_content')),
+			'content_voice' => fw_get_db_post_option($dconstruction_id, ($this->slug . '_content_voice')),
+			'zalo' => fw_get_db_post_option($dconstruction_id, ($this->slug . '_zalo')),
+			'pcpath' => fw_get_db_post_option($dconstruction_id, ($this->slug . '_pcpath')),
+			'url' => fw_get_db_post_option($dconstruction_id, ($this->slug . '_default_url')),
 			
 		];
 	}
 
 	public function set_data($client, $data) {
-		return update_term_meta( $client, 'dconstruction', $data );
+		return update_term_meta( $client, $this->slug, $data );
 	}
 
 	public function get_dconstruction_data($dconstruction, $client) {
@@ -793,14 +800,14 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function get_data($client) {
-		$data = get_term_meta($client, 'dconstruction', true);
+		$data = get_term_meta($client, $this->slug, true);
 		if(!is_array($data)) $data = [];
 		return $data;
 	}
 
 	public function edit_modal() {
-		$this->modal( 'edit-dconstruction', [ 'static' => true ] );
-		$this->modal( 'dconstruction-data', [ 'body' => 'Đang tải...' ] );
+		$this->modal( ('edit-' . $this->slug), [ 'static' => true ] );
+		$this->modal( ($this->slug . '-data'), [ 'body' => 'Đang tải...' ] );
 	}
 
 }

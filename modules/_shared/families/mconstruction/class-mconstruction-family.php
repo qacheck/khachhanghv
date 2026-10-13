@@ -1,23 +1,30 @@
 <?php
 /**
- * Module "mconstruction" (chuyển từ shortcode Unyson [mconstruction]). Khai báo trong modules/mconstruction/module.php.
+ * Lớp dùng chung cho nhóm module: mconstruction, media, mexterior (Ảnh thi công, Ảnh nội thất, Ảnh kiến trúc).
+ * Trước đây mỗi module 1 bản chép (class + view), chỉ khác slug; nay slug lấy từ $this->slug.
+ * Mỗi module chỉ còn modules/<slug>/module.php: return new HV_Mconstruction_Family_Module( '<slug>', [...] ).
  * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Mconstruction_Family_Module extends \HomeViet\Modules\Shortcode_Module
 {
+	/** View chung của nhóm (Shortcode_Module::render). */
+	protected function view_file() {
+		return __DIR__ . '/view.php';
+	}
+
 	
 
 	public function rest_api_init() {
-		register_rest_route('theme-api/v1', '/mconstruction/edit-form', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/edit-form'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_edit_form'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'mconstruction' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -27,12 +34,12 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/mconstruction/get-info', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/get-info'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_info'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'mconstruction' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -42,13 +49,13 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/mconstruction/update', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/update'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'update_mconstruction'],
 			'permission_callback' => [$this, 'check_permission'],
 		]);
 
-		register_rest_route('theme-api/v1', '/mconstruction/sort', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/sort'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'sort'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -63,7 +70,7 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/mconstruction/arrange-item', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/arrange-item'), [
 			'methods' => 'POST',
 			'callback' => [$this, 'arrange_item'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -94,20 +101,20 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function update_mconstruction(\WP_REST_Request $request) {
-		$mconstruction = $request->get_param('mconstruction');
+		$mconstruction = $request->get_param($this->slug);
 
 		$mconstruction_post = get_post($mconstruction);
 
-		if (!$mconstruction_post || $mconstruction_post->post_type !== 'mconstruction') {
-			return $this->error( 'rest_mconstruction_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$mconstruction_post || $mconstruction_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$mconstruction_web = $request->has_param('mconstruction_web')?sanitize_url($request->get_param('mconstruction_web')):'';
-		$mconstruction_fb = $request->has_param('mconstruction_fb')?sanitize_url($request->get_param('mconstruction_fb')):'';
-		$mconstruction_yt = $request->has_param('mconstruction_yt')?sanitize_url($request->get_param('mconstruction_yt')):'';
-		$mconstruction_tt = $request->has_param('mconstruction_tt')?sanitize_url($request->get_param('mconstruction_tt')):'';
-		$mconstruction_last_date = $request->has_param('mconstruction_last_date')?sanitize_text_field($request->get_param('mconstruction_last_date')):'';
-		$mconstruction_end_date = $request->has_param('mconstruction_end_date')?sanitize_text_field($request->get_param('mconstruction_end_date')):'';
+		$mconstruction_web = $request->has_param(($this->slug . '_web'))?sanitize_url($request->get_param(($this->slug . '_web'))):'';
+		$mconstruction_fb = $request->has_param(($this->slug . '_fb'))?sanitize_url($request->get_param(($this->slug . '_fb'))):'';
+		$mconstruction_yt = $request->has_param(($this->slug . '_yt'))?sanitize_url($request->get_param(($this->slug . '_yt'))):'';
+		$mconstruction_tt = $request->has_param(($this->slug . '_tt'))?sanitize_url($request->get_param(($this->slug . '_tt'))):'';
+		$mconstruction_last_date = $request->has_param(($this->slug . '_last_date'))?sanitize_text_field($request->get_param(($this->slug . '_last_date'))):'';
+		$mconstruction_end_date = $request->has_param(($this->slug . '_end_date'))?sanitize_text_field($request->get_param(($this->slug . '_end_date'))):'';
 
 		fw_set_db_post_option($mconstruction, 'web', $mconstruction_web);
 		fw_set_db_post_option($mconstruction, 'fb', $mconstruction_fb);
@@ -122,12 +129,12 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function get_info(\WP_REST_Request $request) {
-		$mconstruction = $request->get_param('mconstruction');
+		$mconstruction = $request->get_param($this->slug);
 
 		$mconstruction_post = get_post($mconstruction);
 
-		if (!$mconstruction_post || $mconstruction_post->post_type !== 'mconstruction') {
-			return $this->error( 'rest_mconstruction_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$mconstruction_post || $mconstruction_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -153,47 +160,47 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
-		$mconstruction = $request->get_param('mconstruction');
+		$mconstruction = $request->get_param($this->slug);
 
 		$mconstruction_post = get_post($mconstruction);
 
-		if (!$mconstruction_post || $mconstruction_post->post_type !== 'mconstruction') {
-			return $this->error( 'rest_mconstruction_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$mconstruction_post || $mconstruction_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$mconstruction_data = $this->get_data($mconstruction);
 		
 		ob_start();
 		?>
-		<form id="frm-edit-mconstruction" method="POST" action="" enctype="multipart/form-data">
-			<input type="hidden" id="mconstruction" name="mconstruction" value="<?=$mconstruction?>">
+		<form id="frm-edit-<?php echo $this->slug; ?>" method="POST" action="" enctype="multipart/form-data">
+			<input type="hidden" id="<?php echo $this->slug; ?>" name="<?php echo $this->slug; ?>" value="<?=$mconstruction?>">
 			<div class="mb-3">
 				URL Web
-				<input type="text" id="mconstruction_web" name="mconstruction_web" class="form-control" value="<?php echo esc_url($mconstruction_data['web']); ?>">
+				<input type="text" id="<?php echo $this->slug; ?>_web" name="<?php echo $this->slug; ?>_web" class="form-control" value="<?php echo esc_url($mconstruction_data['web']); ?>">
 			</div>
 			<div class="mb-3">
 				URL facebook
-				<input type="text" id="mconstruction_fb" name="mconstruction_fb" class="form-control" value="<?php echo esc_url($mconstruction_data['fb']); ?>">
+				<input type="text" id="<?php echo $this->slug; ?>_fb" name="<?php echo $this->slug; ?>_fb" class="form-control" value="<?php echo esc_url($mconstruction_data['fb']); ?>">
 			</div>
 			<div class="mb-3">
 				URL youtube
-				<input type="text" id="mconstruction_yt" name="mconstruction_yt" class="form-control" value="<?php echo esc_url($mconstruction_data['yt']); ?>">
+				<input type="text" id="<?php echo $this->slug; ?>_yt" name="<?php echo $this->slug; ?>_yt" class="form-control" value="<?php echo esc_url($mconstruction_data['yt']); ?>">
 			</div>
 			<div class="mb-3">
 				URL tiktok
-				<input type="text" id="mconstruction_tt" name="mconstruction_tt" class="form-control" value="<?php echo esc_url($mconstruction_data['tt']); ?>">
+				<input type="text" id="<?php echo $this->slug; ?>_tt" name="<?php echo $this->slug; ?>_tt" class="form-control" value="<?php echo esc_url($mconstruction_data['tt']); ?>">
 			</div>
 			<div class="mb-3">
 				Ngày save cũ nhất
-				<input class="form-control" type="date" value="<?php echo ($mconstruction_data['last_date']!='')?esc_html(date('Y-m-d', strtotime($mconstruction_data['last_date']))):''; ?>" name="mconstruction_last_date" id="mconstruction_last_date">
+				<input class="form-control" type="date" value="<?php echo ($mconstruction_data['last_date']!='')?esc_html(date('Y-m-d', strtotime($mconstruction_data['last_date']))):''; ?>" name="<?php echo $this->slug; ?>_last_date" id="<?php echo $this->slug; ?>_last_date">
 			</div>
 			<div class="mb-3">
 				Ngày save mới nhất
-				<input class="form-control" type="date" value="<?php echo ($mconstruction_data['end_date']!='')?esc_html(date('Y-m-d', strtotime($mconstruction_data['end_date']))):''; ?>" name="mconstruction_end_date" id="mconstruction_end_date">
+				<input class="form-control" type="date" value="<?php echo ($mconstruction_data['end_date']!='')?esc_html(date('Y-m-d', strtotime($mconstruction_data['end_date']))):''; ?>" name="<?php echo $this->slug; ?>_end_date" id="<?php echo $this->slug; ?>_end_date">
 			</div>
-			<div id="edit-mconstruction-response" class="text-center"></div>
+			<div id="edit-<?php echo $this->slug; ?>-response" class="text-center"></div>
 			<div class="mb-3">
-				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-mconstruction-submit">Lưu lại</button>
+				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-<?php echo $this->slug; ?>-submit">Lưu lại</button>
 			</div>
 			
 		</form>
@@ -218,7 +225,7 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function edit_modal() {
-		$this->modal( 'edit-mconstructions', [ 'static' => true, 'dialog' => 'modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable' ] );
+		$this->modal( ('edit-' . $this->slug . 's'), [ 'static' => true, 'dialog' => 'modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable' ] );
 	}
 
 }

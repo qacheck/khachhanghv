@@ -9,19 +9,19 @@ $shortcode = $this; // module hiện tại (Shortcode_Module::render)
  */
 global $current_client;
 
-$dconstruction_cats = get_terms(['taxonomy' => 'dconstruction_cat','parent'=>0]);
+$dconstruction_cats = get_terms(['taxonomy' => ($this->slug . '_cat'),'parent'=>0]);
 
 if($dconstruction_cats && $current_client) {
 	
-	$dconstruction_hide = get_term_meta($current_client->term_id, 'dconstruction_hide', true);
+	$dconstruction_hide = get_term_meta($current_client->term_id, ($this->slug . '_hide'), true);
 	if(empty($dconstruction_hide)) $dconstruction_hide = [];
 
-	$dconstruction_removed = get_term_meta($current_client->term_id, 'dconstruction_removed', true);
+	$dconstruction_removed = get_term_meta($current_client->term_id, ($this->slug . '_removed'), true);
 	if(empty($dconstruction_removed)) $dconstruction_removed = [];
 
 	$data = $shortcode->get_data($current_client->term_id);
 	?>
-	<div class="fw-shortcode-dconstructions">
+	<div class="fw-shortcode-<?php echo $this->slug; ?>s">
 		<div class="accordion">
 		<?php
 		foreach ($dconstruction_cats as $key => $value) {
@@ -32,16 +32,16 @@ if($dconstruction_cats && $current_client) {
 			</h2>
 			<div id="panels-<?=$key?>" class="accordion-collapse collapse show">
   				<div class="accordion-body">
-					<div class="row items justify-content-center<?php if(!wp_is_mobile()) { ?> dconstruction-sortable<?php } ?>">
+					<div class="row items justify-content-center<?php if(!wp_is_mobile()) { ?> <?php echo $this->slug; ?>-sortable<?php } ?>">
 					<?php
 					$dconstruction = get_posts([
-						'post_type' => 'dconstruction',
+						'post_type' => $this->slug,
 						'posts_per_page' => -1,
 						'post_status' => 'publish',
 						'fields' => 'ids',
 						'tax_query' => [
 							'cat' => [
-								'taxonomy' => 'dconstruction_cat',
+								'taxonomy' => ($this->slug . '_cat'),
 								'field' => 'id',
 								'terms' => [$value->term_id]
 							]
@@ -69,10 +69,10 @@ if($dconstruction_cats && $current_client) {
 								$item_class .= ' removed';
 							}
 							?>
-							<div class="col-lg-3 col-md-6 dconstruction-item dconstruction-item-<?=$dconstruction_id?> mb-4<?=$item_class?>" data-id="<?=$dconstruction_id?>">
-								<div class="dconstruction dconstruction-<?=$dconstruction_id?> border border-dark h-100 bg-black position-relative pb-5">
-									<div class="row g-0 progressing-bar dconstruction-progress text-center text-yellow">
-										<div class="col dconstruction-required">
+							<div class="col-lg-3 col-md-6 <?php echo $this->slug; ?>-item <?php echo $this->slug; ?>-item-<?=$dconstruction_id?> mb-4<?=$item_class?>" data-id="<?=$dconstruction_id?>">
+								<div class="<?php echo $this->slug; ?> <?php echo $this->slug; ?>-<?=$dconstruction_id?> border border-dark h-100 bg-black position-relative pb-5">
+									<div class="row g-0 progressing-bar <?php echo $this->slug; ?>-progress text-center text-yellow">
+										<div class="col <?php echo $this->slug; ?>-required">
 										<?php
 										if($dconstruction_data['required']!='') {
 											?>
@@ -83,7 +83,7 @@ if($dconstruction_cats && $current_client) {
 										}
 										?>
 										</div>
-										<div class="col dconstruction-created">
+										<div class="col <?php echo $this->slug; ?>-created">
 											<?php
 											if($dconstruction_data['created']!='') {
 												?>
@@ -94,7 +94,7 @@ if($dconstruction_cats && $current_client) {
 											}
 											?>
 										</div>
-										<div class="col dconstruction-completed">
+										<div class="col <?php echo $this->slug; ?>-completed">
 											<?php
 											if($dconstruction_data['completed']!='') {
 												?>
@@ -105,7 +105,7 @@ if($dconstruction_cats && $current_client) {
 											}
 											?>
 										</div>
-										<div class="col dconstruction-sent">
+										<div class="col <?php echo $this->slug; ?>-sent">
 											<?php
 											if($dconstruction_data['sent']!='') {
 												?>
@@ -117,9 +117,9 @@ if($dconstruction_cats && $current_client) {
 											?>
 										</div>
 									</div>
-									<div class="dconstruction-thumbnail position-relative">
-										<div class="dconstruction-control position-absolute top-0 start-0 p-1 z-3 d-flex flex-wrap">
-											<div class="dconstruction-require-content">
+									<div class="<?php echo $this->slug; ?>-thumbnail position-relative">
+										<div class="<?php echo $this->slug; ?>-control position-absolute top-0 start-0 p-1 z-3 d-flex flex-wrap">
+											<div class="<?php echo $this->slug; ?>-require-content">
 											<?php
 											if($default_data['content']!='') {
 												$dconstruction_content = '<div class="copy-text">'.wp_format_content($default_data['content']).'</div><div class="text-end mb-3">';
@@ -164,7 +164,7 @@ if($dconstruction_cats && $current_client) {
 											?>
 										</div>
 										
-										<div class="dconstruction-control position-absolute bottom-0 start-0 m-1 d-flex">
+										<div class="<?php echo $this->slug; ?>-control position-absolute bottom-0 start-0 m-1 d-flex">
 											<?php if($default_data['url']) { ?>
 											<a class="btn btn-sm btn-primary btn-shadow fw-bold me-1" href="<?=esc_url($default_data['url'])?>" target="_blank">Gốc</a>
 											<?php } ?>
@@ -173,35 +173,35 @@ if($dconstruction_cats && $current_client) {
 											<?php } ?>
 										</div>
 
-										<div class="dconstruction-control position-absolute bottom-0 end-0 m-1">
-										<?php if(current_user_can('edit_dconstructions')) { ?>
+										<div class="<?php echo $this->slug; ?>-control position-absolute bottom-0 end-0 m-1">
+										<?php if(current_user_can(('edit_' . $this->slug . 's'))) { ?>
 											<div class="d-flex mt-2 justify-content-end">
-												<button class="dconstruction-data btn btn-sm btn-info ms-1 dashicons-before dashicons-info-outline" type="button" data-bs-toggle="modal" data-bs-target="#dconstruction-data" data-dconstruction="<?=$dconstruction_id?>" data-dconstruction-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>">
+												<button class="<?php echo $this->slug; ?>-data btn btn-sm btn-info ms-1 dashicons-before dashicons-info-outline" type="button" data-bs-toggle="modal" data-bs-target="#<?php echo $this->slug; ?>-data" data-<?php echo $this->slug; ?>="<?=$dconstruction_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>">
 												</button>
 											</div>
 											<div class="d-flex mt-2 justify-content-end">
-												<button class="dconstruction-toggle btn btn-sm btn-danger text-yellow ms-1" type="button" data-client="<?=$current_client->term_id?>" data-dconstruction="<?=$dconstruction_id?>" data-dconstruction-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>" title="<?php echo (in_array($dconstruction_id, $dconstruction_removed))?'Sử dụng':'Loại bỏ'; ?>"></button>
+												<button class="<?php echo $this->slug; ?>-toggle btn btn-sm btn-danger text-yellow ms-1" type="button" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$dconstruction_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>" title="<?php echo (in_array($dconstruction_id, $dconstruction_removed))?'Sử dụng':'Loại bỏ'; ?>"></button>
 
-												<button class="dconstruction-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-client="<?=$current_client->term_id?>" data-dconstruction="<?=$dconstruction_id?>" data-dconstruction-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>" title="Ẩn/Hiện"></button>
+												<button class="<?php echo $this->slug; ?>-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$dconstruction_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>" title="Ẩn/Hiện"></button>
 												
 												<a href="<?php echo get_edit_post_link( $dconstruction_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 
-												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-dconstruction" data-client="<?=$current_client->term_id?>" data-dconstruction="<?=$dconstruction_id?>" data-dconstruction-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
+												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?php echo $this->slug; ?>" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$dconstruction_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											</div>
 											<?php } ?>
 										</div>
 										
-										<div class="dconstruction-control zalo-link position-absolute top-0 end-0 p-1 d-flex">
+										<div class="<?php echo $this->slug; ?>-control zalo-link position-absolute top-0 end-0 p-1 d-flex">
 										<?php if($default_data['zalo']) { ?>
 											<a class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" href="<?=esc_url($default_data['zalo'])?>" target="_blank">Zalo</a>
 										<?php } ?>
 										</div>
 									</div>
-									<div class="dconstruction-info text-center px-1">
+									<div class="<?php echo $this->slug; ?>-info text-center px-1">
 										<?php
 										if($default_data['stage_options']) {
 											?>
-											<div class="dconstruction-state-options mt-3 d-flex justify-content-center align-items-center flex-wrap">
+											<div class="<?php echo $this->slug; ?>-state-options mt-3 d-flex justify-content-center align-items-center flex-wrap">
 											<?php
 											foreach ($default_data['stage_options'] as $op) {
 												if($op['images']) {
@@ -230,7 +230,7 @@ if($dconstruction_cats && $current_client) {
 											<?php
 										}
 										?>
-										<div class="dconstruction-title pt-3 mb-1 fs-5 text-green text-uppercase">
+										<div class="<?php echo $this->slug; ?>-title pt-3 mb-1 fs-5 text-green text-uppercase">
 											<?php echo esc_html(get_the_title( $dconstruction_id )); ?>
 										</div>
 

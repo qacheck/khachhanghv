@@ -1,14 +1,21 @@
 <?php
 /**
- * Module "knowledge" (chuyển từ shortcode Unyson [knowledge]). Khai báo trong modules/knowledge/module.php.
+ * Lớp dùng chung cho nhóm module: knowledge, group (Kiến thức nghề, Nhóm).
+ * Trước đây mỗi module 1 bản chép (class + view), chỉ khác slug; nay slug lấy từ $this->slug.
+ * Mỗi module chỉ còn modules/<slug>/module.php: return new HV_Knowledge_Family_Module( '<slug>', [...] ).
  * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Knowledge_Family_Module extends \HomeViet\Modules\Shortcode_Module
 {
+	/** View chung của nhóm (Shortcode_Module::render). */
+	protected function view_file() {
+		return __DIR__ . '/view.php';
+	}
+
 	public $default = [
 		'content'=>'',
 		'proc1_label'=>'',
@@ -26,12 +33,12 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 
 
 	public function rest_api_init() {
-		register_rest_route('theme-api/v1', '/knowledge/edit-form', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/edit-form'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_edit_form'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'knowledge' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -41,12 +48,12 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/knowledge/get-info', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/get-info'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_info'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'knowledge' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -56,18 +63,18 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/knowledge/update', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/update'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'update_knowledge'],
 			'permission_callback' => [$this, 'check_permission'],
 		]);
 
-		register_rest_route('theme-api/v1', '/knowledge/toggle-hide', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/toggle-hide'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'knowledge_toggle_hide'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'knowledge' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -77,12 +84,12 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/knowledge/toggle', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/toggle'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'knowledge_toggle'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'knowledge' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -92,7 +99,7 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/knowledge/sort', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/sort'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'sort'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -107,7 +114,7 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 		
-		register_rest_route('theme-api/v1', '/knowledge/arrange-item', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/arrange-item'), [
 			'methods' => 'POST',
 			'callback' => [$this, 'arrange_item'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -146,26 +153,26 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function update_knowledge(\WP_REST_Request $request) {
-		$knowledge = $request->has_param('knowledge')?absint($request->get_param('knowledge')):0;
+		$knowledge = $request->has_param($this->slug)?absint($request->get_param($this->slug)):0;
 
 		$knowledge_post = get_post($knowledge);
 
-		if (!$knowledge_post || $knowledge_post->post_type !== 'knowledge') {
-			return $this->error( 'rest_knowledge_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$knowledge_post || $knowledge_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$knowledge_content = $request->has_param('knowledge_content') ? wp_kses_post($request->get_param('knowledge_content')) : '';
-		$knowledge_proc1_label = $request->has_param('knowledge_proc1_label') ? sanitize_text_field($request->get_param('knowledge_proc1_label')) : '';
-		$knowledge_proc1 = $request->has_param('knowledge_proc1') ? sanitize_text_field($request->get_param('knowledge_proc1')) : '';
-		$knowledge_proc2_label = $request->has_param('knowledge_proc2_label') ? sanitize_text_field($request->get_param('knowledge_proc2_label')) : '';
-		$knowledge_proc2 = $request->has_param('knowledge_proc2') ? sanitize_text_field($request->get_param('knowledge_proc2')) : '';
-		$knowledge_proc3_label = $request->has_param('knowledge_proc3_label') ? sanitize_text_field($request->get_param('knowledge_proc3_label')) : '';
-		$knowledge_proc3 = $request->has_param('knowledge_proc3') ? sanitize_text_field($request->get_param('knowledge_proc3')) : '';
-		$knowledge_proc4_label = $request->has_param('knowledge_proc4_label') ? sanitize_text_field($request->get_param('knowledge_proc4_label')) : '';
-		$knowledge_proc4 = $request->has_param('knowledge_proc4') ? sanitize_text_field($request->get_param('knowledge_proc4')) : '';
-		$knowledge_zalo = $request->has_param('knowledge_zalo') ? sanitize_text_field($request->get_param('knowledge_zalo')) : '';
-		$knowledge_phone = $request->has_param('knowledge_phone') ? sanitize_text_field($request->get_param('knowledge_phone')) : '';
-		$knowledge_url = $request->has_param('knowledge_url') ? sanitize_text_field($request->get_param('knowledge_url')) : '';
+		$knowledge_content = $request->has_param(($this->slug . '_content')) ? wp_kses_post($request->get_param(($this->slug . '_content'))) : '';
+		$knowledge_proc1_label = $request->has_param(($this->slug . '_proc1_label')) ? sanitize_text_field($request->get_param(($this->slug . '_proc1_label'))) : '';
+		$knowledge_proc1 = $request->has_param(($this->slug . '_proc1')) ? sanitize_text_field($request->get_param(($this->slug . '_proc1'))) : '';
+		$knowledge_proc2_label = $request->has_param(($this->slug . '_proc2_label')) ? sanitize_text_field($request->get_param(($this->slug . '_proc2_label'))) : '';
+		$knowledge_proc2 = $request->has_param(($this->slug . '_proc2')) ? sanitize_text_field($request->get_param(($this->slug . '_proc2'))) : '';
+		$knowledge_proc3_label = $request->has_param(($this->slug . '_proc3_label')) ? sanitize_text_field($request->get_param(($this->slug . '_proc3_label'))) : '';
+		$knowledge_proc3 = $request->has_param(($this->slug . '_proc3')) ? sanitize_text_field($request->get_param(($this->slug . '_proc3'))) : '';
+		$knowledge_proc4_label = $request->has_param(($this->slug . '_proc4_label')) ? sanitize_text_field($request->get_param(($this->slug . '_proc4_label'))) : '';
+		$knowledge_proc4 = $request->has_param(($this->slug . '_proc4')) ? sanitize_text_field($request->get_param(($this->slug . '_proc4'))) : '';
+		$knowledge_zalo = $request->has_param(($this->slug . '_zalo')) ? sanitize_text_field($request->get_param(($this->slug . '_zalo'))) : '';
+		$knowledge_phone = $request->has_param(($this->slug . '_phone')) ? sanitize_text_field($request->get_param(($this->slug . '_phone'))) : '';
+		$knowledge_url = $request->has_param(($this->slug . '_url')) ? sanitize_text_field($request->get_param(($this->slug . '_url'))) : '';
 
 		$new_knowledge_data = [
 			'content' => $knowledge_content,
@@ -190,12 +197,12 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function get_info(\WP_REST_Request $request) {
-		$knowledge = $request->get_param('knowledge');
+		$knowledge = $request->get_param($this->slug);
 
 		$knowledge_post = get_post($knowledge);
 
-		if (!$knowledge_post || $knowledge_post->post_type !== 'knowledge') {
-			return $this->error( 'rest_knowledge_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$knowledge_post || $knowledge_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -235,14 +242,14 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 
 		ob_start();
 		?>
-		<div class="knowledge-title pt-3 mb-2 fs-5 text-green text-uppercase">
+		<div class="<?php echo $this->slug; ?>-title pt-3 mb-2 fs-5 text-green text-uppercase">
 			<?php echo esc_html(get_the_title( $knowledge )); ?>
 		</div>
 		
 		<?php
 		if($default['note']) {
 		?>
-		<div class="knowledge-note mt-2 d-flex justify-content-center">
+		<div class="<?php echo $this->slug; ?>-note mt-2 d-flex justify-content-center">
 		<?php
 			$phone_number = sanitize_phone_number($default['note']);
 			if($phone_number!='') { ?>
@@ -257,7 +264,7 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		if($knowledge_data['phone']) {
 		?>
-		<div class="knowledge-phone mt-2 d-flex justify-content-center">
+		<div class="<?php echo $this->slug; ?>-phone mt-2 d-flex justify-content-center">
 		<?php
 			$phone_number = sanitize_phone_number($knowledge_data['phone']);
 			if($phone_number!='') { ?>
@@ -271,7 +278,7 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 		}
 		?>
 
-		<div class="d-flex flex-wrap justify-content-center knowledge-urls mt-2">
+		<div class="d-flex flex-wrap justify-content-center <?php echo $this->slug; ?>-urls mt-2">
 			<?php
 			if($knowledge_data['url']) {
 				?>
@@ -287,20 +294,20 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
-		$knowledge = $request->get_param('knowledge');
+		$knowledge = $request->get_param($this->slug);
 
 		$knowledge_post = get_post($knowledge);
 
-		if (!$knowledge_post || $knowledge_post->post_type !== 'knowledge') {
-			return $this->error( 'rest_knowledge_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$knowledge_post || $knowledge_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$knowledge_data = $this->get_data($knowledge);
 		
 		ob_start();
 		?>
-		<form id="frm-edit-knowledge" method="POST" action="">
-			<input type="hidden" id="knowledge" name="knowledge" value="<?=$knowledge?>">
+		<form id="frm-edit-<?php echo $this->slug; ?>" method="POST" action="">
+			<input type="hidden" id="<?php echo $this->slug; ?>" name="<?php echo $this->slug; ?>" value="<?=$knowledge?>">
 			<div class="row">
 				<div class="col-lg-7">
 					<div class="h-100">
@@ -319,9 +326,9 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 									'fontsize_formats' => "8px 10px 12px 14px 16px 18px 20px 22px 24px 26px 28px 30px 32px 34px 36px 38px 40px 48px"
 								]
 							];
-							wp_editor( $knowledge_data['content'], 'knowledge_content', $settings);
+							wp_editor( $knowledge_data['content'], ($this->slug . '_content'), $settings);
 							?>
-							<input type="hidden" id="knowledge_content_settings" value="<?=esc_attr(json_encode($settings))?>">
+							<input type="hidden" id="<?php echo $this->slug; ?>_content_settings" value="<?=esc_attr(json_encode($settings))?>">
 						</div>
 					</div>
 				</div>
@@ -329,40 +336,40 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 					<div class="h-100">
 						<div class="sticky-top">
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($knowledge_data['proc1_label']!='')?esc_html($knowledge_data['proc1_label']):''; ?>" name="knowledge_proc1_label" id="knowledge_proc1_label" placeholder="Ghi chú ngày 1">
-								<input class="form-control" type="date" value="<?php echo ($knowledge_data['proc1']!='')?esc_html(date('Y-m-d', strtotime($knowledge_data['proc1']))):''; ?>" name="knowledge_proc1" id="knowledge_proc1">
+								<input class="form-control mb-2" type="text" value="<?php echo ($knowledge_data['proc1_label']!='')?esc_html($knowledge_data['proc1_label']):''; ?>" name="<?php echo $this->slug; ?>_proc1_label" id="<?php echo $this->slug; ?>_proc1_label" placeholder="Ghi chú ngày 1">
+								<input class="form-control" type="date" value="<?php echo ($knowledge_data['proc1']!='')?esc_html(date('Y-m-d', strtotime($knowledge_data['proc1']))):''; ?>" name="<?php echo $this->slug; ?>_proc1" id="<?php echo $this->slug; ?>_proc1">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($knowledge_data['proc2_label']!='')?esc_html($knowledge_data['proc2_label']):''; ?>" name="knowledge_proc2_label" id="knowledge_proc2_label" placeholder="Ghi chú ngày 2">
-								<input class="form-control" type="date" value="<?php echo ($knowledge_data['proc2']!='')?esc_html(date('Y-m-d', strtotime($knowledge_data['proc2']))):''; ?>" name="knowledge_proc2" id="knowledge_proc2">
+								<input class="form-control mb-2" type="text" value="<?php echo ($knowledge_data['proc2_label']!='')?esc_html($knowledge_data['proc2_label']):''; ?>" name="<?php echo $this->slug; ?>_proc2_label" id="<?php echo $this->slug; ?>_proc2_label" placeholder="Ghi chú ngày 2">
+								<input class="form-control" type="date" value="<?php echo ($knowledge_data['proc2']!='')?esc_html(date('Y-m-d', strtotime($knowledge_data['proc2']))):''; ?>" name="<?php echo $this->slug; ?>_proc2" id="<?php echo $this->slug; ?>_proc2">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($knowledge_data['proc3_label']!='')?esc_html($knowledge_data['proc3_label']):''; ?>" name="knowledge_proc3_label" id="knowledge_proc3_label" placeholder="Ghi chú ngày 3">
-								<input class="form-control" type="date" value="<?php echo ($knowledge_data['proc3']!='')?esc_html(date('Y-m-d', strtotime($knowledge_data['proc3']))):''; ?>" name="knowledge_proc3" id="knowledge_proc3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($knowledge_data['proc3_label']!='')?esc_html($knowledge_data['proc3_label']):''; ?>" name="<?php echo $this->slug; ?>_proc3_label" id="<?php echo $this->slug; ?>_proc3_label" placeholder="Ghi chú ngày 3">
+								<input class="form-control" type="date" value="<?php echo ($knowledge_data['proc3']!='')?esc_html(date('Y-m-d', strtotime($knowledge_data['proc3']))):''; ?>" name="<?php echo $this->slug; ?>_proc3" id="<?php echo $this->slug; ?>_proc3">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($knowledge_data['proc4_label']!='')?esc_html($knowledge_data['proc4_label']):''; ?>" name="knowledge_proc4_label" id="knowledge_proc4_label" placeholder="Ghi chú ngày 4">
-								<input class="form-control" type="date" value="<?php echo ($knowledge_data['proc4']!='')?esc_html(date('Y-m-d', strtotime($knowledge_data['proc4']))):''; ?>" name="knowledge_proc4" id="knowledge_proc4">
+								<input class="form-control mb-2" type="text" value="<?php echo ($knowledge_data['proc4_label']!='')?esc_html($knowledge_data['proc4_label']):''; ?>" name="<?php echo $this->slug; ?>_proc4_label" id="<?php echo $this->slug; ?>_proc4_label" placeholder="Ghi chú ngày 4">
+								<input class="form-control" type="date" value="<?php echo ($knowledge_data['proc4']!='')?esc_html(date('Y-m-d', strtotime($knowledge_data['proc4']))):''; ?>" name="<?php echo $this->slug; ?>_proc4" id="<?php echo $this->slug; ?>_proc4">
 							</div>
 							<div class="mb-3">
 								Số điện thoại
-								<input type="text" id="knowledge_phone" name="knowledge_phone" class="form-control" value="<?php echo esc_attr($knowledge_data['phone']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_phone" name="<?php echo $this->slug; ?>_phone" class="form-control" value="<?php echo esc_attr($knowledge_data['phone']); ?>">
 							</div>
 							<div class="mb-3">
 								Link nhóm zalo
-								<input type="text" id="knowledge_zalo" name="knowledge_zalo" class="form-control" value="<?php echo esc_attr($knowledge_data['zalo']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_zalo" name="<?php echo $this->slug; ?>_zalo" class="form-control" value="<?php echo esc_attr($knowledge_data['zalo']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu
-								<input type="text" id="knowledge_url" name="knowledge_url" class="form-control" value="<?php echo esc_attr($knowledge_data['url']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url" name="<?php echo $this->slug; ?>_url" class="form-control" value="<?php echo esc_attr($knowledge_data['url']); ?>">
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-			<div id="edit-knowledge-response" class="text-center"></div>
+			<div id="edit-<?php echo $this->slug; ?>-response" class="text-center"></div>
 			<div class="mb-3">
-				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-knowledge-submit">Lưu lại</button>
+				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-<?php echo $this->slug; ?>-submit">Lưu lại</button>
 			</div>
 		</form>
 		<?php
@@ -375,12 +382,12 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_default_data($knowledge) {
 		return [
-			'content' => fw_get_db_post_option($knowledge, 'knowledge_content'),
-			'content_voice' => fw_get_db_post_option($knowledge, 'knowledge_content_voice'),
-			'url' => fw_get_db_post_option($knowledge, 'knowledge_url'),
-			'zalo' => fw_get_db_post_option($knowledge, 'knowledge_zalo'),
-			'note' => fw_get_db_post_option($knowledge,'knowledge_note'),
-			'pcpath' => fw_get_db_post_option($knowledge,'knowledge_pcpath'),
+			'content' => fw_get_db_post_option($knowledge, ($this->slug . '_content')),
+			'content_voice' => fw_get_db_post_option($knowledge, ($this->slug . '_content_voice')),
+			'url' => fw_get_db_post_option($knowledge, ($this->slug . '_url')),
+			'zalo' => fw_get_db_post_option($knowledge, ($this->slug . '_zalo')),
+			'note' => fw_get_db_post_option($knowledge,($this->slug . '_note')),
+			'pcpath' => fw_get_db_post_option($knowledge,($this->slug . '_pcpath')),
 		];
 	}
 
@@ -396,7 +403,7 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function edit_modal() {
-		$this->modal( 'edit-knowledges', [ 'static' => true, 'dialog' => 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable' ] );
+		$this->modal( ('edit-' . $this->slug . 's'), [ 'static' => true, 'dialog' => 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable' ] );
 	}
 
 }

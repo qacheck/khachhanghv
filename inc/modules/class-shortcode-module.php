@@ -8,6 +8,8 @@ namespace HomeViet\Modules;
  *   module.php               cấu hình (tên, template, CSS/JS...) + return new HV_<Slug>_Module('<slug>', [...])
  *   class-<slug>-module.php   lớp nghiệp vụ (trước là FW_Shortcode_<Slug>)
  *   views/view.php            giao diện chính
+ *   (Nhóm module giống hệt nhau chỉ khác slug dùng chung 1 lớp + view trong modules/_shared/families/<nhóm>/,
+ *    khi đó thư mục module chỉ còn module.php.)
  *   static/                   CSS/JS riêng (module giống hệt nhau dùng file mẫu trong modules/_shared/)
  *
  * Lớp này thay vai trò của FW_Shortcode (Unyson): vẽ view, nạp CSS/JS, in modal, đăng ký REST.
@@ -56,7 +58,7 @@ abstract class Shortcode_Module extends Module {
 	public function render( array $atts = [] ) {
 		$this->rendered = true;
 
-		$view = $this->dir( 'views/view.php' );
+		$view = $this->view_file();
 		if ( ! file_exists( $view ) ) {
 			return '';
 		}
@@ -69,6 +71,13 @@ abstract class Shortcode_Module extends Module {
 		ob_start();
 		include $view;
 		return ob_get_clean();
+	}
+
+	/**
+	 * File view chính. Module dùng chung code của cả nhóm (modules/_shared/families/) ghi đè để trỏ về view chung.
+	 */
+	protected function view_file() {
+		return $this->dir( 'views/view.php' );
 	}
 
 	/**

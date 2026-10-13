@@ -1,14 +1,21 @@
 <?php
 /**
- * Module "plan" (chuyển từ shortcode Unyson [plan]). Khai báo trong modules/plan/module.php.
+ * Lớp dùng chung cho nhóm module: business, plan (Kinh doanh, Kế hoạch).
+ * Trước đây mỗi module 1 bản chép (class + view), chỉ khác slug; nay slug lấy từ $this->slug.
+ * Mỗi module chỉ còn modules/<slug>/module.php: return new HV_Business_Family_Module( '<slug>', [...] ).
  * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Business_Family_Module extends \HomeViet\Modules\Shortcode_Module
 {
+	/** View chung của nhóm (Shortcode_Module::render). */
+	protected function view_file() {
+		return __DIR__ . '/view.php';
+	}
+
 	public $default = [
 		'content'=>'',
 		'proc1_label'=>'',
@@ -25,12 +32,12 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 
 
 	public function rest_api_init() {
-		register_rest_route('theme-api/v1', '/plan/edit-form', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/edit-form'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_edit_form'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'plan' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -40,12 +47,12 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/plan/get-info', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/get-info'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_info'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'plan' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -55,18 +62,18 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/plan/update', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/update'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'update_plan'],
 			'permission_callback' => [$this, 'check_permission'],
 		]);
 
-		register_rest_route('theme-api/v1', '/plan/toggle-hide', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/toggle-hide'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'plan_toggle_hide'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'plan' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -76,12 +83,12 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/plan/toggle', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/toggle'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'plan_toggle'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'plan' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -91,7 +98,7 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/plan/sort', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/sort'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'sort'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -106,7 +113,7 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/plan/arrange-item', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/arrange-item'), [
 			'methods' => 'POST',
 			'callback' => [$this, 'arrange_item'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -146,12 +153,12 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function get_info(\WP_REST_Request $request) {
-		$plan = $request->get_param('plan');
+		$plan = $request->get_param($this->slug);
 
 		$plan_post = get_post($plan);
 
-		if (!$plan_post || $plan_post->post_type !== 'plan') {
-			return $this->error( 'rest_plan_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$plan_post || $plan_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -190,11 +197,11 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 
 		ob_start();
 		?>
-		<div class="plan-title pt-3 mb-2 fs-5 text-green text-uppercase">
+		<div class="<?php echo $this->slug; ?>-title pt-3 mb-2 fs-5 text-green text-uppercase">
 			<?php echo esc_html(get_the_title( $plan )); ?>
 		</div>
 		<?php
-		$staffs = get_the_terms( $plan, 'plan_staff' );
+		$staffs = get_the_terms( $plan, ($this->slug . '_staff') );
 		if ( !empty($staffs) && !is_wp_error( $staffs ) ) {
 		?>
 		<div class="mt-2 d-flex justify-content-center flex-wrap">
@@ -211,11 +218,11 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 		?>
 		
 		<?php if($default['note']) { ?>
-		<div class="plan-note mb-2">
+		<div class="<?php echo $this->slug; ?>-note mb-2">
 			<div class="text-yellow fw-bold"><?php echo esc_html($default['note']); ?></div>
 		</div>
 		<?php } ?>
-		<div class="d-flex flex-wrap justify-content-center plan-urls mb-2">
+		<div class="d-flex flex-wrap justify-content-center <?php echo $this->slug; ?>-urls mb-2">
 			<?php
 			if($plan_data['url']) {
 				?>
@@ -231,26 +238,26 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function update_plan(\WP_REST_Request $request) {
-		$plan = $request->get_param('plan');
+		$plan = $request->get_param($this->slug);
 
 		$plan_post = get_post($plan);
 
-		if (!$plan_post || $plan_post->post_type !== 'plan') {
-			return $this->error( 'rest_plan_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$plan_post || $plan_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$plan_content = $request->has_param('plan_content')?wp_kses_post($request->get_param('plan_content')):'';
+		$plan_content = $request->has_param(($this->slug . '_content'))?wp_kses_post($request->get_param(($this->slug . '_content'))):'';
 		
-		$plan_proc1_label = $request->has_param('plan_proc1_label')?sanitize_text_field($request->get_param('plan_proc1_label')):'';
-		$plan_proc1 = $request->has_param('plan_proc1')?sanitize_text_field($request->get_param('plan_proc1')):'';
-		$plan_proc2_label = $request->has_param('plan_proc2_label')?sanitize_text_field($request->get_param('plan_proc2_label')):'';
-		$plan_proc2 = $request->has_param('plan_proc2')?sanitize_text_field($request->get_param('plan_proc2')):'';
-		$plan_proc3_label = $request->has_param('plan_proc3_label')?sanitize_text_field($request->get_param('plan_proc3_label')):'';
-		$plan_proc3 = $request->has_param('plan_proc3')?sanitize_text_field($request->get_param('plan_proc3')):'';
-		$plan_proc4_label = $request->has_param('plan_proc4_label')?sanitize_text_field($request->get_param('plan_proc4_label')):'';
-		$plan_proc4 = $request->has_param('plan_proc4')?sanitize_text_field($request->get_param('plan_proc4')):'';
-		$plan_zalo = $request->has_param('plan_zalo')?sanitize_text_field($request->get_param('plan_zalo')):'';
-		$plan_url = $request->has_param('plan_url')?sanitize_text_field($request->get_param('plan_url')):'';
+		$plan_proc1_label = $request->has_param(($this->slug . '_proc1_label'))?sanitize_text_field($request->get_param(($this->slug . '_proc1_label'))):'';
+		$plan_proc1 = $request->has_param(($this->slug . '_proc1'))?sanitize_text_field($request->get_param(($this->slug . '_proc1'))):'';
+		$plan_proc2_label = $request->has_param(($this->slug . '_proc2_label'))?sanitize_text_field($request->get_param(($this->slug . '_proc2_label'))):'';
+		$plan_proc2 = $request->has_param(($this->slug . '_proc2'))?sanitize_text_field($request->get_param(($this->slug . '_proc2'))):'';
+		$plan_proc3_label = $request->has_param(($this->slug . '_proc3_label'))?sanitize_text_field($request->get_param(($this->slug . '_proc3_label'))):'';
+		$plan_proc3 = $request->has_param(($this->slug . '_proc3'))?sanitize_text_field($request->get_param(($this->slug . '_proc3'))):'';
+		$plan_proc4_label = $request->has_param(($this->slug . '_proc4_label'))?sanitize_text_field($request->get_param(($this->slug . '_proc4_label'))):'';
+		$plan_proc4 = $request->has_param(($this->slug . '_proc4'))?sanitize_text_field($request->get_param(($this->slug . '_proc4'))):'';
+		$plan_zalo = $request->has_param(($this->slug . '_zalo'))?sanitize_text_field($request->get_param(($this->slug . '_zalo'))):'';
+		$plan_url = $request->has_param(($this->slug . '_url'))?sanitize_text_field($request->get_param(($this->slug . '_url'))):'';
 
 		$new_plan_data = [
 			'content' => $plan_content,
@@ -274,20 +281,20 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
-		$plan = $request->get_param('plan');
+		$plan = $request->get_param($this->slug);
 
 		$plan_post = get_post($plan);
 
-		if (!$plan_post || $plan_post->post_type !== 'plan') {
-			return $this->error( 'rest_plan_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$plan_post || $plan_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$plan_data = $this->get_data($plan);
 
 		ob_start();
 		?>
-		<form id="frm-edit-plan" method="POST" action="">
-			<input type="hidden" id="plan" name="plan" value="<?=$plan?>">
+		<form id="frm-edit-<?php echo $this->slug; ?>" method="POST" action="">
+			<input type="hidden" id="<?php echo $this->slug; ?>" name="<?php echo $this->slug; ?>" value="<?=$plan?>">
 			<div class="row mb-3">
 				<div class="col-lg-7">
 					<div class="h-100">
@@ -306,9 +313,9 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 									'fontsize_formats' => "8px 10px 12px 14px 16px 18px 20px 22px 24px 26px 28px 30px 32px 34px 36px 38px 40px 48px"
 								]
 							];
-							wp_editor( $plan_data['content'], 'plan_content', $settings);
+							wp_editor( $plan_data['content'], ($this->slug . '_content'), $settings);
 							?>
-							<input type="hidden" id="plan_content_settings" value="<?=esc_attr(json_encode($settings))?>">
+							<input type="hidden" id="<?php echo $this->slug; ?>_content_settings" value="<?=esc_attr(json_encode($settings))?>">
 						</div>
 					</div>
 				</div>
@@ -316,36 +323,36 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 					<div class="h-100">
 						<div class="sticky-top">
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($plan_data['proc1_label']!='')?esc_html($plan_data['proc1_label']):''; ?>" name="plan_proc1_label" id="plan_proc1_label" placeholder="Ghi chú ngày 1">
-								<input class="form-control" type="date" value="<?php echo ($plan_data['proc1']!='')?esc_html(date('Y-m-d', strtotime($plan_data['proc1']))):''; ?>" name="plan_proc1" id="plan_proc1">
+								<input class="form-control mb-2" type="text" value="<?php echo ($plan_data['proc1_label']!='')?esc_html($plan_data['proc1_label']):''; ?>" name="<?php echo $this->slug; ?>_proc1_label" id="<?php echo $this->slug; ?>_proc1_label" placeholder="Ghi chú ngày 1">
+								<input class="form-control" type="date" value="<?php echo ($plan_data['proc1']!='')?esc_html(date('Y-m-d', strtotime($plan_data['proc1']))):''; ?>" name="<?php echo $this->slug; ?>_proc1" id="<?php echo $this->slug; ?>_proc1">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($plan_data['proc2_label']!='')?esc_html($plan_data['proc2_label']):''; ?>" name="plan_proc2_label" id="plan_proc2_label" placeholder="Ghi chú ngày 2">
-								<input class="form-control" type="date" value="<?php echo ($plan_data['proc2']!='')?esc_html(date('Y-m-d', strtotime($plan_data['proc2']))):''; ?>" name="plan_proc2" id="plan_proc2">
+								<input class="form-control mb-2" type="text" value="<?php echo ($plan_data['proc2_label']!='')?esc_html($plan_data['proc2_label']):''; ?>" name="<?php echo $this->slug; ?>_proc2_label" id="<?php echo $this->slug; ?>_proc2_label" placeholder="Ghi chú ngày 2">
+								<input class="form-control" type="date" value="<?php echo ($plan_data['proc2']!='')?esc_html(date('Y-m-d', strtotime($plan_data['proc2']))):''; ?>" name="<?php echo $this->slug; ?>_proc2" id="<?php echo $this->slug; ?>_proc2">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($plan_data['proc3_label']!='')?esc_html($plan_data['proc3_label']):''; ?>" name="plan_proc3_label" id="plan_proc3_label" placeholder="Ghi chú ngày 3">
-								<input class="form-control" type="date" value="<?php echo ($plan_data['proc3']!='')?esc_html(date('Y-m-d', strtotime($plan_data['proc3']))):''; ?>" name="plan_proc3" id="plan_proc3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($plan_data['proc3_label']!='')?esc_html($plan_data['proc3_label']):''; ?>" name="<?php echo $this->slug; ?>_proc3_label" id="<?php echo $this->slug; ?>_proc3_label" placeholder="Ghi chú ngày 3">
+								<input class="form-control" type="date" value="<?php echo ($plan_data['proc3']!='')?esc_html(date('Y-m-d', strtotime($plan_data['proc3']))):''; ?>" name="<?php echo $this->slug; ?>_proc3" id="<?php echo $this->slug; ?>_proc3">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($plan_data['proc4_label']!='')?esc_html($plan_data['proc4_label']):''; ?>" name="plan_proc4_label" id="plan_proc4_label" placeholder="Ghi chú ngày 4">
-								<input class="form-control" type="date" value="<?php echo ($plan_data['proc4']!='')?esc_html(date('Y-m-d', strtotime($plan_data['proc4']))):''; ?>" name="plan_proc4" id="plan_proc4">
+								<input class="form-control mb-2" type="text" value="<?php echo ($plan_data['proc4_label']!='')?esc_html($plan_data['proc4_label']):''; ?>" name="<?php echo $this->slug; ?>_proc4_label" id="<?php echo $this->slug; ?>_proc4_label" placeholder="Ghi chú ngày 4">
+								<input class="form-control" type="date" value="<?php echo ($plan_data['proc4']!='')?esc_html(date('Y-m-d', strtotime($plan_data['proc4']))):''; ?>" name="<?php echo $this->slug; ?>_proc4" id="<?php echo $this->slug; ?>_proc4">
 							</div>
 							<div class="mb-3">
 								Link nhóm zalo
-								<input type="text" id="plan_zalo" name="plan_zalo" class="form-control" value="<?php echo esc_attr($plan_data['zalo']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_zalo" name="<?php echo $this->slug; ?>_zalo" class="form-control" value="<?php echo esc_attr($plan_data['zalo']); ?>">
 							</div>
 							<div class="mb-3">
 								Link dữ liệu
-								<input type="text" id="plan_url" name="plan_url" class="form-control" value="<?php echo esc_attr($plan_data['url']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_url" name="<?php echo $this->slug; ?>_url" class="form-control" value="<?php echo esc_attr($plan_data['url']); ?>">
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-			<div id="edit-plan-response" class="text-center"></div>
+			<div id="edit-<?php echo $this->slug; ?>-response" class="text-center"></div>
 			<div class="mb-3">
-				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-plan-submit">Lưu lại</button>
+				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-<?php echo $this->slug; ?>-submit">Lưu lại</button>
 			</div>
 		</form>
 		<?php
@@ -358,12 +365,12 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_default_data($plan) {
 		return [
-			'content' => fw_get_db_post_option($plan, 'plan_content'),
-			'content_voice' => fw_get_db_post_option($plan, 'plan_content_voice'),
-			'note' => fw_get_db_post_option($plan,'plan_note'),
-			'zalo' => fw_get_db_post_option($plan, 'plan_zalo'),
-			'url' => fw_get_db_post_option($plan,'plan_url'),
-			'pcpath' => fw_get_db_post_option($plan,'plan_pcpath'),
+			'content' => fw_get_db_post_option($plan, ($this->slug . '_content')),
+			'content_voice' => fw_get_db_post_option($plan, ($this->slug . '_content_voice')),
+			'note' => fw_get_db_post_option($plan,($this->slug . '_note')),
+			'zalo' => fw_get_db_post_option($plan, ($this->slug . '_zalo')),
+			'url' => fw_get_db_post_option($plan,($this->slug . '_url')),
+			'pcpath' => fw_get_db_post_option($plan,($this->slug . '_pcpath')),
 		];
 	}
 
@@ -379,7 +386,7 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function edit_modal() {
-		$this->modal( 'edit-plans', [ 'static' => true, 'dialog' => 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable' ] );
+		$this->modal( ('edit-' . $this->slug . 's'), [ 'static' => true, 'dialog' => 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable' ] );
 	}
 
 }

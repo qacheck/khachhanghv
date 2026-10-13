@@ -6,11 +6,11 @@ $shortcode = $this; // module hiện tại (Shortcode_Module::render)
 /**
  * @var array $atts
  */
-$plan_cats = get_terms(['taxonomy' => 'plan_cat','parent'=>0]);
+$plan_cats = get_terms(['taxonomy' => ($this->slug . '_cat'),'parent'=>0]);
 
 if($plan_cats) {
 ?>
-<div class="fw-shortcode-plans">
+<div class="fw-shortcode-<?php echo $this->slug; ?>s">
 	<div class="accordion">
 		<?php
 		foreach ($plan_cats as $key => $value) {
@@ -21,16 +21,16 @@ if($plan_cats) {
 			</h2>
 			<div id="panels-<?=$key?>" class="accordion-collapse collapse show">
 				<div class="accordion-body">
-					<div class="row items justify-content-center<?php if(!wp_is_mobile()) { ?> plan-sortable<?php } ?>">
+					<div class="row items justify-content-center<?php if(!wp_is_mobile()) { ?> <?php echo $this->slug; ?>-sortable<?php } ?>">
 					<?php
 					$plans = get_posts([
-						'post_type' => 'plan',
+						'post_type' => $this->slug,
 						'posts_per_page' => -1,
 						'post_status' => 'publish',
 						'fields' => 'ids',
 						'tax_query' => [
 							'cat' => [
-								'taxonomy' => 'plan_cat',
+								'taxonomy' => ($this->slug . '_cat'),
 								'field' => 'id',
 								'terms' => [$value->term_id]
 							]
@@ -47,8 +47,8 @@ if($plan_cats) {
 
 							$plan_data = $shortcode->get_data($plan_id);
 
-							$plan_removed = get_post_meta( $plan_id, '_plan_removed', true );
-							$plan_hide = get_post_meta( $plan_id, '_plan_hide', true );
+							$plan_removed = get_post_meta( $plan_id, ('_' . $this->slug . '_removed'), true );
+							$plan_hide = get_post_meta( $plan_id, ('_' . $this->slug . '_hide'), true );
 
 							$item_class = '';
 
@@ -61,10 +61,10 @@ if($plan_cats) {
 							}
 							
 							?>
-							<div class="col-lg-3 col-md-6 plan-item plan-item-<?=$plan_id?> mb-4<?=$item_class?>" data-id="<?=$plan_id?>">
-								<div class="plan plan-<?=$plan_id?> h-100 bg-black border border-dark position-relative pb-5">
-									<div class="row g-0 progressing-bar plan-progress text-center text-yellow">
-										<div class="col plan-proc1">
+							<div class="col-lg-3 col-md-6 <?php echo $this->slug; ?>-item <?php echo $this->slug; ?>-item-<?=$plan_id?> mb-4<?=$item_class?>" data-id="<?=$plan_id?>">
+								<div class="<?php echo $this->slug; ?> <?php echo $this->slug; ?>-<?=$plan_id?> h-100 bg-black border border-dark position-relative pb-5">
+									<div class="row g-0 progressing-bar <?php echo $this->slug; ?>-progress text-center text-yellow">
+										<div class="col <?php echo $this->slug; ?>-proc1">
 										<?php
 										if($plan_data['proc1']!='') {
 											?>
@@ -75,7 +75,7 @@ if($plan_cats) {
 										}
 										?>
 										</div>
-										<div class="col plan-proc2">
+										<div class="col <?php echo $this->slug; ?>-proc2">
 											<?php
 											if($plan_data['proc2']!='') {
 												?>
@@ -86,7 +86,7 @@ if($plan_cats) {
 											}
 											?>
 										</div>
-										<div class="col plan-proc3">
+										<div class="col <?php echo $this->slug; ?>-proc3">
 											<?php
 											if($plan_data['proc3']!='') {
 												?>
@@ -97,7 +97,7 @@ if($plan_cats) {
 											}
 											?>
 										</div>
-										<div class="col plan-proc4">
+										<div class="col <?php echo $this->slug; ?>-proc4">
 											<?php
 											if($plan_data['proc4']!='') {
 												?>
@@ -109,9 +109,9 @@ if($plan_cats) {
 											?>
 										</div>	
 									</div>
-									<div class="plan-thumbnail position-relative">
-										<div class="plan-control position-absolute top-0 start-0 p-1 z-3 d-flex">
-											<div class="plan-default-content">
+									<div class="<?php echo $this->slug; ?>-thumbnail position-relative">
+										<div class="<?php echo $this->slug; ?>-control position-absolute top-0 start-0 p-1 z-3 d-flex">
+											<div class="<?php echo $this->slug; ?>-default-content">
 											<?php
 											if($default['content']!='') {
 												$require_content = '<div class="copy-text">'.wp_format_content($default['content']).'</div><div class="text-end mb-3">';
@@ -129,7 +129,7 @@ if($plan_cats) {
 											}
 											?>
 											</div>
-											<div class="plan-content">
+											<div class="<?php echo $this->slug; ?>-content">
 											<?php
 											if($plan_data['content']!='') {
 												$content = '<div class="copy-text">'.wp_format_content($plan_data['content']).'</div><div class="text-end mb-3"><a class="zalo-copy btn btn-sm btn-primary" href="#">Copy</a></div>';
@@ -155,21 +155,21 @@ if($plan_cats) {
 											?>
 										</div>
 
-										<div class="plan-control position-absolute bottom-0 end-0 m-1 d-flex">
-											<?php if(current_user_can('edit_plans')) { ?>
+										<div class="<?php echo $this->slug; ?>-control position-absolute bottom-0 end-0 m-1 d-flex">
+											<?php if(current_user_can(('edit_' . $this->slug . 's'))) { ?>
 
-											<button class="btn-shadow plan-toggle btn btn-sm btn-danger text-yellow ms-1" type="button" data-plan="<?=$plan_id?>" data-plan-title="<?php echo esc_attr(get_the_title( $plan_id )); ?>" data-bs-toggle="tooltip" data-bs-custom-class="violet-tooltip" title="<?php echo ($plan_removed!='yes')?'Loại bỏ':'Sử dụng'; ?>"></button>
+											<button class="btn-shadow <?php echo $this->slug; ?>-toggle btn btn-sm btn-danger text-yellow ms-1" type="button" data-<?php echo $this->slug; ?>="<?=$plan_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $plan_id )); ?>" data-bs-toggle="tooltip" data-bs-custom-class="violet-tooltip" title="<?php echo ($plan_removed!='yes')?'Loại bỏ':'Sử dụng'; ?>"></button>
 
-											<button class="btn-shadow plan-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-plan="<?=$plan_id?>" data-plan-title="<?php echo esc_attr(get_the_title( $plan_id )); ?>" data-bs-toggle="tooltip" data-bs-custom-class="violet-tooltip" title="<?php echo ($plan_hide=='no')?'Ẩn':'Hiện'; ?>"></button>
+											<button class="btn-shadow <?php echo $this->slug; ?>-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-<?php echo $this->slug; ?>="<?=$plan_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $plan_id )); ?>" data-bs-toggle="tooltip" data-bs-custom-class="violet-tooltip" title="<?php echo ($plan_hide=='no')?'Ẩn':'Hiện'; ?>"></button>
 
 											<a href="<?php echo get_edit_post_link( $plan_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 
-											<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-plans" data-plan="<?=$plan_id?>" data-plans-title="<?php echo esc_attr(get_the_title( $plan_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
+											<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?php echo $this->slug; ?>s" data-<?php echo $this->slug; ?>="<?=$plan_id?>" data-<?php echo $this->slug; ?>s-title="<?php echo esc_attr(get_the_title( $plan_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											
 											<?php } ?>
 										</div>
 
-										<div class="plan-control zalo-link position-absolute top-0 end-0 p-1 d-flex">
+										<div class="<?php echo $this->slug; ?>-control zalo-link position-absolute top-0 end-0 p-1 d-flex">
 										<?php if($plan_data['zalo']) { ?>
 											<a class="btn btn-sm btn-danger btn-shadow fw-bold ms-1" href="<?=esc_url($plan_data['zalo'])?>" target="_blank">Zalo</a>
 										<?php } ?>
@@ -178,7 +178,7 @@ if($plan_cats) {
 										<?php } ?>
 										</div>
 
-										<div class="plan-control position-absolute start-0 bottom-0 p-1 z-3 d-flex">
+										<div class="<?php echo $this->slug; ?>-control position-absolute start-0 bottom-0 p-1 z-3 d-flex">
 											<?php if($default['url']) { ?>
 											<a class="btn btn-sm btn-primary btn-shadow fw-bold me-1" href="<?=esc_url($default['url'])?>" target="_blank">Gốc</a>
 											<?php } ?>
@@ -187,12 +187,12 @@ if($plan_cats) {
 											<?php } ?>
 										</div>
 									</div>
-									<div class="plan-info text-center px-1 pb-3">
-										<div class="plan-title pt-3 mb-2 fs-5 text-green text-uppercase">
+									<div class="<?php echo $this->slug; ?>-info text-center px-1 pb-3">
+										<div class="<?php echo $this->slug; ?>-title pt-3 mb-2 fs-5 text-green text-uppercase">
 											<?php echo esc_html(get_the_title( $plan_id )); ?>
 										</div>
 										<?php
-										$staffs = get_the_terms( $plan_id, 'plan_staff' );
+										$staffs = get_the_terms( $plan_id, ($this->slug . '_staff') );
 										if ( !empty($staffs) && !is_wp_error( $staffs ) ) {
 										?>
 										<div class="mt-2 d-flex justify-content-center flex-wrap">
@@ -209,11 +209,11 @@ if($plan_cats) {
 										?>
 										
 										<?php if($default['note']) { ?>
-										<div class="plan-note mt-2">
+										<div class="<?php echo $this->slug; ?>-note mt-2">
 											<div class="text-yellow fw-bold"><?php echo esc_html($default['note']); ?></div>
 										</div>
 										<?php } ?>
-										<div class="d-flex flex-wrap justify-content-center plan-urls mt-2">
+										<div class="d-flex flex-wrap justify-content-center <?php echo $this->slug; ?>-urls mt-2">
 											<?php
 											if($plan_data['url']) {
 												?>
