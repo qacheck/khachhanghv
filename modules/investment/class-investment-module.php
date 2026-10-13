@@ -212,104 +212,12 @@ class HV_Investment_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function investment_toggle(\WP_REST_Request $request) {
-		$investor = $request->has_param('investor')?absint($request->get_param('investor')):0;
-		$investment = $request->has_param('investment')?absint($request->get_param('investment')):0;
-
-		$investor_term = get_term_by( 'term_id', $investor, 'investor' );
-		$investment_post = get_post($investment);
-		
-		if ($investor_term === false) {
-			return new WP_Error(
-				'rest_investor_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$investment_post || $investment_post->post_type !== 'investment') {
-			return new WP_Error(
-				'rest_investment_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$investment_removed = get_term_meta($investor, 'investment_removed', true);
-		if(empty($investment_removed)) $investment_removed = [];
-
-		if(in_array($investment, $investment_removed)) {
-			unset($investment_removed[array_search($investment, $investment_removed)]);
-			$response = -1;
-		} else {
-			$investment_removed[] = $investment;
-			$response = 1;
-		}
-
-		update_term_meta($investor, 'investment_removed', $investment_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function investment_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'investment_removed', [ 'param' => 'investor', 'taxonomy' => 'investor', 'error' => 'rest_investor_not_found' ] );
 	}
 
-	public function investment_toggle_show(\WP_REST_Request $request) {
-		$investor = $request->has_param('investor')?absint($request->get_param('investor')):0;
-		$investment = $request->has_param('investment')?absint($request->get_param('investment')):0;
-
-		$investor_term = get_term_by( 'term_id', $investor, 'investor' );
-		$investment_post = get_post($investment);
-		
-		if ($investor_term === false) {
-			return new WP_Error(
-				'rest_investor_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$investment_post || $investment_post->post_type !== 'investment') {
-			return new WP_Error(
-				'rest_investment_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$investment_show = get_term_meta($investor, 'investment_show', true);
-		if(empty($investment_show)) $investment_show = [];
-
-		if(in_array($investment, $investment_show)) {
-			unset($investment_show[array_search($investment, $investment_show)]);
-			$response = -1;
-		} else {
-			$investment_show[] = $investment;
-			$response = 1;
-		}
-
-		update_term_meta($investor, 'investment_show', $investment_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function investment_toggle_show( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'investment_show', [ 'param' => 'investor', 'taxonomy' => 'investor', 'error' => 'rest_investor_not_found' ] );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {

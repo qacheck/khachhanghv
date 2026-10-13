@@ -144,82 +144,12 @@ class HV_Supervision_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function supervision_toggle(\WP_REST_Request $request) {
-		$supervision = $request->has_param('supervision')?absint($request->get_param('supervision')):0;
-
-		$supervision_post = get_post($supervision);
-
-		if (!$supervision_post || $supervision_post->post_type !== 'supervision') {
-			return new WP_Error(
-				'rest_supervision_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$supervision_removed = get_post_meta( $supervision, '_supervision_removed', true );
-
-		if($supervision_removed=='yes') {
-			$supervision_removed = 'no';
-			$response = -1;
-		} else {
-			$supervision_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($supervision, '_supervision_removed', $supervision_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function supervision_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function supervision_toggle_hide(\WP_REST_Request $request) {
-		$supervision = $request->has_param('supervision')?absint($request->get_param('supervision')):0;
-
-		$supervision_post = get_post($supervision);
-
-		if (!$supervision_post || $supervision_post->post_type !== 'supervision') {
-			return new WP_Error(
-				'rest_supervision_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$supervision_hide = get_post_meta( $supervision, '_supervision_hide', true );
-
-		if($supervision_hide=='no') {
-			$supervision_hide = 'yes';
-			$response = 1;
-		} else {
-			$supervision_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($supervision, '_supervision_hide', $supervision_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function supervision_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_supervision(\WP_REST_Request $request) {

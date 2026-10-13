@@ -144,82 +144,12 @@ class HV_Idea_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function idea_toggle(\WP_REST_Request $request) {
-		$idea = $request->has_param('idea')?absint($request->get_param('idea')):0;
-
-		$idea_post = get_post($idea);
-
-		if (!$idea_post || $idea_post->post_type !== 'idea') {
-			return new WP_Error(
-				'rest_idea_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$idea_removed = get_post_meta( $idea, '_idea_removed', true );
-
-		if($idea_removed=='yes') {
-			$idea_removed = 'no';
-			$response = -1;
-		} else {
-			$idea_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($idea, '_idea_removed', $idea_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function idea_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function idea_toggle_hide(\WP_REST_Request $request) {
-		$idea = $request->has_param('idea')?absint($request->get_param('idea')):0;
-
-		$idea_post = get_post($idea);
-
-		if (!$idea_post || $idea_post->post_type !== 'idea') {
-			return new WP_Error(
-				'rest_idea_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$idea_hide = get_post_meta( $idea, '_idea_hide', true );
-
-		if($idea_hide=='no') {
-			$idea_hide = 'yes';
-			$response = 1;
-		} else {
-			$idea_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($idea, '_idea_hide', $idea_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function idea_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_idea(\WP_REST_Request $request) {

@@ -165,80 +165,11 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 
 	
 	public function bidopening_toggle_hide( \WP_REST_Request $request ) {
-		$bidopening = $request->get_param('bidopening');
-		$bidopening_post = get_post($bidopening);
-
-		if (!$bidopening_post || $bidopening_post->post_type !== 'bidopening') {
-			return new WP_Error(
-				'rest_bidopening_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-			
-		$bidopening_show = get_post_meta( $bidopening, '_bidopening_show', true );
-
-		if($bidopening_show=='no' || $bidopening_show=='') {
-			$bidopening_show = 'yes';
-			$response = 1;
-		} else {
-			$bidopening_show = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($bidopening, '_bidopening_show', $bidopening_show);
-
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_post_meta( $request, 'show' );
 	}
 
 	public function bidopening_toggle( \WP_REST_Request $request ) {
-		$bidopening = $request->get_param('bidopening');
-		$bidopening_post = get_post($bidopening);
-
-		if (!$bidopening_post || $bidopening_post->post_type !== 'bidopening') {
-			return new WP_Error(
-				'rest_bidopening_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$bidopening_removed = get_post_meta( $bidopening, '_bidopening_removed', true );
-
-		if($bidopening_removed=='yes') {
-			$bidopening_removed = 'no';
-			$response = -1;
-		} else {
-			$bidopening_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($bidopening, '_bidopening_removed', $bidopening_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
 	public function chunk_upload( \WP_REST_Request $request ) {

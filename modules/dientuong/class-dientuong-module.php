@@ -193,104 +193,12 @@ class HV_Dientuong_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function dientuong_toggle(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$dientuong = $request->get_param('dientuong');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$dientuong_post = get_post($dientuong);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$dientuong_post || $dientuong_post->post_type !== 'dientuong') {
-			return new WP_Error(
-				'rest_dientuong_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$dientuong_removed = get_term_meta($client, 'dientuong_removed', true);
-		if(empty($dientuong_removed)) $dientuong_removed = [];
-
-		if(in_array($dientuong, $dientuong_removed)) {
-			unset($dientuong_removed[array_search($dientuong, $dientuong_removed)]);
-			$response = -1;
-		} else {
-			$dientuong_removed[] = $dientuong;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'dientuong_removed', $dientuong_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function dientuong_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'dientuong_removed' );
 	}
 
-	public function dientuong_toggle_hide(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$dientuong = $request->get_param('dientuong');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$dientuong_post = get_post($dientuong);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$dientuong_post || $dientuong_post->post_type !== 'dientuong') {
-			return new WP_Error(
-				'rest_dientuong_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$dientuong_hide = get_term_meta($client, 'dientuong_hide', true);
-		if(empty($dientuong_hide)) $dientuong_hide = [];
-
-		if(in_array($dientuong, $dientuong_hide)) {
-			unset($dientuong_hide[array_search($dientuong, $dientuong_hide)]);
-			$response = -1;
-		} else {
-			$dientuong_hide[] = $dientuong;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'dientuong_hide', $dientuong_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function dientuong_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'dientuong_hide' );
 	}
 
 	public function update_dientuong(\WP_REST_Request $request) {

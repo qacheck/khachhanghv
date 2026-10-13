@@ -193,104 +193,12 @@ class HV_Transandn_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function transandn_toggle(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$transandn = $request->get_param('transandn');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$transandn_post = get_post($transandn);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$transandn_post || $transandn_post->post_type !== 'transandn') {
-			return new WP_Error(
-				'rest_transandn_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$transandn_removed = get_term_meta($client, 'transandn_removed', true);
-		if(empty($transandn_removed)) $transandn_removed = [];
-
-		if(in_array($transandn, $transandn_removed)) {
-			unset($transandn_removed[array_search($transandn, $transandn_removed)]);
-			$response = -1;
-		} else {
-			$transandn_removed[] = $transandn;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'transandn_removed', $transandn_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function transandn_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'transandn_removed' );
 	}
 
-	public function transandn_toggle_hide(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$transandn = $request->get_param('transandn');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$transandn_post = get_post($transandn);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$transandn_post || $transandn_post->post_type !== 'transandn') {
-			return new WP_Error(
-				'rest_transandn_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$transandn_hide = get_term_meta($client, 'transandn_hide', true);
-		if(empty($transandn_hide)) $transandn_hide = [];
-
-		if(in_array($transandn, $transandn_hide)) {
-			unset($transandn_hide[array_search($transandn, $transandn_hide)]);
-			$response = -1;
-		} else {
-			$transandn_hide[] = $transandn;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'transandn_hide', $transandn_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function transandn_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'transandn_hide' );
 	}
 
 	public function update_transandn(\WP_REST_Request $request) {

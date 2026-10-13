@@ -515,104 +515,12 @@ class HV_Abi_Module extends \HomeViet\Modules\Shortcode_Module
 		);
 	}
 
-	public function abi_toggle(\WP_REST_Request $request) {
-		$abi_type = $request->has_param('abi_type')?absint($request->get_param('abi_type')):0;
-		$abi = $request->has_param('abi')?absint($request->get_param('abi')):0;
-
-		$abi_type_term = get_term_by( 'term_id', $abi_type, 'abi_type' );
-		$abi_post = get_post($abi);
-		
-		if ($abi_type_term === false) {
-			return new WP_Error(
-				'rest_abi_type_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$abi_post || $abi_post->post_type !== 'abi') {
-			return new WP_Error(
-				'rest_abi_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$abi_removed = get_term_meta($abi_type, 'abi_removed', true);
-		if(empty($abi_removed)) $abi_removed = [];
-
-		if(in_array($abi, $abi_removed)) {
-			unset($abi_removed[array_search($abi, $abi_removed)]);
-			$response = -1;
-		} else {
-			$abi_removed[] = $abi;
-			$response = 1;
-		}
-
-		update_term_meta($abi_type, 'abi_removed', $abi_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function abi_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'abi_removed', [ 'param' => 'abi_type', 'taxonomy' => 'abi_type', 'error' => 'rest_abi_type_not_found' ] );
 	}
 
-	public function abi_toggle_show(\WP_REST_Request $request) {
-		$abi_type = $request->has_param('abi_type')?absint($request->get_param('abi_type')):0;
-		$abi = $request->has_param('abi')?absint($request->get_param('abi')):0;
-
-		$abi_type_term = get_term_by( 'term_id', $abi_type, 'abi_type' );
-		$abi_post = get_post($abi);
-		
-		if ($abi_type_term === false) {
-			return new WP_Error(
-				'rest_abi_type_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$abi_post || $abi_post->post_type !== 'abi') {
-			return new WP_Error(
-				'rest_abi_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$abi_show = get_term_meta($abi_type, 'abi_show', true);
-		if(empty($abi_show)) $abi_show = [];
-
-		if(in_array($abi, $abi_show)) {
-			unset($abi_show[array_search($abi, $abi_show)]);
-			$response = -1;
-		} else {
-			$abi_show[] = $abi;
-			$response = 1;
-		}
-
-		update_term_meta($abi_type, 'abi_show', $abi_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function abi_toggle_show( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'abi_show', [ 'param' => 'abi_type', 'taxonomy' => 'abi_type', 'error' => 'rest_abi_type_not_found' ] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {

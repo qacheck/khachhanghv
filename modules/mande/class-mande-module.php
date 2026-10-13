@@ -193,104 +193,12 @@ class HV_Mande_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function mande_toggle(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$mande = $request->get_param('mande');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$mande_post = get_post($mande);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$mande_post || $mande_post->post_type !== 'mande') {
-			return new WP_Error(
-				'rest_mande_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$mande_removed = get_term_meta($client, 'mande_removed', true);
-		if(empty($mande_removed)) $mande_removed = [];
-
-		if(in_array($mande, $mande_removed)) {
-			unset($mande_removed[array_search($mande, $mande_removed)]);
-			$response = -1;
-		} else {
-			$mande_removed[] = $mande;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'mande_removed', $mande_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function mande_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'mande_removed' );
 	}
 
-	public function mande_toggle_hide(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$mande = $request->get_param('mande');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$mande_post = get_post($mande);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$mande_post || $mande_post->post_type !== 'mande') {
-			return new WP_Error(
-				'rest_mande_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$mande_hide = get_term_meta($client, 'mande_hide', true);
-		if(empty($mande_hide)) $mande_hide = [];
-
-		if(in_array($mande, $mande_hide)) {
-			unset($mande_hide[array_search($mande, $mande_hide)]);
-			$response = -1;
-		} else {
-			$mande_hide[] = $mande;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'mande_hide', $mande_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function mande_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'mande_hide' );
 	}
 
 	public function update_mande(\WP_REST_Request $request) {

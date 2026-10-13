@@ -466,103 +466,11 @@ class HV_Hotel_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function hotel_toggle( \WP_REST_Request $request ) {
-		$hotel_project = $request->get_param('hotel_project');
-		$hotel = $request->get_param('hotel');
-
-		$hotel_project_term = get_term_by( 'term_id', $hotel_project, 'hotel_project' );
-		$hotel_post = get_post($hotel);
-
-		if ($hotel_project_term === false) {
-			return new WP_Error(
-				'rest_hotel_project_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$hotel_post || $hotel_post->post_type !== 'hotel') {
-			return new WP_Error(
-				'rest_hotel_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$hotel_removed = get_term_meta($hotel_project, 'hotel_removed', true);
-		if(empty($hotel_removed)) $hotel_removed = [];
-
-		if(in_array($hotel, $hotel_removed)) {
-			unset($hotel_removed[array_search($hotel, $hotel_removed)]);
-			$response_status = -1;
-		} else {
-			$hotel_removed[] = $hotel;
-			$response_status = 1;
-		}
-
-		update_term_meta($hotel_project, 'hotel_removed', $hotel_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'hotel_removed', [ 'param' => 'hotel_project', 'taxonomy' => 'hotel_project', 'error' => 'rest_hotel_project_not_found' ] );
 	}
 
 	public function hotel_toggle_show( \WP_REST_Request $request ) {
-		$hotel_project = $request->get_param('hotel_project');
-		$hotel = $request->get_param('hotel');
-
-		$hotel_project_term = get_term_by( 'term_id', $hotel_project, 'hotel_project' );
-		$hotel_post = get_post($hotel);
-
-		if ($hotel_project_term === false) {
-			return new WP_Error(
-				'rest_hotel_project_not_found',
-				'Dự án không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$hotel_post || $hotel_post->post_type !== 'hotel') {
-			return new WP_Error(
-				'rest_hotel_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$hotel_show = get_term_meta($hotel_project, 'hotel_show', true);
-		if(empty($hotel_show)) $hotel_show = [];
-
-		if(in_array($hotel, $hotel_show)) {
-			unset($hotel_show[array_search($hotel, $hotel_show)]);
-			$response_status = -1;
-		} else {
-			$hotel_show[] = $hotel;
-			$response_status = 1;
-		}
-
-		update_term_meta($hotel_project, 'hotel_show', $hotel_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'hotel_show', [ 'param' => 'hotel_project', 'taxonomy' => 'hotel_project', 'error' => 'rest_hotel_project_not_found', 'message' => 'Dự án không tồn tại hoặc đã bị xóa trước đó.' ] );
 	}
 
 	public function chunk_upload( \WP_REST_Request $request ) {

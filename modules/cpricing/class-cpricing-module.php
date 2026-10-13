@@ -481,103 +481,11 @@ class HV_Cpricing_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function cpricing_toggle( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$cpricing = $request->get_param('cpricing');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$cpricing_post = get_post($cpricing);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$cpricing_post || $cpricing_post->post_type !== 'cpricing') {
-			return new WP_Error(
-				'rest_cpricing_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$cpricing_removed = get_term_meta($client, 'cpricing_removed', true);
-		if(empty($cpricing_removed)) $cpricing_removed = [];
-
-		if(in_array($cpricing, $cpricing_removed)) {
-			unset($cpricing_removed[array_search($cpricing, $cpricing_removed)]);
-			$response_status = -1;
-		} else {
-			$cpricing_removed[] = $cpricing;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'cpricing_removed', $cpricing_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'cpricing_removed' );
 	}
 
 	public function cpricing_toggle_hide( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$cpricing = $request->get_param('cpricing');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$cpricing_post = get_post($cpricing);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$cpricing_post || $cpricing_post->post_type !== 'cpricing') {
-			return new WP_Error(
-				'rest_cpricing_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$cpricing_hide = get_term_meta($client, 'cpricing_hide', true);
-		if(empty($cpricing_hide)) $cpricing_hide = [];
-
-		if(in_array($cpricing, $cpricing_hide)) {
-			unset($cpricing_hide[array_search($cpricing, $cpricing_hide)]);
-			$response_status = -1;
-		} else {
-			$cpricing_hide[] = $cpricing;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'cpricing_hide', $cpricing_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'cpricing_hide' );
 	}
 
 	public function chunk_upload( \WP_REST_Request $request ) {

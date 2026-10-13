@@ -513,104 +513,12 @@ class HV_Branch_Module extends \HomeViet\Modules\Shortcode_Module
 		);
 	}
 
-	public function branch_toggle(\WP_REST_Request $request) {
-		$company = $request->has_param('company')?absint($request->get_param('company')):0;
-		$branch = $request->has_param('branch')?absint($request->get_param('branch')):0;
-
-		$company_term = get_term_by( 'term_id', $company, 'company' );
-		$branch_post = get_post($branch);
-		
-		if ($company_term === false) {
-			return new WP_Error(
-				'rest_company_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$branch_post || $branch_post->post_type !== 'branch') {
-			return new WP_Error(
-				'rest_branch_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$branch_removed = get_term_meta($company, 'branch_removed', true);
-		if(empty($branch_removed)) $branch_removed = [];
-
-		if(in_array($branch, $branch_removed)) {
-			unset($branch_removed[array_search($branch, $branch_removed)]);
-			$response = -1;
-		} else {
-			$branch_removed[] = $branch;
-			$response = 1;
-		}
-
-		update_term_meta($company, 'branch_removed', $branch_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function branch_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'branch_removed', [ 'param' => 'company', 'taxonomy' => 'company', 'error' => 'rest_company_not_found' ] );
 	}
 
-	public function branch_toggle_show(\WP_REST_Request $request) {
-		$company = $request->has_param('company')?absint($request->get_param('company')):0;
-		$branch = $request->has_param('branch')?absint($request->get_param('branch')):0;
-
-		$company_term = get_term_by( 'term_id', $company, 'company' );
-		$branch_post = get_post($branch);
-		
-		if ($company_term === false) {
-			return new WP_Error(
-				'rest_company_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$branch_post || $branch_post->post_type !== 'branch') {
-			return new WP_Error(
-				'rest_branch_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$branch_show = get_term_meta($company, 'branch_show', true);
-		if(empty($branch_show)) $branch_show = [];
-
-		if(in_array($branch, $branch_show)) {
-			unset($branch_show[array_search($branch, $branch_show)]);
-			$response = -1;
-		} else {
-			$branch_show[] = $branch;
-			$response = 1;
-		}
-
-		update_term_meta($company, 'branch_show', $branch_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function branch_toggle_show( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'branch_show', [ 'param' => 'company', 'taxonomy' => 'company', 'error' => 'rest_company_not_found' ] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {

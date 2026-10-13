@@ -218,104 +218,12 @@ class HV_Documents_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function document_toggle(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$document = $request->get_param('document');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$document_post = get_post($document);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$document_post || $document_post->post_type !== 'document') {
-			return new WP_Error(
-				'rest_document_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$document_removed = get_term_meta($client, 'document_removed', true);
-		if(empty($document_removed)) $document_removed = [];
-
-		if(in_array($document, $document_removed)) {
-			unset($document_removed[array_search($document, $document_removed)]);
-			$response = -1;
-		} else {
-			$document_removed[] = $document;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'document_removed', $document_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function document_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'document_removed' );
 	}
 
-	public function document_toggle_hide(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$document = $request->get_param('document');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$document_post = get_post($document);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$document_post || $document_post->post_type !== 'document') {
-			return new WP_Error(
-				'rest_document_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$document_hide = get_term_meta($client, 'document_hide', true);
-		if(empty($document_hide)) $document_hide = [];
-
-		if(in_array($document, $document_hide)) {
-			unset($document_hide[array_search($document, $document_hide)]);
-			$response = -1;
-		} else {
-			$document_hide[] = $document;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'document_hide', $document_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function document_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'document_hide' );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {

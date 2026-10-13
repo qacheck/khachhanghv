@@ -433,103 +433,11 @@ class HV_Cprogress_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function cprogress_toggle_hide( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$cprogress = $request->get_param('cprogress');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$cprogress_post = get_post($cprogress);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$cprogress_post || $cprogress_post->post_type !== 'cprogress') {
-			return new WP_Error(
-				'rest_cprogress_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$cprogress_hide = get_term_meta($client, 'cprogress_hide', true);
-		if(empty($cprogress_hide)) $cprogress_hide = [];
-
-		if(in_array($cprogress, $cprogress_hide)) {
-			unset($cprogress_hide[array_search($cprogress, $cprogress_hide)]);
-			$response_status = -1;
-		} else {
-			$cprogress_hide[] = $cprogress;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'cprogress_hide', $cprogress_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'cprogress_hide' );
 	}
 
 	public function cprogress_toggle( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$cprogress = $request->get_param('cprogress');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$cprogress_post = get_post($cprogress);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$cprogress_post || $cprogress_post->post_type !== 'cprogress') {
-			return new WP_Error(
-				'rest_cprogress_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$cprogress_removed = get_term_meta($client, 'cprogress_removed', true);
-		if(empty($cprogress_removed)) $cprogress_removed = [];
-
-		if(in_array($cprogress, $cprogress_removed)) {
-			unset($cprogress_removed[array_search($cprogress, $cprogress_removed)]);
-			$response_status = -1;
-		} else {
-			$cprogress_removed[] = $cprogress;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'cprogress_removed', $cprogress_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'cprogress_removed' );
 	}
 
 	public function addlink( \WP_REST_Request $request ) {

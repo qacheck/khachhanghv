@@ -409,104 +409,12 @@ class HV_Concept_Module extends \HomeViet\Modules\Shortcode_Module
 		);
 	}
 
-	public function concept_toggle(\WP_REST_Request $request) {
-		$cstyle = $request->has_param('cstyle')?absint($request->get_param('cstyle')):0;
-		$concept = $request->has_param('concept')?absint($request->get_param('concept')):0;
-
-		$cstyle_term = get_term_by( 'term_id', $cstyle, 'cstyle' );
-		$concept_post = get_post($concept);
-		
-		if ($cstyle_term === false) {
-			return new WP_Error(
-				'rest_cstyle_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$concept_post || $concept_post->post_type !== 'concept') {
-			return new WP_Error(
-				'rest_concept_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$concept_removed = get_term_meta($cstyle, 'concept_removed', true);
-		if(empty($concept_removed)) $concept_removed = [];
-
-		if(in_array($concept, $concept_removed)) {
-			unset($concept_removed[array_search($concept, $concept_removed)]);
-			$response = -1;
-		} else {
-			$concept_removed[] = $concept;
-			$response = 1;
-		}
-
-		update_term_meta($cstyle, 'concept_removed', $concept_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function concept_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'concept_removed', [ 'param' => 'cstyle', 'taxonomy' => 'cstyle', 'error' => 'rest_cstyle_not_found' ] );
 	}
 
-	public function concept_toggle_show(\WP_REST_Request $request) {
-		$cstyle = $request->has_param('cstyle')?absint($request->get_param('cstyle')):0;
-		$concept = $request->has_param('concept')?absint($request->get_param('concept')):0;
-
-		$cstyle_term = get_term_by( 'term_id', $cstyle, 'cstyle' );
-		$concept_post = get_post($concept);
-		
-		if ($cstyle_term === false) {
-			return new WP_Error(
-				'rest_cstyle_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$concept_post || $concept_post->post_type !== 'concept') {
-			return new WP_Error(
-				'rest_concept_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$concept_show = get_term_meta($cstyle, 'concept_show', true);
-		if(empty($concept_show)) $concept_show = [];
-
-		if(in_array($concept, $concept_show)) {
-			unset($concept_show[array_search($concept, $concept_show)]);
-			$response = -1;
-		} else {
-			$concept_show[] = $concept;
-			$response = 1;
-		}
-
-		update_term_meta($cstyle, 'concept_show', $concept_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function concept_toggle_show( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'concept_show', [ 'param' => 'cstyle', 'taxonomy' => 'cstyle', 'error' => 'rest_cstyle_not_found' ] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {

@@ -623,104 +623,12 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		);
 	}
 
-	public function connection_toggle(\WP_REST_Request $request) {
-		$ocontractor = $request->has_param('ocontractor')?absint($request->get_param('ocontractor')):0;
-		$connection = $request->has_param('connection')?absint($request->get_param('connection')):0;
-
-		$ocontractor_term = get_term_by( 'term_id', $ocontractor, 'ocontractor' );
-		$connection_post = get_post($connection);
-		
-		if ($ocontractor_term === false) {
-			return new WP_Error(
-				'rest_ocontractor_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$connection_post || $connection_post->post_type !== 'connection') {
-			return new WP_Error(
-				'rest_connection_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$connection_removed = get_term_meta($ocontractor, 'connection_removed', true);
-		if(empty($connection_removed)) $connection_removed = [];
-
-		if(in_array($connection, $connection_removed)) {
-			unset($connection_removed[array_search($connection, $connection_removed)]);
-			$response = -1;
-		} else {
-			$connection_removed[] = $connection;
-			$response = 1;
-		}
-
-		update_term_meta($ocontractor, 'connection_removed', $connection_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function connection_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'connection_removed', [ 'param' => 'ocontractor', 'taxonomy' => 'ocontractor', 'error' => 'rest_ocontractor_not_found' ] );
 	}
 
-	public function connection_toggle_show(\WP_REST_Request $request) {
-		$ocontractor = $request->has_param('ocontractor')?absint($request->get_param('ocontractor')):0;
-		$connection = $request->has_param('connection')?absint($request->get_param('connection')):0;
-
-		$ocontractor_term = get_term_by( 'term_id', $ocontractor, 'ocontractor' );
-		$connection_post = get_post($connection);
-		
-		if ($ocontractor_term === false) {
-			return new WP_Error(
-				'rest_ocontractor_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$connection_post || $connection_post->post_type !== 'connection') {
-			return new WP_Error(
-				'rest_connection_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$connection_show = get_term_meta($ocontractor, 'connection_show', true);
-		if(empty($connection_show)) $connection_show = [];
-
-		if(in_array($connection, $connection_show)) {
-			unset($connection_show[array_search($connection, $connection_show)]);
-			$response = -1;
-		} else {
-			$connection_show[] = $connection;
-			$response = 1;
-		}
-
-		update_term_meta($ocontractor, 'connection_show', $connection_show);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function connection_toggle_show( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'connection_show', [ 'param' => 'ocontractor', 'taxonomy' => 'ocontractor', 'error' => 'rest_ocontractor_not_found' ] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {

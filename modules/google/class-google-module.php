@@ -143,82 +143,12 @@ class HV_Google_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function google_toggle(\WP_REST_Request $request) {
-		$google = $request->get_param('google');
-
-		$google_post = get_post($google);
-
-		if (!$google_post || $google_post->post_type !== 'google') {
-			return new WP_Error(
-				'rest_google_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$google_removed = get_post_meta( $google, '_google_removed', true );
-
-		if($google_removed=='yes') {
-			$google_removed = 'no';
-			$response = -1;
-		} else {
-			$google_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta( $google, '_google_removed', $google_removed );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function google_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function google_toggle_hide(\WP_REST_Request $request) {
-		$google = $request->get_param('google');
-
-		$google_post = get_post($google);
-
-		if (!$google_post || $google_post->post_type !== 'google') {
-			return new WP_Error(
-				'rest_google_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$google_hide = get_post_meta( $google, '_google_hide', true );
-
-		if($google_hide=='no') {
-			$google_hide = 'yes';
-			$response = 1;
-		} else {
-			$google_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta( $google, '_google_hide', $google_hide );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function google_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_google(\WP_REST_Request $request) {

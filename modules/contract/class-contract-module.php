@@ -208,104 +208,12 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function contract_toggle(\WP_REST_Request $request) {
-		$client = $request->has_param('client')?absint($request->get_param('client')):0;
-		$contract = $request->has_param('contract')?absint($request->get_param('contract')):0;
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$contract_post = get_post($contract);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$contract_post || $contract_post->post_type !== 'contract') {
-			return new WP_Error(
-				'rest_contract_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$contract_removed = get_term_meta($client, 'contract_removed', true);
-		if(empty($contract_removed)) $contract_removed = [];
-
-		if(in_array($contract, $contract_removed)) {
-			unset($contract_removed[array_search($contract, $contract_removed)]);
-			$response = -1;
-		} else {
-			$contract_removed[] = $contract;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'contract_removed', $contract_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function contract_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'contract_removed' );
 	}
 
-	public function contract_toggle_hide(\WP_REST_Request $request) {
-		$client = $request->has_param('client')?absint($request->get_param('client')):0;
-		$contract = $request->has_param('contract')?absint($request->get_param('contract')):0;
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$contract_post = get_post($contract);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$contract_post || $contract_post->post_type !== 'contract') {
-			return new WP_Error(
-				'rest_contract_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$contract_hide = get_term_meta($client, 'contract_hide', true);
-		if(empty($contract_hide)) $contract_hide = [];
-
-		if(in_array($contract, $contract_hide)) {
-			unset($contract_hide[array_search($contract, $contract_hide)]);
-			$response = -1;
-		} else {
-			$contract_hide[] = $contract;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'contract_hide', $contract_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function contract_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'contract_hide' );
 	}
 
 	public function update_contract(\WP_REST_Request $request) {

@@ -144,82 +144,12 @@ class HV_Ts24k_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function ts24k_toggle(\WP_REST_Request $request) {
-		$ts24k = $request->has_param('ts24k')?absint($request->get_param('ts24k')):0;
-
-		$ts24k_post = get_post($ts24k);
-
-		if (!$ts24k_post || $ts24k_post->post_type !== 'ts24k') {
-			return new WP_Error(
-				'rest_ts24k_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$ts24k_removed = get_post_meta( $ts24k, '_ts24k_removed', true );
-
-		if($ts24k_removed=='yes') {
-			$ts24k_removed = 'no';
-			$response = -1;
-		} else {
-			$ts24k_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($ts24k, '_ts24k_removed', $ts24k_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function ts24k_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function ts24k_toggle_hide(\WP_REST_Request $request) {
-		$ts24k = $request->has_param('ts24k')?absint($request->get_param('ts24k')):0;
-
-		$ts24k_post = get_post($ts24k);
-
-		if (!$ts24k_post || $ts24k_post->post_type !== 'ts24k') {
-			return new WP_Error(
-				'rest_ts24k_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$ts24k_hide = get_post_meta( $ts24k, '_ts24k_hide', true );
-
-		if($ts24k_hide=='no') {
-			$ts24k_hide = 'yes';
-			$response = 1;
-		} else {
-			$ts24k_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($ts24k, '_ts24k_hide', $ts24k_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function ts24k_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_ts24k(\WP_REST_Request $request) {

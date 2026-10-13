@@ -146,82 +146,12 @@ class HV_Facebook_Module extends \HomeViet\Modules\Shortcode_Module
 
 	
 	
-	public function facebook_toggle(\WP_REST_Request $request) {
-		$facebook = $request->get_param('facebook');
-
-		$facebook_post = get_post($facebook);
-
-		if (!$facebook_post || $facebook_post->post_type !== 'facebook') {
-			return new WP_Error(
-				'rest_facebook_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$facebook_removed = get_post_meta( $facebook, '_facebook_removed', true );
-
-		if($facebook_removed=='yes') {
-			$facebook_removed = 'no';
-			$response = -1;
-		} else {
-			$facebook_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta( $facebook, '_facebook_removed', $facebook_removed );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function facebook_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function facebook_toggle_hide(\WP_REST_Request $request) {
-		$facebook = $request->get_param('facebook');
-
-		$facebook_post = get_post($facebook);
-
-		if (!$facebook_post || $facebook_post->post_type !== 'facebook') {
-			return new WP_Error(
-				'rest_facebook_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$facebook_hide = get_post_meta( $facebook, '_facebook_hide', true );
-
-		if($facebook_hide=='no') {
-			$facebook_hide = 'yes';
-			$response = 1;
-		} else {
-			$facebook_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta( $facebook, '_facebook_hide', $facebook_hide );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function facebook_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_facebook(\WP_REST_Request $request) {

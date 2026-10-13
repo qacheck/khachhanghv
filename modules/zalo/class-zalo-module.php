@@ -143,82 +143,12 @@ class HV_Zalo_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function zalo_toggle(\WP_REST_Request $request) {
-		$zalo = $request->has_param('zalo')?absint($request->get_param('zalo')):0;
-
-		$zalo_post = get_post($zalo);
-
-		if (!$zalo_post || $zalo_post->post_type !== 'zalo') {
-			return new WP_Error(
-				'rest_zalo_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$zalo_removed = get_post_meta( $zalo, '_zalo_removed', true );
-
-		if($zalo_removed=='yes') {
-			$zalo_removed = 'no';
-			$response = -1;
-		} else {
-			$zalo_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta( $zalo, '_zalo_removed', $zalo_removed );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function zalo_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function zalo_toggle_hide(\WP_REST_Request $request) {
-		$zalo = $request->has_param('zalo')?absint($request->get_param('zalo')):0;
-
-		$zalo_post = get_post($zalo);
-
-		if (!$zalo_post || $zalo_post->post_type !== 'zalo') {
-			return new WP_Error(
-				'rest_zalo_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$zalo_hide = get_post_meta( $zalo, '_zalo_hide', true );
-
-		if($zalo_hide=='no') {
-			$zalo_hide = 'yes';
-			$response = 1;
-		} else {
-			$zalo_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($zalo, '_zalo_hide', $zalo_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function zalo_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_zalo(\WP_REST_Request $request) {

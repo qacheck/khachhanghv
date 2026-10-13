@@ -497,103 +497,11 @@ class HV_Advisory_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function advisory_toggle( \WP_REST_Request $request ) {
-		$avproject = $request->get_param('avproject');
-		$advisory = $request->get_param('advisory');
-
-		$avproject_term = get_term_by( 'term_id', $avproject, 'avproject' );
-		$advisory_post = get_post($advisory);
-
-		if ($avproject_term === false) {
-			return new WP_Error(
-				'rest_avproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$advisory_post || $advisory_post->post_type !== 'advisory') {
-			return new WP_Error(
-				'rest_advisory_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$advisory_removed = get_term_meta($avproject, 'advisory_removed', true);
-		if(empty($advisory_removed)) $advisory_removed = [];
-
-		if(in_array($advisory, $advisory_removed)) {
-			unset($advisory_removed[array_search($advisory, $advisory_removed)]);
-			$response_status = -1;
-		} else {
-			$advisory_removed[] = $advisory;
-			$response_status = 1;
-		}
-
-		update_term_meta($avproject, 'advisory_removed', $advisory_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'advisory_removed', [ 'param' => 'avproject', 'taxonomy' => 'avproject', 'error' => 'rest_avproject_not_found' ] );
 	}
 
 	public function advisory_toggle_show( \WP_REST_Request $request ) {
-		$avproject = $request->get_param('avproject');
-		$advisory = $request->get_param('advisory');
-
-		$avproject_term = get_term_by( 'term_id', $avproject, 'avproject' );
-		$advisory_post = get_post($advisory);
-
-		if ($avproject_term === false) {
-			return new WP_Error(
-				'rest_avproject_not_found',
-				'Dự án không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$advisory_post || $advisory_post->post_type !== 'advisory') {
-			return new WP_Error(
-				'rest_advisory_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$advisory_show = get_term_meta($avproject, 'advisory_show', true);
-		if(empty($advisory_show)) $advisory_show = [];
-
-		if(in_array($advisory, $advisory_show)) {
-			unset($advisory_show[array_search($advisory, $advisory_show)]);
-			$response_status = -1;
-		} else {
-			$advisory_show[] = $advisory;
-			$response_status = 1;
-		}
-
-		update_term_meta($avproject, 'advisory_show', $advisory_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'advisory_show', [ 'param' => 'avproject', 'taxonomy' => 'avproject', 'error' => 'rest_avproject_not_found', 'message' => 'Dự án không tồn tại hoặc đã bị xóa trước đó.' ] );
 	}
 
 	public function chunk_upload( \WP_REST_Request $request ) {

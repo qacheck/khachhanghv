@@ -148,82 +148,12 @@ class HV_Cservice_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function cservice_toggle(\WP_REST_Request $request) {
-		$cservice = $request->get_param('cservice');
-
-		$cservice_post = get_post($cservice);
-
-		if (!$cservice_post || $cservice_post->post_type !== 'cservice') {
-			return new WP_Error(
-				'rest_cservice_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-	
-		$cservice_removed = get_post_meta( $cservice, '_cservice_removed', true );
-
-		if($cservice_removed=='yes') {
-			$cservice_removed = 'no';
-			$response = -1;
-		} else {
-			$cservice_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta( $cservice, '_cservice_removed', $cservice_removed );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function cservice_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function cservice_toggle_hide(\WP_REST_Request $request) {
-		$cservice = $request->get_param('cservice');
-
-		$cservice_post = get_post($cservice);
-
-		if (!$cservice_post || $cservice_post->post_type !== 'cservice') {
-			return new WP_Error(
-				'rest_cservice_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$cservice_hide = get_post_meta( $cservice, '_cservice_hide', true );
-
-		if($cservice_hide=='no') {
-			$cservice_hide = 'yes';
-			$response = 1;
-		} else {
-			$cservice_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta( $cservice, '_cservice_hide', $cservice_hide );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function cservice_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_cservice(\WP_REST_Request $request) {

@@ -218,104 +218,12 @@ class HV_Work_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	
-	public function work_toggle(\WP_REST_Request $request) {
-		$employee = $request->get_param('employee');
-		$work = $request->get_param('work');
-
-		$employee_term = get_term_by( 'term_id', $employee, 'employee' );
-		$work_post = get_post($work);
-
-		if ($employee_term === false) {
-			return new WP_Error(
-				'rest_employee_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$work_post || $work_post->post_type !== 'work') {
-			return new WP_Error(
-				'rest_work_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$work_removed = get_term_meta($employee, 'work_removed', true);
-		if(empty($work_removed)) $work_removed = [];
-
-		if(in_array($work, $work_removed)) {
-			unset($work_removed[array_search($work, $work_removed)]);
-			$response = -1;
-		} else {
-			$work_removed[] = $work;
-			$response = 1;
-		}
-
-		update_term_meta($employee, 'work_removed', $work_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function work_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'work_removed', [ 'param' => 'employee', 'taxonomy' => 'employee', 'error' => 'rest_employee_not_found' ] );
 	}
 
-	public function work_toggle_hide(\WP_REST_Request $request) {
-		$employee = $request->get_param('employee');
-		$work = $request->get_param('work');
-
-		$employee_term = get_term_by( 'term_id', $employee, 'employee' );
-		$work_post = get_post($work);
-
-		if ($employee_term === false) {
-			return new WP_Error(
-				'rest_employee_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$work_post || $work_post->post_type !== 'work') {
-			return new WP_Error(
-				'rest_work_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$work_show = get_term_meta($employee, 'work_show', true);
-		if(empty($work_show)) $work_show = [];
-
-		if(in_array($work, $work_show)) {
-			unset($work_show[array_search($work, $work_show)]);
-			$response = -1;
-		} else {
-			$work_show[] = $work;
-			$response = 1;
-		}
-
-		update_term_meta($employee, 'work_show', $work_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function work_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'work_show', [ 'param' => 'employee', 'taxonomy' => 'employee', 'error' => 'rest_employee_not_found' ] );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {

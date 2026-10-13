@@ -488,103 +488,11 @@ class HV_Task_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function task_toggle( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$task = $request->get_param('task');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$task_post = get_post($task);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$task_post || $task_post->post_type !== 'task') {
-			return new WP_Error(
-				'rest_task_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$task_removed = get_term_meta($client, 'task_removed', true);
-		if(empty($task_removed)) $task_removed = [];
-
-		if(in_array($task, $task_removed)) {
-			unset($task_removed[array_search($task, $task_removed)]);
-			$response_status = -1;
-		} else {
-			$task_removed[] = $task;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'task_removed', $task_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'task_removed' );
 	}
 
 	public function task_toggle_hide( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$task = $request->get_param('task');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$task_post = get_post($task);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$task_post || $task_post->post_type !== 'task') {
-			return new WP_Error(
-				'rest_task_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$task_hide = get_term_meta($client, 'task_hide', true);
-		if(empty($task_hide)) $task_hide = [];
-
-		if(in_array($task, $task_hide)) {
-			unset($task_hide[array_search($task, $task_hide)]);
-			$response_status = -1;
-		} else {
-			$task_hide[] = $task;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'task_hide', $task_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'task_hide' );
 	}
 
 	public function chunk_upload( \WP_REST_Request $request ) {

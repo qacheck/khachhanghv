@@ -177,6 +177,89 @@ abstract class Shortcode_Module extends Module {
 	}
 
 	/**
+	 * Bật/tắt cờ 'yes'/'no' của 1 phần tử lưu ở post meta (vd _idea_removed, _idea_hide).
+	 * Dùng cho các route <slug>/toggle, <slug>/toggle-hide của module có dữ liệu gắn với bài.
+	 *
+	 * Quy ước trạng thái trả về giữ như cũ (JS dựa vào đó để đổi giao diện):
+	 *  - 'removed' : đang 'yes' => đặt 'no', trả -1 ; còn lại => đặt 'yes', trả 1
+	 *  - 'hide'    : đang 'no'  => đặt 'yes', trả 1  ; còn lại => đặt 'no', trả -1
+	 *  - 'show'    : đang 'no' hoặc rỗng => đặt 'yes', trả 1 ; còn lại => đặt 'no', trả -1
+	 *
+	 * @param string $flag     removed | hide | show
+	 * @param string $meta_key mặc định "_<post_type>_<flag>"
+	 */
+	protected function rest_toggle_post_meta( \WP_REST_Request $request, $flag, $meta_key = '' ) {
+		$param = $this->post_type();
+		$id    = $request->get_param( $param );
+		$post  = get_post( $id );
+
+		if ( ! $post || $post->post_type !== $this->post_type() ) {
+			return new \WP_Error( 'rest_' . $this->post_type() . '_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', [ 'status' => 404 ] );
+		}
+
+		$meta_key = $meta_key ? $meta_key : '_' . $this->post_type() . '_' . $flag;
+		$value    = get_post_meta( $id, $meta_key, true );
+
+		if ( 'removed' === $flag ) {
+			$on = ( 'yes' === $value );
+			list( $new, $status ) = $on ? [ 'no', -1 ] : [ 'yes', 1 ];
+		} else {
+			$off = ( 'hide' === $flag ) ? ( 'no' === $value ) : ( 'no' === $value || '' === $value );
+			list( $new, $status ) = $off ? [ 'yes', 1 ] : [ 'no', -1 ];
+		}
+
+		update_post_meta( $id, $meta_key, $new );
+
+		return $this->ok( [ 'status' => $status ] );
+	}
+
+	/**
+	 * Thêm/bớt 1 phần tử khỏi danh sách ID lưu ở term meta của ngữ cảnh (chủ đầu tư, phiên bản...),
+	 * vd term meta 'task_removed' của chủ đầu tư. Có trong danh sách => bỏ ra, trả -1; chưa có => thêm, trả 1.
+	 *
+	 * @param string $meta_key tên term meta, vd 'task_removed', 'task_hide', 'advert_show'
+	 * @param array  $ctx      ngữ cảnh: param (tên tham số), taxonomy, error (mã lỗi), message (thông báo).
+	 *                         Mặc định: chủ đầu tư (param client, taxonomy passwords).
+	 */
+	protected function rest_toggle_term_list( \WP_REST_Request $request, $meta_key, array $ctx = [] ) {
+		$ctx = array_merge( [
+			'param'    => 'client',
+			'taxonomy' => 'passwords',
+			'error'    => 'rest_client_not_found',
+			'message'  => 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
+		], $ctx );
+
+		$term_id = $request->get_param( $ctx['param'] );
+		$id      = $request->get_param( $this->post_type() );
+		$post    = get_post( $id );
+
+		if ( false === get_term_by( 'term_id', $term_id, $ctx['taxonomy'] ) ) {
+			return new \WP_Error( $ctx['error'], $ctx['message'], [ 'status' => 404 ] );
+		}
+
+		if ( ! $post || $post->post_type !== $this->post_type() ) {
+			return new \WP_Error( 'rest_' . $this->post_type() . '_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', [ 'status' => 404 ] );
+		}
+
+		$list = get_term_meta( $term_id, $meta_key, true );
+		if ( empty( $list ) ) {
+			$list = [];
+		}
+
+		if ( in_array( $id, $list ) ) { // phpcs:ignore WordPress.PHP.StrictInArray -- ID có thể là chuỗi hoặc số
+			unset( $list[ array_search( $id, $list ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray
+			$status = -1;
+		} else {
+			$list[] = $id;
+			$status = 1;
+		}
+
+		update_term_meta( $term_id, $meta_key, $list );
+
+		return $this->ok( [ 'status' => $status ] );
+	}
+
+	/**
 	 * Dữ liệu áp dụng của 1 phần tử trong mảng dữ liệu theo ngữ cảnh (chủ đầu tư, phiên bản...),
 	 * luôn đủ khóa của $this->default. (Trước đây: get_<slug>_data_from_data() ở 32 module.)
 	 */

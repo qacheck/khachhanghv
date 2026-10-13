@@ -635,103 +635,11 @@ class HV_Cprovince_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function cprovince_toggle( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$cprovince = $request->get_param('cprovince');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$cprovince_post = get_post($cprovince);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$cprovince_post || $cprovince_post->post_type !== 'cprovince') {
-			return new WP_Error(
-				'rest_cprovince_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$cprovince_removed = get_term_meta($client, 'cprovince_removed', true);
-		if(empty($cprovince_removed)) $cprovince_removed = [];
-
-		if(in_array($cprovince, $cprovince_removed)) {
-			unset($cprovince_removed[array_search($cprovince, $cprovince_removed)]);
-			$response_status = -1;
-		} else {
-			$cprovince_removed[] = $cprovince;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'cprovince_removed', $cprovince_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'cprovince_removed' );
 	}
 
 	public function cprovince_toggle_hide( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$cprovince = $request->get_param('cprovince');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$cprovince_post = get_post($cprovince);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$cprovince_post || $cprovince_post->post_type !== 'cprovince') {
-			return new WP_Error(
-				'rest_cprovince_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$cprovince_hide = get_term_meta($client, 'cprovince_hide', true);
-		if(empty($cprovince_hide)) $cprovince_hide = [];
-
-		if(in_array($cprovince, $cprovince_hide)) {
-			unset($cprovince_hide[array_search($cprovince, $cprovince_hide)]);
-			$response_status = -1;
-		} else {
-			$cprovince_hide[] = $cprovince;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'cprovince_hide', $cprovince_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'cprovince_hide' );
 	}
 
 	public function chunk_upload( \WP_REST_Request $request ) {

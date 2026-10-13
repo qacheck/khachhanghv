@@ -137,82 +137,12 @@ class HV_Knowledge_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function knowledge_toggle(\WP_REST_Request $request) {
-		$knowledge = $request->has_param('knowledge')?absint($request->get_param('knowledge')):0;
-
-		$knowledge_post = get_post($knowledge);
-
-		if (!$knowledge_post || $knowledge_post->post_type !== 'knowledge') {
-			return new WP_Error(
-				'rest_knowledge_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$knowledge_removed = get_post_meta( $knowledge, '_knowledge_removed', true );
-
-		if($knowledge_removed=='yes') {
-			$knowledge_removed = 'no';
-			$response = -1;
-		} else {
-			$knowledge_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($knowledge, '_knowledge_removed', $knowledge_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function knowledge_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function knowledge_toggle_hide(\WP_REST_Request $request) {
-		$knowledge = $request->has_param('knowledge')?absint($request->get_param('knowledge')):0;
-
-		$knowledge_post = get_post($knowledge);
-
-		if (!$knowledge_post || $knowledge_post->post_type !== 'knowledge') {
-			return new WP_Error(
-				'rest_knowledge_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$knowledge_hide = get_post_meta( $knowledge, '_knowledge_hide', true );
-
-		if($knowledge_hide=='no') {
-			$knowledge_hide = 'yes';
-			$response = 1;
-		} else {
-			$knowledge_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($knowledge, '_knowledge_hide', $knowledge_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function knowledge_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_knowledge(\WP_REST_Request $request) {

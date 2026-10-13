@@ -479,104 +479,12 @@ class HV_Ispec_Module extends \HomeViet\Modules\Shortcode_Module
 		);
 	}
 
-	public function ispec_toggle(\WP_REST_Request $request) {
-		$istyle = $request->has_param('istyle')?absint($request->get_param('istyle')):0;
-		$ispec = $request->has_param('ispec')?absint($request->get_param('ispec')):0;
-
-		$istyle_term = get_term_by( 'term_id', $istyle, 'istyle' );
-		$ispec_post = get_post($ispec);
-		
-		if ($istyle_term === false) {
-			return new WP_Error(
-				'rest_istyle_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$ispec_post || $ispec_post->post_type !== 'ispec') {
-			return new WP_Error(
-				'rest_ispec_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$ispec_removed = get_term_meta($istyle, 'ispec_removed', true);
-		if(empty($ispec_removed)) $ispec_removed = [];
-
-		if(in_array($ispec, $ispec_removed)) {
-			unset($ispec_removed[array_search($ispec, $ispec_removed)]);
-			$response = -1;
-		} else {
-			$ispec_removed[] = $ispec;
-			$response = 1;
-		}
-
-		update_term_meta($istyle, 'ispec_removed', $ispec_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function ispec_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'ispec_removed', [ 'param' => 'istyle', 'taxonomy' => 'istyle', 'error' => 'rest_istyle_not_found' ] );
 	}
 
-	public function ispec_toggle_show(\WP_REST_Request $request) {
-		$istyle = $request->has_param('istyle')?absint($request->get_param('istyle')):0;
-		$ispec = $request->has_param('ispec')?absint($request->get_param('ispec')):0;
-
-		$istyle_term = get_term_by( 'term_id', $istyle, 'istyle' );
-		$ispec_post = get_post($ispec);
-		
-		if ($istyle_term === false) {
-			return new WP_Error(
-				'rest_istyle_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$ispec_post || $ispec_post->post_type !== 'ispec') {
-			return new WP_Error(
-				'rest_ispec_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$ispec_show = get_term_meta($istyle, 'ispec_show', true);
-		if(empty($ispec_show)) $ispec_show = [];
-
-		if(in_array($ispec, $ispec_show)) {
-			unset($ispec_show[array_search($ispec, $ispec_show)]);
-			$response = -1;
-		} else {
-			$ispec_show[] = $ispec;
-			$response = 1;
-		}
-
-		update_term_meta($istyle, 'ispec_show', $ispec_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function ispec_toggle_show( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'ispec_show', [ 'param' => 'istyle', 'taxonomy' => 'istyle', 'error' => 'rest_istyle_not_found' ] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {

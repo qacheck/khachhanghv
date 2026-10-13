@@ -213,104 +213,12 @@ class HV_Advert_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	
-	public function advert_toggle(\WP_REST_Request $request) {
-		$version = $request->get_param('version');
-		$advert = $request->get_param('advert');
-
-		$version_term = get_term_by( 'term_id', $version, 'version' );
-		$advert_post = get_post($advert);
-
-		if ($version_term === false) {
-			return new WP_Error(
-				'rest_version_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$advert_post || $advert_post->post_type !== 'advert') {
-			return new WP_Error(
-				'rest_advert_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$advert_removed = get_term_meta($version, 'advert_removed', true);
-		if(empty($advert_removed)) $advert_removed = [];
-
-		if(in_array($advert, $advert_removed)) {
-			unset($advert_removed[array_search($advert, $advert_removed)]);
-			$response = -1;
-		} else {
-			$advert_removed[] = $advert;
-			$response = 1;
-		}
-
-		update_term_meta($version, 'advert_removed', $advert_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function advert_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'advert_removed', [ 'param' => 'version', 'taxonomy' => 'version', 'error' => 'rest_version_not_found' ] );
 	}
 
-	public function advert_toggle_show(\WP_REST_Request $request) {
-		$version = $request->get_param('version');
-		$advert = $request->get_param('advert');
-
-		$version_term = get_term_by( 'term_id', $version, 'version' );
-		$advert_post = get_post($advert);
-
-		if ($version_term === false) {
-			return new WP_Error(
-				'rest_version_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$advert_post || $advert_post->post_type !== 'advert') {
-			return new WP_Error(
-				'rest_advert_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$advert_show = get_term_meta($version, 'advert_show', true);
-		if(empty($advert_show)) $advert_show = [];
-
-		if(in_array($advert, $advert_show)) {
-			unset($advert_show[array_search($advert, $advert_show)]);
-			$response = -1;
-		} else {
-			$advert_show[] = $advert;
-			$response = 1;
-		}
-
-		update_term_meta($version, 'advert_show', $advert_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function advert_toggle_show( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'advert_show', [ 'param' => 'version', 'taxonomy' => 'version', 'error' => 'rest_version_not_found' ] );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {

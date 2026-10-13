@@ -144,82 +144,12 @@ class HV_Website_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function website_toggle(\WP_REST_Request $request) {
-		$website = $request->get_param('website');
-
-		$website_post = get_post($website);
-
-		if (!$website_post || $website_post->post_type !== 'website') {
-			return new WP_Error(
-				'rest_website_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$website_removed = get_post_meta( $website, '_website_removed', true );
-
-		if($website_removed=='yes') {
-			$website_removed = 'no';
-			$response = -1;
-		} else {
-			$website_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta( $website, '_website_removed', $website_removed );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function website_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function website_toggle_hide(\WP_REST_Request $request) {
-		$website = $request->get_param('website');
-
-		$website_post = get_post($website);
-
-		if (!$website_post || $website_post->post_type !== 'website') {
-			return new WP_Error(
-				'rest_website_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$website_hide = get_post_meta( $website, '_website_hide', true );
-
-		if($website_hide=='no') {
-			$website_hide = 'yes';
-			$response = 1;
-		} else {
-			$website_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta( $website, '_website_hide', $website_hide );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function website_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_website(\WP_REST_Request $request) {

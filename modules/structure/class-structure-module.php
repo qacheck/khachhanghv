@@ -193,104 +193,12 @@ class HV_Structure_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function structure_toggle(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$structure = $request->get_param('structure');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$structure_post = get_post($structure);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$structure_post || $structure_post->post_type !== 'structure') {
-			return new WP_Error(
-				'rest_structure_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$structure_removed = get_term_meta($client, 'structure_removed', true);
-		if(empty($structure_removed)) $structure_removed = [];
-
-		if(in_array($structure, $structure_removed)) {
-			unset($structure_removed[array_search($structure, $structure_removed)]);
-			$response = -1;
-		} else {
-			$structure_removed[] = $structure;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'structure_removed', $structure_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function structure_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'structure_removed' );
 	}
 
-	public function structure_toggle_hide(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$structure = $request->get_param('structure');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$structure_post = get_post($structure);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$structure_post || $structure_post->post_type !== 'structure') {
-			return new WP_Error(
-				'rest_structure_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$structure_hide = get_term_meta($client, 'structure_hide', true);
-		if(empty($structure_hide)) $structure_hide = [];
-
-		if(in_array($structure, $structure_hide)) {
-			unset($structure_hide[array_search($structure, $structure_hide)]);
-			$response = -1;
-		} else {
-			$structure_hide[] = $structure;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'structure_hide', $structure_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function structure_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'structure_hide' );
 	}
 
 	public function update_structure(\WP_REST_Request $request) {

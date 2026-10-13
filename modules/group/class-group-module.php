@@ -137,82 +137,12 @@ class HV_Group_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function group_toggle(\WP_REST_Request $request) {
-		$group = $request->has_param('group')?absint($request->get_param('group')):0;
-
-		$group_post = get_post($group);
-
-		if (!$group_post || $group_post->post_type !== 'group') {
-			return new WP_Error(
-				'rest_group_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$group_removed = get_post_meta( $group, '_group_removed', true );
-
-		if($group_removed=='yes') {
-			$group_removed = 'no';
-			$response = -1;
-		} else {
-			$group_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($group, '_group_removed', $group_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function group_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function group_toggle_hide(\WP_REST_Request $request) {
-		$group = $request->has_param('group')?absint($request->get_param('group')):0;
-
-		$group_post = get_post($group);
-
-		if (!$group_post || $group_post->post_type !== 'group') {
-			return new WP_Error(
-				'rest_group_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$group_hide = get_post_meta( $group, '_group_hide', true );
-
-		if($group_hide=='no') {
-			$group_hide = 'yes';
-			$response = 1;
-		} else {
-			$group_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($group, '_group_hide', $group_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function group_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_group(\WP_REST_Request $request) {

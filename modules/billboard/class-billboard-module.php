@@ -212,104 +212,12 @@ class HV_Billboard_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function billboard_toggle(\WP_REST_Request $request) {
-		$construct = $request->get_param('construct');
-		$billboard = $request->get_param('billboard');
-
-		$construct_term = get_term_by( 'term_id', $construct, 'construct' );
-		$billboard_post = get_post($billboard);
-
-		if ($construct_term === false) {
-			return new WP_Error(
-				'rest_construct_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$billboard_post || $billboard_post->post_type !== 'billboard') {
-			return new WP_Error(
-				'rest_billboard_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$billboard_removed = get_term_meta($construct, 'billboard_removed', true);
-		if(empty($billboard_removed)) $billboard_removed = [];
-
-		if(in_array($billboard, $billboard_removed)) {
-			unset($billboard_removed[array_search($billboard, $billboard_removed)]);
-			$response = -1;
-		} else {
-			$billboard_removed[] = $billboard;
-			$response = 1;
-		}
-
-		update_term_meta($construct, 'billboard_removed', $billboard_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function billboard_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'billboard_removed', [ 'param' => 'construct', 'taxonomy' => 'construct', 'error' => 'rest_construct_not_found' ] );
 	}
 
-	public function billboard_toggle_show(\WP_REST_Request $request) {
-		$construct = $request->get_param('construct');
-		$billboard = $request->get_param('billboard');
-
-		$construct_term = get_term_by( 'term_id', $construct, 'construct' );
-		$billboard_post = get_post($billboard);
-
-		if ($construct_term === false) {
-			return new WP_Error(
-				'rest_construct_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$billboard_post || $billboard_post->post_type !== 'billboard') {
-			return new WP_Error(
-				'rest_billboard_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$billboard_show = get_term_meta($construct, 'billboard_show', true);
-		if(empty($billboard_show)) $billboard_show = [];
-
-		if(in_array($billboard, $billboard_show)) {
-			unset($billboard_show[array_search($billboard, $billboard_show)]);
-			$response = -1;
-		} else {
-			$billboard_show[] = $billboard;
-			$response = 1;
-		}
-
-		update_term_meta($construct, 'billboard_show', $billboard_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function billboard_toggle_show( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'billboard_show', [ 'param' => 'construct', 'taxonomy' => 'construct', 'error' => 'rest_construct_not_found' ] );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {

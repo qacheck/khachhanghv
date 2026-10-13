@@ -228,104 +228,12 @@ class HV_Efurniture_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function efurniture_toggle(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$efurniture = $request->get_param('efurniture');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$efurniture_post = get_post($efurniture);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$efurniture_post || $efurniture_post->post_type !== 'efurniture') {
-			return new WP_Error(
-				'rest_efurniture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$efurniture_removed = get_term_meta($client, 'efurniture_removed', true);
-		if(empty($efurniture_removed)) $efurniture_removed = [];
-
-		if(in_array($efurniture, $efurniture_removed)) {
-			unset($efurniture_removed[array_search($efurniture, $efurniture_removed)]);
-			$response = -1;
-		} else {
-			$efurniture_removed[] = $efurniture;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'efurniture_removed', $efurniture_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function efurniture_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'efurniture_removed' );
 	}
 
-	public function efurniture_toggle_hide(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$efurniture = $request->get_param('efurniture');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$efurniture_post = get_post($efurniture);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$efurniture_post || $efurniture_post->post_type !== 'efurniture') {
-			return new WP_Error(
-				'rest_efurniture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$efurniture_hide = get_term_meta($client, 'efurniture_hide', true);
-		if(empty($efurniture_hide)) $efurniture_hide = [];
-
-		if(in_array($efurniture, $efurniture_hide)) {
-			unset($efurniture_hide[array_search($efurniture, $efurniture_hide)]);
-			$response = -1;
-		} else {
-			$efurniture_hide[] = $efurniture;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'efurniture_hide', $efurniture_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function efurniture_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'efurniture_hide' );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {

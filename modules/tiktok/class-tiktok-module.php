@@ -146,82 +146,12 @@ class HV_Tiktok_Module extends \HomeViet\Modules\Shortcode_Module
 
 	
 	
-	public function tiktok_toggle(\WP_REST_Request $request) {
-		$tiktok = $request->get_param('tiktok');
-
-		$tiktok_post = get_post($tiktok);
-
-		if (!$tiktok_post || $tiktok_post->post_type !== 'tiktok') {
-			return new WP_Error(
-				'rest_tiktok_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$tiktok_removed = get_post_meta( $tiktok, '_tiktok_removed', true );
-
-		if($tiktok_removed=='yes') {
-			$tiktok_removed = 'no';
-			$response = -1;
-		} else {
-			$tiktok_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta( $tiktok, '_tiktok_removed', $tiktok_removed );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function tiktok_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function tiktok_toggle_hide(\WP_REST_Request $request) {
-		$tiktok = $request->get_param('tiktok');
-
-		$tiktok_post = get_post($tiktok);
-
-		if (!$tiktok_post || $tiktok_post->post_type !== 'tiktok') {
-			return new WP_Error(
-				'rest_tiktok_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$tiktok_hide = get_post_meta( $tiktok, '_tiktok_hide', true );
-
-		if($tiktok_hide=='no') {
-			$tiktok_hide = 'yes';
-			$response = 1;
-		} else {
-			$tiktok_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta( $tiktok, '_tiktok_hide', $tiktok_hide );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function tiktok_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_tiktok(\WP_REST_Request $request) {

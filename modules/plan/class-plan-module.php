@@ -137,82 +137,12 @@ class HV_Plan_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	
-	public function plan_toggle(\WP_REST_Request $request) {
-		$plan = $request->get_param('plan');
-
-		$plan_post = get_post($plan);
-
-		if (!$plan_post || $plan_post->post_type !== 'plan') {
-			return new WP_Error(
-				'rest_plan_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-	
-		$plan_removed = get_post_meta( $plan, '_plan_removed', true );
-
-		if($plan_removed=='yes') {
-			$plan_removed = 'no';
-			$response = -1;
-		} else {
-			$plan_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($plan, '_plan_removed', $plan_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function plan_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function plan_toggle_hide(\WP_REST_Request $request) {
-		$plan = $request->get_param('plan');
-
-		$plan_post = get_post($plan);
-
-		if (!$plan_post || $plan_post->post_type !== 'plan') {
-			return new WP_Error(
-				'rest_plan_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$plan_hide = get_post_meta($plan, '_plan_hide', true);
-
-		if($plan_hide=='no') {
-			$plan_hide = 'yes';
-			$response = 1;
-		} else {
-			$plan_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($plan, '_plan_hide', $plan_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function plan_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function get_info(\WP_REST_Request $request) {

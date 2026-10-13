@@ -655,103 +655,11 @@ class HV_Bidconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 	
 	public function bidconstruction_toggle( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$bidconstruction = $request->get_param('bidconstruction');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$bidconstruction_post = get_post($bidconstruction);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$bidconstruction_post || $bidconstruction_post->post_type !== 'bidconstruction') {
-			return new WP_Error(
-				'rest_bidconstruction_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$bidconstruction_removed = get_term_meta($client, 'bidconstruction_removed', true);
-		if(empty($bidconstruction_removed)) $bidconstruction_removed = [];
-
-		if(in_array($bidconstruction, $bidconstruction_removed)) {
-			unset($bidconstruction_removed[array_search($bidconstruction, $bidconstruction_removed)]);
-			$response_status = -1;
-		} else {
-			$bidconstruction_removed[] = $bidconstruction;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'bidconstruction_removed', $bidconstruction_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'bidconstruction_removed' );
 	}
 
 	public function bidconstruction_toggle_hide( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$bidconstruction = $request->get_param('bidconstruction');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$bidconstruction_post = get_post($bidconstruction);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$bidconstruction_post || $bidconstruction_post->post_type !== 'bidconstruction') {
-			return new WP_Error(
-				'rest_bidconstruction_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$bidconstruction_hide = get_term_meta($client, 'bidconstruction_hide', true);
-		if(empty($bidconstruction_hide)) $bidconstruction_hide = [];
-
-		if(in_array($bidconstruction, $bidconstruction_hide)) {
-			unset($bidconstruction_hide[array_search($bidconstruction, $bidconstruction_hide)]);
-			$response_status = -1;
-		} else {
-			$bidconstruction_hide[] = $bidconstruction;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'bidconstruction_hide', $bidconstruction_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'bidconstruction_hide' );
 	}
 
 	public function chunk_upload( \WP_REST_Request $request ) {

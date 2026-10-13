@@ -147,82 +147,12 @@ class HV_Data_Module extends \HomeViet\Modules\Shortcode_Module
 
 	
 	
-	public function data_toggle(\WP_REST_Request $request) {
-		$data = $request->has_param('data')?absint($request->get_param('data')):0;
-
-		$data_post = get_post($data);
-
-		if (!$data_post || $data_post->post_type !== 'data') {
-			return new WP_Error(
-				'rest_data_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$data_removed = get_post_meta( $data, '_data_removed', true );
-
-		if($data_removed=='yes') {
-			$data_removed = 'no';
-			$response = -1;
-		} else {
-			$data_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($data, '_data_removed', $data_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function data_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function data_toggle_hide(\WP_REST_Request $request) {
-		$data = $request->has_param('data')?absint($request->get_param('data')):0;
-
-		$data_post = get_post($data);
-
-		if (!$data_post || $data_post->post_type !== 'data') {
-			return new WP_Error(
-				'rest_data_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$data_hide = get_post_meta( $data, '_data_hide', true );
-
-		if($data_hide=='no') {
-			$data_hide = 'yes';
-			$response = 1;
-		} else {
-			$data_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($data, '_data_hide', $data_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function data_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_data(\WP_REST_Request $request) {

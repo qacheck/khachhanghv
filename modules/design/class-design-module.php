@@ -149,82 +149,12 @@ class HV_Design_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function design_toggle(\WP_REST_Request $request) {
-		$design = $request->has_param('design')?absint($request->get_param('design')):0;
-
-		$design_post = get_post($design);
-
-		if (!$design_post || $design_post->post_type !== 'design') {
-			return new WP_Error(
-				'rest_design_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$design_removed = get_post_meta( $design, '_design_removed', true );
-
-		if($design_removed=='yes') {
-			$design_removed = 'no';
-			$response = -1;
-		} else {
-			$design_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($design, '_design_removed', $design_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function design_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function design_toggle_hide(\WP_REST_Request $request) {
-		$design = $request->has_param('design')?absint($request->get_param('design')):0;
-
-		$design_post = get_post($design);
-
-		if (!$design_post || $design_post->post_type !== 'design') {
-			return new WP_Error(
-				'rest_design_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$design_hide = get_post_meta( $design, '_design_hide', true );
-
-		if($design_hide=='no') {
-			$design_hide = 'yes';
-			$response = 1;
-		} else {
-			$design_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($design, '_design_hide', $design_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function design_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_design(\WP_REST_Request $request) {

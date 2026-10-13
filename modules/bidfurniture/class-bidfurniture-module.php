@@ -229,104 +229,12 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	
-	public function bidfurniture_toggle(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$bidfurniture = $request->get_param('bidfurniture');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$bidfurniture_post = get_post($bidfurniture);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$bidfurniture_post || $bidfurniture_post->post_type !== 'bidfurniture') {
-			return new WP_Error(
-				'rest_bidfurniture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$bidfurniture_removed = get_term_meta($client, 'bidfurniture_removed', true);
-		if(empty($bidfurniture_removed)) $bidfurniture_removed = [];
-
-		if(in_array($bidfurniture, $bidfurniture_removed)) {
-			unset($bidfurniture_removed[array_search($bidfurniture, $bidfurniture_removed)]);
-			$response = -1;
-		} else {
-			$bidfurniture_removed[] = $bidfurniture;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'bidfurniture_removed', $bidfurniture_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function bidfurniture_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'bidfurniture_removed' );
 	}
 
-	public function bidfurniture_toggle_hide(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$bidfurniture = $request->get_param('bidfurniture');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$bidfurniture_post = get_post($bidfurniture);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$bidfurniture_post || $bidfurniture_post->post_type !== 'bidfurniture') {
-			return new WP_Error(
-				'rest_bidfurniture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$bidfurniture_hide = get_term_meta($client, 'bidfurniture_hide', true);
-		if(empty($bidfurniture_hide)) $bidfurniture_hide = [];
-
-		if(in_array($bidfurniture, $bidfurniture_hide)) {
-			unset($bidfurniture_hide[array_search($bidfurniture, $bidfurniture_hide)]);
-			$response = -1;
-		} else {
-			$bidfurniture_hide[] = $bidfurniture;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'bidfurniture_hide', $bidfurniture_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function bidfurniture_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'bidfurniture_hide' );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {

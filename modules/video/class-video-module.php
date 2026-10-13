@@ -144,82 +144,12 @@ class HV_Video_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	
-	public function video_toggle(\WP_REST_Request $request) {
-		$video = $request->has_param('video')?absint($request->get_param('video')):0;
-
-		$video_post = get_post($video);
-
-		if (!$video_post || $video_post->post_type !== 'video') {
-			return new WP_Error(
-				'rest_video_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$video_removed = get_post_meta( $video, '_video_removed', true );
-
-		if($video_removed=='yes') {
-			$video_removed = 'no';
-			$response = -1;
-		} else {
-			$video_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta( $video, '_video_removed', $video_removed );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function video_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function video_toggle_hide(\WP_REST_Request $request) {
-		$video = $request->has_param('video')?absint($request->get_param('video')):0;
-
-		$video_post = get_post($video);
-
-		if (!$video_post || $video_post->post_type !== 'video') {
-			return new WP_Error(
-				'rest_video_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$video_hide = get_post_meta( $video, '_video_hide', true );
-
-		if($video_hide=='no') {
-			$video_hide = 'yes';
-			$response = 1;
-		} else {
-			$video_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta( $video, '_video_hide', $video_hide );
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function video_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_video(\WP_REST_Request $request) {

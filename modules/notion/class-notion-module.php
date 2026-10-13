@@ -144,82 +144,12 @@ class HV_Notion_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function notion_toggle(\WP_REST_Request $request) {
-		$notion = $request->has_param('notion')?absint($request->get_param('notion')):0;
-
-		$notion_post = get_post($notion);
-
-		if (!$notion_post || $notion_post->post_type !== 'notion') {
-			return new WP_Error(
-				'rest_notion_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$notion_removed = get_post_meta( $notion, '_notion_removed', true );
-
-		if($notion_removed=='yes') {
-			$notion_removed = 'no';
-			$response = -1;
-		} else {
-			$notion_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($notion, '_notion_removed', $notion_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function notion_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function notion_toggle_hide(\WP_REST_Request $request) {
-		$notion = $request->has_param('notion')?absint($request->get_param('notion')):0;
-
-		$notion_post = get_post($notion);
-
-		if (!$notion_post || $notion_post->post_type !== 'notion') {
-			return new WP_Error(
-				'rest_notion_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$notion_hide = get_post_meta( $notion, '_notion_hide', true );
-
-		if($notion_hide=='no') {
-			$notion_hide = 'yes';
-			$response = 1;
-		} else {
-			$notion_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($notion, '_notion_hide', $notion_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function notion_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_notion(\WP_REST_Request $request) {

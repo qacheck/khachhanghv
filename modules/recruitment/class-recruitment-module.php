@@ -137,82 +137,12 @@ class HV_Recruitment_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function recruitment_toggle(\WP_REST_Request $request) {
-		$recruitment = $request->has_param('recruitment')?absint($request->get_param('recruitment')):0;
-
-		$recruitment_post = get_post($recruitment);
-
-		if (!$recruitment_post || $recruitment_post->post_type !== 'recruitment') {
-			return new WP_Error(
-				'rest_recruitment_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$recruitment_removed = get_post_meta( $recruitment, '_recruitment_removed', true );
-
-		if($recruitment_removed=='yes') {
-			$recruitment_removed = 'no';
-			$response = -1;
-		} else {
-			$recruitment_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($recruitment, '_recruitment_removed', $recruitment_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function recruitment_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function recruitment_toggle_hide(\WP_REST_Request $request) {
-		$recruitment = $request->has_param('recruitment')?absint($request->get_param('recruitment')):0;
-
-		$recruitment_post = get_post($recruitment);
-
-		if (!$recruitment_post || $recruitment_post->post_type !== 'recruitment') {
-			return new WP_Error(
-				'rest_recruitment_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$recruitment_hide = get_post_meta( $recruitment, '_recruitment_hide', true );
-
-		if($recruitment_hide=='no') {
-			$recruitment_hide = 'yes';
-			$response = 1;
-		} else {
-			$recruitment_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($recruitment, '_recruitment_hide', $recruitment_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function recruitment_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_recruitment(\WP_REST_Request $request) {

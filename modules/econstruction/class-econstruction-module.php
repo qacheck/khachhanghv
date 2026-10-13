@@ -271,103 +271,11 @@ class HV_Econstruction_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function econstruction_toggle_hide( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$econstruction = $request->get_param('econstruction');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$econstruction_post = get_post($econstruction);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$econstruction_post || $econstruction_post->post_type !== 'econstruction') {
-			return new WP_Error(
-				'rest_econstruction_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$econstruction_hide = get_term_meta($client, 'econstruction_hide', true);
-		if(empty($econstruction_hide)) $econstruction_hide = [];
-
-		if(in_array($econstruction, $econstruction_hide)) {
-			unset($econstruction_hide[array_search($econstruction, $econstruction_hide)]);
-			$response_status = -1;
-		} else {
-			$econstruction_hide[] = $econstruction;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'econstruction_hide', $econstruction_hide);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'econstruction_hide' );
 	}
 
 	public function econstruction_toggle( \WP_REST_Request $request ) {
-		$client = $request->get_param('client');
-		$econstruction = $request->get_param('econstruction');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$econstruction_post = get_post($econstruction);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$econstruction_post || $econstruction_post->post_type !== 'econstruction') {
-			return new WP_Error(
-				'rest_econstruction_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response_status = 0;
-
-		$econstruction_removed = get_term_meta($client, 'econstruction_removed', true);
-		if(empty($econstruction_removed)) $econstruction_removed = [];
-
-		if(in_array($econstruction, $econstruction_removed)) {
-			unset($econstruction_removed[array_search($econstruction, $econstruction_removed)]);
-			$response_status = -1;
-		} else {
-			$econstruction_removed[] = $econstruction;
-			$response_status = 1;
-		}
-
-		update_term_meta($client, 'econstruction_removed', $econstruction_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response_status
-				],
-			],
-			200
-		);
+		return $this->rest_toggle_term_list( $request, 'econstruction_removed' );
 	}
 
 	public function chunk_upload( \WP_REST_Request $request ) {

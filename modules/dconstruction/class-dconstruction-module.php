@@ -193,104 +193,12 @@ class HV_Dconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function dconstruction_toggle(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$dconstruction = $request->get_param('dconstruction');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$dconstruction_post = get_post($dconstruction);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$dconstruction_post || $dconstruction_post->post_type !== 'dconstruction') {
-			return new WP_Error(
-				'rest_dconstruction_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$dconstruction_removed = get_term_meta($client, 'dconstruction_removed', true);
-		if(empty($dconstruction_removed)) $dconstruction_removed = [];
-
-		if(in_array($dconstruction, $dconstruction_removed)) {
-			unset($dconstruction_removed[array_search($dconstruction, $dconstruction_removed)]);
-			$response = -1;
-		} else {
-			$dconstruction_removed[] = $dconstruction;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'dconstruction_removed', $dconstruction_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function dconstruction_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'dconstruction_removed' );
 	}
 
-	public function dconstruction_toggle_hide(\WP_REST_Request $request) {
-		$client = $request->get_param('client');
-		$dconstruction = $request->get_param('dconstruction');
-
-		$client_term = get_term_by( 'term_id', $client, 'passwords' );
-		$dconstruction_post = get_post($dconstruction);
-
-		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$dconstruction_post || $dconstruction_post->post_type !== 'dconstruction') {
-			return new WP_Error(
-				'rest_dconstruction_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-
-		$dconstruction_hide = get_term_meta($client, 'dconstruction_hide', true);
-		if(empty($dconstruction_hide)) $dconstruction_hide = [];
-
-		if(in_array($dconstruction, $dconstruction_hide)) {
-			unset($dconstruction_hide[array_search($dconstruction, $dconstruction_hide)]);
-			$response = -1;
-		} else {
-			$dconstruction_hide[] = $dconstruction;
-			$response = 1;
-		}
-
-		update_term_meta($client, 'dconstruction_hide', $dconstruction_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function dconstruction_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'dconstruction_hide' );
 	}
 
 	public function update_dconstruction(\WP_REST_Request $request) {

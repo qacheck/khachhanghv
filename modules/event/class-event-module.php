@@ -212,105 +212,12 @@ class HV_Event_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function event_toggle(\WP_REST_Request $request) {
-		$customer = $request->has_param('customer')?absint($request->get_param('customer')):0;
-		$event = $request->has_param('event')?absint($request->get_param('event')):0;
-
-		$customer_term = get_term_by( 'term_id', $customer, 'customer' );
-		$event_post = get_post($event);
-		
-		if ($customer_term === false) {
-			return new WP_Error(
-				'rest_customer_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$event_post || $event_post->post_type !== 'event') {
-			return new WP_Error(
-				'rest_event_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-
-		$response = 0;
-		
-		$event_removed = get_term_meta($customer, 'event_removed', true);
-		if(empty($event_removed)) $event_removed = [];
-
-		if(in_array($event, $event_removed)) {
-			unset($event_removed[array_search($event, $event_removed)]);
-			$response = -1;
-		} else {
-			$event_removed[] = $event;
-			$response = 1;
-		}
-
-		update_term_meta($customer, 'event_removed', $event_removed);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function event_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'event_removed', [ 'param' => 'customer', 'taxonomy' => 'customer', 'error' => 'rest_customer_not_found' ] );
 	}
 
-	public function event_toggle_show(\WP_REST_Request $request) {
-		$customer = $request->has_param('customer')?absint($request->get_param('customer')):0;
-		$event = $request->has_param('event')?absint($request->get_param('event')):0;
-
-		$customer_term = get_term_by( 'term_id', $customer, 'customer' );
-		$event_post = get_post($event);
-		
-		if ($customer_term === false) {
-			return new WP_Error(
-				'rest_customer_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		if (!$event_post || $event_post->post_type !== 'event') {
-			return new WP_Error(
-				'rest_event_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$event_show = get_term_meta($customer, 'event_show', true);
-		if(empty($event_show)) $event_show = [];
-
-		if(in_array($event, $event_show)) {
-			unset($event_show[array_search($event, $event_show)]);
-			$response = -1;
-		} else {
-			$event_show[] = $event;
-			$response = 1;
-		}
-
-		update_term_meta($customer, 'event_show', $event_show);
-
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function event_toggle_show( \WP_REST_Request $request ) {
+		return $this->rest_toggle_term_list( $request, 'event_show', [ 'param' => 'customer', 'taxonomy' => 'customer', 'error' => 'rest_customer_not_found' ] );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {

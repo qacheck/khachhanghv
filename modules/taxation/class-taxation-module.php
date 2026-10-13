@@ -148,82 +148,12 @@ class HV_Taxation_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	
-	public function taxation_toggle(\WP_REST_Request $request) {
-		$taxation = $request->has_param('taxation')?absint($request->get_param('taxation')):0;
-
-		$taxation_post = get_post($taxation);
-
-		if (!$taxation_post || $taxation_post->post_type !== 'taxation') {
-			return new WP_Error(
-				'rest_taxation_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$taxation_removed = get_post_meta( $taxation, '_taxation_removed', true );
-
-		if($taxation_removed=='yes') {
-			$taxation_removed = 'no';
-			$response = -1;
-		} else {
-			$taxation_removed = 'yes';
-			$response = 1;
-		}
-
-		update_post_meta($taxation, '_taxation_removed', $taxation_removed);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function taxation_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
 	}
 
-	public function taxation_toggle_hide(\WP_REST_Request $request) {
-		$taxation = $request->has_param('taxation')?absint($request->get_param('taxation')):0;
-
-		$taxation_post = get_post($taxation);
-
-		if (!$taxation_post || $taxation_post->post_type !== 'taxation') {
-			return new WP_Error(
-				'rest_taxation_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
-		}
-
-		$response = 0;
-		
-		$taxation_hide = get_post_meta( $taxation, '_taxation_hide', true );
-
-		if($taxation_hide=='no') {
-			$taxation_hide = 'yes';
-			$response = 1;
-		} else {
-			$taxation_hide = 'no';
-			$response = -1;
-		}
-
-		update_post_meta($taxation, '_taxation_hide', $taxation_hide);
-		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'status' => $response
-				],
-			],
-			200
-		);
+	public function taxation_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
 	}
 
 	public function update_taxation(\WP_REST_Request $request) {
