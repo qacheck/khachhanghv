@@ -28,29 +28,40 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 `framework/` là Unyson 2.7.31 kèm extension builder, shortcodes, page-builder. `inc/unyson-loader.php` nạp nó khi plugin Unyson không bật,
 nên **không cần cài plugin Unyson** nữa. Option/settings/metabox Unyson và dữ liệu trong DB giữ nguyên.
 
-### Kiến trúc module (đang chuyển dần từ shortcode Unyson sang)
+### Kiến trúc module
+
+Mỗi chức năng nghiệp vụ là 1 thư mục trong `modules/`. Shortcode Unyson chỉ còn làm cầu nối cho page builder.
 
 ```
 inc/modules/
-  class-module.php           Module (abstract) - khung chung: quyền, REST helper, dựng trang   [Template Method]
-  class-card-module.php      Card_Module - kiểu "lưới thẻ" (accordion theo danh mục + thẻ)    [kiểu module]
-  class-registry.php         Registry - tự nạp modules/*/module.php, page template ảo          [Registry + Front Controller]
-  class-shortcode-adapter.php  Shortcode Unyson cũ => gọi module (giữ page builder chạy được)   [Adapter]
-  page-template.php          Khung trang chung cho mọi module
+  class-module.php             Module (abstract) - quyền, REST helper, dựng trang                [Template Method]
+  class-card-module.php        Card_Module - kiểu "lưới thẻ" viết lại hoàn toàn theo cấu hình     [kiểu module]
+  class-shortcode-module.php   Shortcode_Module - lớp cha của các module chuyển từ shortcode:
+                               vẽ view, nạp static.php, in modal, + hàm dùng chung (Pull Up Method):
+                               sort, arrange_item, check_uploaded_chunks, item_data_from_data,
+                               rest_toggle_post_meta, rest_toggle_term_list, modal
+  class-registry.php           Registry - tự nạp modules/*/module.php, page template ảo,
+                               Registry::page_content() cho file template                         [Registry + Front Controller]
+  class-shortcode-adapter.php  Shortcode Unyson cũ => gọi module (page builder vẫn chạy)          [Adapter]
 modules/
-  _card/                     View, JS, CSS dùng chung cho mọi Card_Module
-  <slug>/module.php          Cấu hình 1 module: return new Card_Module('<slug>', [...]);
+  _card/                       View, JS, CSS dùng chung cho mọi Card_Module
+  cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
+                               module.php: return new Card_Module('<slug>', [...]);
+  <58 module khác>/            module.php (cấu hình), class-<slug>-module.php (nghiệp vụ),
+                               views/view.php, static.php, static/css, static/js
 ```
+
+**Sửa một chức năng:** mở `modules/<slug>/`. Logic PHP ở `class-<slug>-module.php`, giao diện ở `views/view.php`,
+JS/CSS ở `static/`. Các thao tác chung (sắp xếp, đẩy đầu/cuối, bật/tắt, modal) sửa 1 lần ở `class-shortcode-module.php`.
 
 **Thêm chức năng kiểu thẻ mới** (ví dụ `abc`):
 1. Đăng ký post type `abc` + taxonomy `abc_cat` (capability_type `['abc','abcs']`, `map_meta_cap => true`) trong `inc/class-custom-types.php`.
 2. Tạo `framework-customizations/theme/options/posts/abc.php` (option admin, khóa `abc_*`).
 3. Tạo `modules/abc/module.php`: `return new \HomeViet\Modules\Card_Module('abc', ['title' => 'Tên trang']);`
-4. Tạo trang, chọn template "Tên trang". **Không cần gắn shortcode**: module tự vẽ khi nội dung trang không có `[abc]`.
+4. Tạo trang, chọn template "Tên trang". **Không cần gắn shortcode**.
 
-Trang cũ dựng bằng page builder (có `[abc]` trong nội dung) vẫn hiển thị y như cũ: shortcode được chuyển cho module qua adapter.
-
-Module đã chuyển: cuong, exterior, filming, furniture, ngoc, regulation. Các chức năng khác vẫn chạy bằng shortcode Unyson như trước.
+**Trang không cần gắn shortcode:** file template gọi `Registry::page_content('<slug>', $mục_con)`. Nếu nội dung trang
+có shortcode `[<slug>]` (trang cũ dựng bằng page builder) thì giữ nguyên bố cục page builder; nếu không có thì module tự vẽ.
 
 ### Migration dữ liệu
 `inc/class-migrations.php` chạy các bước chuyển đổi dữ liệu **một lần** (hook `init`), đánh dấu bằng option `hv_db_version`.
@@ -62,7 +73,7 @@ Thêm bước mới: viết `migration_N()` và tăng `DB_VERSION`. Mỗi bướ
 ### Phân quyền
 - Role `manager` (Thành viên quản lý) chỉ có quyền cơ bản; quyền từng mảng được cấp theo **capability** `read_<type>s` / `edit_<type>s`
   qua giao diện phân quyền (chỉ người có `edit_users` thấy và gọi được API `users_can/*`).
-- REST của shortcode kiểm tra `manage_options` hoặc `edit_<type>s` trong `check_permission()`.
+- REST của module kiểm tra `manage_options` hoặc `edit_<type>s` trong `Module::check_permission()` (cấu hình `cap_edit` nếu khác).
 
 ### Upload file lớn
 Upload chia nhỏ (chunk) → `uploads/chunk_temp/` → ghép ở `uploads/combine/` → đưa vào Media Library.
