@@ -14,5 +14,6 @@ return new HV_Pprogress_Module( 'pprogress', [
 	'template_file' => 'pprogress.php',
 	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
 		'version'      => '0.2',
+		'css_template' => 'concept-family.css',
 	],
 ] );

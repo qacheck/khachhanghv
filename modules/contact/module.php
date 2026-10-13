@@ -15,5 +15,6 @@ return new HV_Contact_Module( 'contact', [
 	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
 		'version'      => '1.0',
 		'js_version'   => '1.1',
+		'css_template' => 'contact-family.css',
 	],
 ] );

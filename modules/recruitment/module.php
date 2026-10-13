@@ -15,5 +15,6 @@ return new HV_Recruitment_Module( 'recruitment', [
 	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
 		'version'      => '1.1',
 		'css_template' => 'business-family.css',
+		'js_template'  => 'business-family.js',
 	],
 ] );

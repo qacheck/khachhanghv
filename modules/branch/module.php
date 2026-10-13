@@ -14,5 +14,6 @@ return new HV_Branch_Module( 'branch', [
 	'template_file' => 'branch.php',
 	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
 		'version'      => '0.1',
+		'css_template' => 'abi-family.css',
 	],
 ] );

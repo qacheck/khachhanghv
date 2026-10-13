@@ -14,5 +14,6 @@ return new HV_Contract_Module( 'contract', [
 	'template_file' => 'contract.php',
 	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
 		'version'      => '1.3',
+		'css_template' => 'dconstruction-family.css',
 	],
 ] );

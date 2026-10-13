@@ -15,5 +15,6 @@ return new HV_Concept_Module( 'concept', [
 	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
 		'version'      => '0.10',
 		'js_version'   => '0.12',
+		'css_template' => 'concept-family.css',
 	],
 ] );

@@ -14,5 +14,6 @@ return new HV_Gzalo_Module( 'gzalo', [
 	'template_file' => 'gzalo.php',
 	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
 		'version'      => '1.1',
+		'css_template' => 'contact-family.css',
 	],
 ] );
