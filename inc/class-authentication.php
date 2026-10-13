@@ -51,11 +51,7 @@ class Authentication {
 		}
 
 		// NHẬN DIỆN REST API SỚM (Trước khi REST_REQUEST được định nghĩa)
-		// rest_get_url_prefix() mặc định trả về "wp-json"
-		$rest_prefix = untrailingslashit( rest_get_url_prefix() );
-		$is_rest_api = (strpos($_SERVER['REQUEST_URI'], '/' . $rest_prefix . '/') !== false);
-
-		if ($is_rest_api) {
+		if ( $this->is_rest_request() ) {
 			return; // Cho phép đi tiếp để WP tự xử lý Auth qua Application Passwords
 		}
 
@@ -98,6 +94,30 @@ class Authentication {
 			auth_redirect();
 			exit;
 		}
+	}
+
+	/**
+	 * Nhận diện request REST API một cách an toàn.
+	 *
+	 * Bản cũ dùng strpos($_SERVER['REQUEST_URI'], '/wp-json/') nên chỉ cần thêm
+	 * "?x=/wp-json/" vào cuối BẤT KỲ URL frontend nào là bỏ qua được bắt buộc đăng nhập
+	 * (REQUEST_URI chứa cả query string). Ở đây chỉ so khớp PHẦN PATH, và path phải
+	 * BẮT ĐẦU bằng "<thư mục cài WP>/wp-json/".
+	 *
+	 * Trường hợp ?rest_route=... (permalink kiểu plain) cũng được cho qua: WordPress
+	 * sẽ chuyển thẳng sang REST server ở hook parse_request rồi exit, không render template,
+	 * nên quyền truy cập do permission_callback của từng route quyết định.
+	 */
+	private function is_rest_request() {
+		if ( isset( $_GET['rest_route'] ) ) {
+			return true;
+		}
+
+		$request_path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH );
+		$home_path    = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ); // "/" hoặc "/subdir/"
+		$rest_base    = trailingslashit( $home_path ) . trim( rest_get_url_prefix(), '/' ) . '/';
+
+		return strpos( $request_path, $rest_base ) === 0;
 	}
 
 	public function nonce_life() {

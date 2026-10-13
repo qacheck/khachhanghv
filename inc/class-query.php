@@ -84,11 +84,15 @@ class Query {
 		if($wp_query->get('post_type', '')=='contractor' && $wp_query->get('s')!='' ) {
 			global $wpdb;
 
-			$keywords        = explode(' ', $wp_query->get('s'));
+			// BẢO MẬT: query var 's' đã được WP_Query stripslashes => còn nguyên dấu nháy.
+			// Bản cũ nối thẳng $word vào SQL => SQL injection. Nay escape bằng esc_like + esc_sql,
+			// và bỏ từ rỗng (nhiều khoảng trắng liên tiếp) để không sinh điều kiện LIKE '%%' khớp mọi dòng.
+			$keywords        = array_filter(explode(' ', (string) $wp_query->get('s')), 'strlen');
 			$escaped_percent = $wpdb->placeholder_escape();
 			$query           = "";
 
 			foreach ($keywords as $word) {
+				$word   = esc_sql( $wpdb->esc_like( $word ) );
 				$query .= " (pms.meta_value LIKE '{$escaped_percent}{$word}{$escaped_percent}') OR ";
 			}
 

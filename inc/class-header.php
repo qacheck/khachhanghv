@@ -23,12 +23,20 @@ class Header {
 	private $ocontractors = [];
 	private $hotel_projects = [];
 
+	private $terms_loaded = false;
+
 	private function __construct() {
-		add_action('wp_loaded', [$this, 'init_manage_terms'], 12);
+		// TỐI ƯU: bản cũ nạp 17 danh sách taxonomy ở hook wp_loaded, tức là chạy cho MỌI request
+		// (kể cả REST API, admin-ajax, wp-admin, WP-Cron) dù chỉ header frontend mới dùng.
+		// Nay chỉ nạp khi thật sự dựng header (xem site_header()).
 		add_action('template_redirect', [$this, 'display_header_html']);
 	}
 
 	public function init_manage_terms() {
+		if ($this->terms_loaded) {
+			return;
+		}
+		$this->terms_loaded = true;
 
 		$this->passwords = get_terms([
 			'taxonomy' => 'passwords',
@@ -118,6 +126,8 @@ class Header {
 
 	public function site_header() {
 		if( has_role('administrator') || has_role('manager')) { // nhà quản lý
+
+			$this->init_manage_terms();
 
 			$manage_menu_top = $this->manage_menu_top();
 			$manage_menu_middle = $this->manage_menu_middle();

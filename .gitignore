@@ -2,7 +2,10 @@
 /vendor/
 
 # Khóa service account Google Drive: TUYỆT ĐỐI không commit
-/private/
+# (chỉ giữ .htaccess + index.php bảo vệ thư mục)
+/private/*
+!/private/.htaccess
+!/private/index.php
 *.pem
 *-credentials.json
 
