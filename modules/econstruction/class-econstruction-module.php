@@ -463,7 +463,7 @@ class HV_Econstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		} else if($default_data['file']) {
 			$attachment_url = wp_get_attachment_url($default_data['file']['attachment_id']);
 			if($attachment_url) {
-				$response_data['file'] .= '<a class="btn-shadow btn btn-sm btn-primary fw-bold me-1" href="'.esc_url(wp_get_attachment_url($default_data['file_id'])).'" target="_blank">DỰ TOÁN</a>';
+				$response_data['file'] .= '<a class="btn-shadow btn btn-sm btn-primary fw-bold me-1" href="'.esc_url($attachment_url).'" target="_blank">DỰ TOÁN</a>';
 			}
 		}
 		

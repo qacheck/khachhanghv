@@ -124,7 +124,7 @@ if($current_client) {
 													<div class="cprogress-require-content">
 													<?php
 													if($default['content']!='') {
-														$cprogress_content = '<div class="copy-text">'.wp_format_content($default_data['content']).'</div><div class="text-end mb-3">';
+														$cprogress_content = '<div class="copy-text">'.wp_format_content($default['content']).'</div><div class="text-end mb-3">';
 
 														if(isset($default['content_voice']['attachment_id'])) {
 															$cprogress_content .= '<div class="require-content-voice d-flex">'.wp_audio_shortcode(['src'=>$default['content_voice']['url'], 'preload'  => 'none', 'class'=>'wp-audio-shortcode', 'style'=>'width: 300px;']);
@@ -250,12 +250,12 @@ if($current_client) {
 															}
 														}
 
-														if($defult['media_issue_link']) {
-															$url_parse = parse_url($defult['media_issue_link']);
+														if($default['media_issue_link']) {
+															$url_parse = parse_url($default['media_issue_link']);
 															if(isset($url_parse['path'])) {
 																$folder_cat_slug = str_replace('/folder/', '', $url_parse['path']);
 																?>
-																<a class="media_url media_issue_url btn btn-sm btn-secondary btn-shadow fw-bold me-1 mt-2" href="<?=esc_url($defult['media_issue_link'])?>" data-slug="<?=esc_attr($folder_cat_slug)?>" data-host="<?=esc_attr($url_parse['host'])?>" target="_blank">Lỗi</a>
+																<a class="media_url media_issue_url btn btn-sm btn-secondary btn-shadow fw-bold me-1 mt-2" href="<?=esc_url($default['media_issue_link'])?>" data-slug="<?=esc_attr($folder_cat_slug)?>" data-host="<?=esc_attr($url_parse['host'])?>" target="_blank">Lỗi</a>
 																<?php
 															}
 														}

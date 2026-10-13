@@ -242,6 +242,14 @@ class HV_Cservice_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$default_data = $this->get_default_data($cservice);
 
+		// File mặc định (trước đây biến $default_files chưa được khai báo ở đây => nút File xanh mất sau khi sửa nhanh)
+		$default_files = [];
+		if($default_data['file1']) $default_files['file1'] = $default_data['file1'];
+		if($default_data['file2']) $default_files['file2'] = $default_data['file2'];
+		if($default_data['file3']) $default_files['file3'] = $default_data['file3'];
+		if($default_data['file4']) $default_files['file4'] = $default_data['file4'];
+		if($default_data['file5']) $default_files['file5'] = $default_data['file5'];
+
 		$cservice_data = $this->get_data($cservice);
 
 		$response['zalo'] = ($cservice_data['zalo'])?'<a class="btn btn-sm btn-danger btn-shadow fw-bold ms-1" href="'.esc_url($cservice_data['zalo']).'" target="_blank">Zalo</a>':'';

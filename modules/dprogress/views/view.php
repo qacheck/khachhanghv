@@ -234,14 +234,14 @@ if($dprogress_cats && $current_client) {
 										<?php if($dprogress_data['zalo']) { ?>
 											<a class="btn btn-sm btn-danger btn-shadow fw-bold ms-1" href="<?=esc_url($dprogress_data['zalo'])?>" target="_blank">Zalo</a>
 										<?php } ?>
-										<?php if($default_zalo) { ?>
-											<a class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" href="<?=esc_url($default_zalo)?>" target="_blank">Zalo</a>
+										<?php if($default_data['zalo']) { ?>
+											<a class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" href="<?=esc_url($default_data['zalo'])?>" target="_blank">Zalo</a>
 										<?php } ?>
 										</div>
 
 										<div class="dprogress-control position-absolute start-0 bottom-0 p-1 z-3 d-flex">
-											<?php if($default_url) { ?>
-												<a class="btn btn-sm btn-primary btn-shadow fw-bold me-1" href="<?=esc_url($default_url)?>" target="_blank">Gốc</a>
+											<?php if($default_data['url']) { ?>
+												<a class="btn btn-sm btn-primary btn-shadow fw-bold me-1" href="<?=esc_url($default_data['url'])?>" target="_blank">Gốc</a>
 											<?php } ?>
 
 											<?php
