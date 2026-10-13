@@ -238,6 +238,15 @@ abstract class Module {
 		];
 	}
 
+	/** Tham số REST 'direction' của route arrange-item: start (lên đầu) | end (xuống cuối). */
+	protected function arg_direction() {
+		return [
+			'required'          => true,
+			'validate_callback' => function ( $param ) { return in_array( $param, [ 'start', 'end' ] ); }, // phpcs:ignore WordPress.PHP.StrictInArray -- giữ như bản cũ
+			'sanitize_callback' => 'sanitize_key',
+		];
+	}
+
 	/** Bài viết hợp lệ của module hoặc WP_Error 404 (thông báo giữ như bản cũ). */
 	protected function get_item_or_error( $id ) {
 		$post = get_post( absint( $id ) );

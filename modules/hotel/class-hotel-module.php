@@ -38,185 +38,43 @@ class HV_Hotel_Module extends \HomeViet\Modules\Shortcode_Module
 
 
 	public function rest_api_init() {
-		register_rest_route('theme-api/v1', '/hotel/edit-form', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'get_edit_form'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'hotel_project' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'hotel' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'edit-form', WP_REST_Server::READABLE, [ $this, 'get_edit_form' ], [
+			'hotel_project' => $this->arg_id(),
+			'hotel' => $this->arg_id(),
+		] );
 
-		register_rest_route('theme-api/v1', '/hotel/get-info', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'get_info'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'hotel_project' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'hotel' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'get-info', WP_REST_Server::READABLE, [ $this, 'get_info' ], [
+			'hotel_project' => $this->arg_id(),
+			'hotel' => $this->arg_id(),
+		] );
 
-		register_rest_route('theme-api/v1', '/hotel/update', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'update_hotel'],
-			'permission_callback' => [$this, 'check_permission'],
-		]);
+		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_hotel' ] );
 
-		register_rest_route('theme-api/v1', '/hotel/check-uploaded-chunks', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'check_uploaded_chunks'],
-			'permission_callback' => [$this, 'check_permission'],
-		]);
+		$this->route( 'check-uploaded-chunks', WP_REST_Server::READABLE, [ $this, 'check_uploaded_chunks' ] );
 
-		register_rest_route('theme-api/v1', '/hotel/chunk-upload', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'chunk_upload'],
-			'permission_callback' => [$this, 'check_permission'],
-		]);
+		$this->route( 'chunk-upload', WP_REST_Server::CREATABLE, [ $this, 'chunk_upload' ] );
 
-		register_rest_route('theme-api/v1', '/hotel/toggle-show', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'hotel_toggle_show'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'hotel_project' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'hotel' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'toggle-show', WP_REST_Server::CREATABLE, [ $this, 'hotel_toggle_show' ], [
+			'hotel_project' => $this->arg_id(),
+			'hotel' => $this->arg_id(),
+		] );
 
-		register_rest_route('theme-api/v1', '/hotel/toggle', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'hotel_toggle'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'hotel_project' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'hotel' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'toggle', WP_REST_Server::CREATABLE, [ $this, 'hotel_toggle' ], [
+			'hotel_project' => $this->arg_id(),
+			'hotel' => $this->arg_id(),
+		] );
 
-		register_rest_route('theme-api/v1', '/hotel/data', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'fetch_hotel_data'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'id' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => 'absint', // Ép kiểu về số nguyên dương
-				]
-			]
-		]);
+		$this->route( 'data', WP_REST_Server::READABLE, [ $this, 'fetch_hotel_data' ], [ 'id' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/hotel/attachment-delete', [
-			'methods' => WP_REST_Server::DELETABLE,
-			'callback' => [$this, 'attachment_delete'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'attachment' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => 'absint', // Ép kiểu về số nguyên dương
-				]
-			]
-		]);
+		$this->route( 'attachment-delete', WP_REST_Server::DELETABLE, [ $this, 'attachment_delete' ], [ 'attachment' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/hotel/sort', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'sort'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'], //
-				]
-			]
-		]);
+		$this->route( 'sort', WP_REST_Server::CREATABLE, [ $this, 'sort' ], [ 'ids' => $this->arg_ids() ] );
 
-		register_rest_route('theme-api/v1', '/hotel/arrange-item', [
-			'methods' => 'POST',
-			'callback' => [$this, 'arrange_item'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'id' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param);
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'],
-				],
-				'direction' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return in_array($param, ['start', 'end']);
-					},
-					'sanitize_callback' => 'sanitize_key',
-				]
-			]
-		]);
+		$this->route( 'arrange-item', 'POST', [ $this, 'arrange_item' ], [
+			'id' => $this->arg_id(),
+			'ids' => $this->arg_ids(),
+			'direction' => $this->arg_direction(),
+		] );
 	}
 
 	public function attachment_delete(\WP_REST_Request $request) {

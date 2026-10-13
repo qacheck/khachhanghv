@@ -37,115 +37,23 @@ class HV_Cservice_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function rest_api_init() {
 
-		register_rest_route('theme-api/v1', '/cservice/edit-form', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'get_edit_form'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'cservice' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'edit-form', WP_REST_Server::READABLE, [ $this, 'get_edit_form' ], [ 'cservice' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/cservice/get-info', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'get_info'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'cservice' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'get-info', WP_REST_Server::READABLE, [ $this, 'get_info' ], [ 'cservice' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/cservice/update', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'update_cservice'],
-			'permission_callback' => [$this, 'check_permission'],
-		]);
+		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_cservice' ] );
 
-		register_rest_route('theme-api/v1', '/cservice/toggle-hide', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'cservice_toggle_hide'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'cservice' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'toggle-hide', WP_REST_Server::CREATABLE, [ $this, 'cservice_toggle_hide' ], [ 'cservice' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/cservice/toggle', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'cservice_toggle'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'cservice' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'toggle', WP_REST_Server::CREATABLE, [ $this, 'cservice_toggle' ], [ 'cservice' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/cservice/sort', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'sort'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'], //
-				]
-			]
-		]);
+		$this->route( 'sort', WP_REST_Server::CREATABLE, [ $this, 'sort' ], [ 'ids' => $this->arg_ids() ] );
 
-		register_rest_route('theme-api/v1', '/cservice/arrange-item', [
-			'methods' => 'POST',
-			'callback' => [$this, 'arrange_item'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'id' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param);
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'],
-				],
-				'direction' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return in_array($param, ['start', 'end']);
-					},
-					'sanitize_callback' => 'sanitize_key',
-				]
-			]
-		]);
+		$this->route( 'arrange-item', 'POST', [ $this, 'arrange_item' ], [
+			'id' => $this->arg_id(),
+			'ids' => $this->arg_ids(),
+			'direction' => $this->arg_direction(),
+		] );
 	}
 
 	public function cservice_toggle( \WP_REST_Request $request ) {

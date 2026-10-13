@@ -32,115 +32,23 @@ class HV_Video_Module extends \HomeViet\Modules\Shortcode_Module
 
 
 	public function rest_api_init() {
-		register_rest_route('theme-api/v1', '/video/edit-form', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'get_edit_form'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'video' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'edit-form', WP_REST_Server::READABLE, [ $this, 'get_edit_form' ], [ 'video' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/video/get-info', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'get_info'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'video' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'get-info', WP_REST_Server::READABLE, [ $this, 'get_info' ], [ 'video' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/video/update', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'update_video'],
-			'permission_callback' => [$this, 'check_permission'],
-		]);
+		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_video' ] );
 
-		register_rest_route('theme-api/v1', '/video/toggle-hide', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'video_toggle_hide'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'video' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'toggle-hide', WP_REST_Server::CREATABLE, [ $this, 'video_toggle_hide' ], [ 'video' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/video/toggle', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'video_toggle'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'video' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'toggle', WP_REST_Server::CREATABLE, [ $this, 'video_toggle' ], [ 'video' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/video/sort', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'sort'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'], //
-				]
-			]
-		]);
+		$this->route( 'sort', WP_REST_Server::CREATABLE, [ $this, 'sort' ], [ 'ids' => $this->arg_ids() ] );
 
-		register_rest_route('theme-api/v1', '/video/arrange-item', [
-			'methods' => 'POST',
-			'callback' => [$this, 'arrange_item'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'id' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param);
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'],
-				],
-				'direction' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return in_array($param, ['start', 'end']);
-					},
-					'sanitize_callback' => 'sanitize_key',
-				]
-			]
-		]);
+		$this->route( 'arrange-item', 'POST', [ $this, 'arrange_item' ], [
+			'id' => $this->arg_id(),
+			'ids' => $this->arg_ids(),
+			'direction' => $this->arg_direction(),
+		] );
 	}
 
 	

@@ -42,185 +42,43 @@ class HV_Pprogress_Module extends \HomeViet\Modules\Shortcode_Module
 
 
 	public function rest_api_init() {
-		register_rest_route('theme-api/v1', '/pprogress/data', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'fetch_pprogress_data'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'id' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => 'absint', // Ép kiểu về số nguyên dương
-				]
-			]
-		]);
+		$this->route( 'data', WP_REST_Server::READABLE, [ $this, 'fetch_pprogress_data' ], [ 'id' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/pprogress/attachment-delete', [
-			'methods' => WP_REST_Server::DELETABLE,
-			'callback' => [$this, 'attachment_delete'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'attachment' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => 'absint', // Ép kiểu về số nguyên dương
-				]
-			]
-		]);
+		$this->route( 'attachment-delete', WP_REST_Server::DELETABLE, [ $this, 'attachment_delete' ], [ 'attachment' => $this->arg_id() ] );
 
-		register_rest_route('theme-api/v1', '/pprogress/edit-form', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'get_edit_form'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'ppcustomer' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'pprogress' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'edit-form', WP_REST_Server::READABLE, [ $this, 'get_edit_form' ], [
+			'ppcustomer' => $this->arg_id(),
+			'pprogress' => $this->arg_id(),
+		] );
 
-		register_rest_route('theme-api/v1', '/pprogress/get-info', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'get_info'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'ppcustomer' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'pprogress' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'get-info', WP_REST_Server::READABLE, [ $this, 'get_info' ], [
+			'ppcustomer' => $this->arg_id(),
+			'pprogress' => $this->arg_id(),
+		] );
 
-		register_rest_route('theme-api/v1', '/pprogress/update', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'update_pprogress'],
-			'permission_callback' => [$this, 'check_permission'],
-		]);
+		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_pprogress' ] );
 
-		register_rest_route('theme-api/v1', '/pprogress/check-uploaded-chunks', [
-			'methods' => WP_REST_Server::READABLE,
-			'callback' => [$this, 'check_uploaded_chunks'],
-			'permission_callback' => [$this, 'check_permission'],
-		]);
+		$this->route( 'check-uploaded-chunks', WP_REST_Server::READABLE, [ $this, 'check_uploaded_chunks' ] );
 
-		register_rest_route('theme-api/v1', '/pprogress/chunk-upload', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'chunk_upload'],
-			'permission_callback' => [$this, 'check_permission'],
-		]);
+		$this->route( 'chunk-upload', WP_REST_Server::CREATABLE, [ $this, 'chunk_upload' ] );
 
-		register_rest_route('theme-api/v1', '/pprogress/toggle-hide', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'pprogress_toggle_hide'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'ppcustomer' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'pprogress' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'toggle-hide', WP_REST_Server::CREATABLE, [ $this, 'pprogress_toggle_hide' ], [
+			'ppcustomer' => $this->arg_id(),
+			'pprogress' => $this->arg_id(),
+		] );
 
-		register_rest_route('theme-api/v1', '/pprogress/toggle', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'pprogress_toggle'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'ppcustomer' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'pprogress' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
-			]
-		]);
+		$this->route( 'toggle', WP_REST_Server::CREATABLE, [ $this, 'pprogress_toggle' ], [
+			'ppcustomer' => $this->arg_id(),
+			'pprogress' => $this->arg_id(),
+		] );
 
-		register_rest_route('theme-api/v1', '/pprogress/sort', [
-			'methods' => WP_REST_Server::CREATABLE,
-			'callback' => [$this, 'sort'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'], //
-				]
-			]
-		]);
+		$this->route( 'sort', WP_REST_Server::CREATABLE, [ $this, 'sort' ], [ 'ids' => $this->arg_ids() ] );
 
-		register_rest_route('theme-api/v1', '/pprogress/arrange-item', [
-			'methods' => 'POST',
-			'callback' => [$this, 'arrange_item'],
-			'permission_callback' => [$this, 'check_permission'],
-			'args' => [ // làm sạch tham số
-				'id' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param);
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'],
-				],
-				'direction' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return in_array($param, ['start', 'end']);
-					},
-					'sanitize_callback' => 'sanitize_key',
-				]
-			]
-		]);
+		$this->route( 'arrange-item', 'POST', [ $this, 'arrange_item' ], [
+			'id' => $this->arg_id(),
+			'ids' => $this->arg_ids(),
+			'direction' => $this->arg_direction(),
+		] );
 	}
 
 	public function pprogress_toggle( \WP_REST_Request $request ) {

@@ -42,13 +42,7 @@ class HV_Documents_Module extends \HomeViet\Modules\Shortcode_Module
 			'callback' => [$this, 'fetch_document_data'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'id' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => 'absint', // Ép kiểu về số nguyên dương
-				]
+				'id' => $this->arg_id()
 			]
 		]);
 
@@ -57,13 +51,7 @@ class HV_Documents_Module extends \HomeViet\Modules\Shortcode_Module
 			'callback' => [$this, 'attachment_delete'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'attachment' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => 'absint', // Ép kiểu về số nguyên dương
-				]
+				'attachment' => $this->arg_id()
 			]
 		]);
 
@@ -72,20 +60,8 @@ class HV_Documents_Module extends \HomeViet\Modules\Shortcode_Module
 			'callback' => [$this, 'get_edit_form'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'client' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'document' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
+				'client' => $this->arg_id(),
+				'document' => $this->arg_id()
 			]
 		]);
 
@@ -94,20 +70,8 @@ class HV_Documents_Module extends \HomeViet\Modules\Shortcode_Module
 			'callback' => [$this, 'get_info'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'client' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'document' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
+				'client' => $this->arg_id(),
+				'document' => $this->arg_id()
 			]
 		]);
 
@@ -134,20 +98,8 @@ class HV_Documents_Module extends \HomeViet\Modules\Shortcode_Module
 			'callback' => [$this, 'document_toggle_hide'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'client' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'document' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
+				'client' => $this->arg_id(),
+				'document' => $this->arg_id()
 			]
 		]);
 
@@ -156,20 +108,8 @@ class HV_Documents_Module extends \HomeViet\Modules\Shortcode_Module
 			'callback' => [$this, 'document_toggle'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'client' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'document' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				]
+				'client' => $this->arg_id(),
+				'document' => $this->arg_id()
 			]
 		]);
 
@@ -178,13 +118,7 @@ class HV_Documents_Module extends \HomeViet\Modules\Shortcode_Module
 			'callback' => [$this, 'sort'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param); // Bắt buộc phải là số
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'], //
-				]
+				'ids' => $this->arg_ids()
 			]
 		]);
 
@@ -193,27 +127,9 @@ class HV_Documents_Module extends \HomeViet\Modules\Shortcode_Module
 			'callback' => [$this, 'arrange_item'],
 			'permission_callback' => [$this, 'check_permission'],
 			'args' => [ // làm sạch tham số
-				'id' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_numeric($param);
-					},
-					'sanitize_callback' => 'absint',
-				],
-				'ids' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return is_array($param);
-					},
-					'sanitize_callback' => [$this, 'sanitize_ids'],
-				],
-				'direction' => [
-					'required'          => true,
-					'validate_callback' => function($param) {
-						return in_array($param, ['start', 'end']);
-					},
-					'sanitize_callback' => 'sanitize_key',
-				]
+				'id' => $this->arg_id(),
+				'ids' => $this->arg_ids(),
+				'direction' => $this->arg_direction()
 			]
 		]);
 	}
