@@ -1634,11 +1634,13 @@ class FW_Shortcode_Connection extends FW_Shortcode
 			'zalo' => fw_get_db_post_option($connection, 'connection_zalo'),
 			'url' => fw_get_db_post_option($connection, 'connection_url'),
 			'pcpath' => fw_get_db_post_option($connection, 'connection_pcpath'),
-			'url1' => fw_get_db_post_option($connection, 'connection_url1'),
-			'url2' => fw_get_db_post_option($connection, 'connection_url2'),
-			'url3' => fw_get_db_post_option($connection, 'connection_url3'),
-			'url4' => fw_get_db_post_option($connection, 'connection_url4'),
-			'url5' => fw_get_db_post_option($connection, 'connection_url5'),
+			// File mặc định khai báo trong options/posts/connection.php là connection_file1..5
+			// (trước đây đọc nhầm connection_url1..5 do chép code => view luôn báo thiếu khóa 'fileN').
+			'file1' => fw_get_db_post_option($connection, 'connection_file1'),
+			'file2' => fw_get_db_post_option($connection, 'connection_file2'),
+			'file3' => fw_get_db_post_option($connection, 'connection_file3'),
+			'file4' => fw_get_db_post_option($connection, 'connection_file4'),
+			'file5' => fw_get_db_post_option($connection, 'connection_file5'),
 		];
 	}
 
