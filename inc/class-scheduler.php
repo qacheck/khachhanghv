@@ -14,24 +14,42 @@ class Scheduler {
 
 	public function cleanup_temp_files() {
 		$upload_dir = wp_upload_dir();
-		$tmp_dir = $upload_dir['basedir'] . '/chunk_temp/';
 
-		if (!is_dir($tmp_dir)) {
-			return;
-		}
+		// Dọn cả chunk_temp/ (mảnh upload dở) lẫn combine/ (file ghép bị bỏ lại khi
+		// media_handle_sideload lỗi). Giữ lại index.php bảo vệ thư mục.
+		$dirs = [
+			$upload_dir['basedir'] . '/chunk_temp/',
+			$upload_dir['basedir'] . '/combine/',
+		];
 
-		$files = glob($tmp_dir . '*');
+		foreach ($dirs as $tmp_dir) {
+			if (!is_dir($tmp_dir)) {
+				continue;
+			}
 
-		foreach ($files as $file) {
-			// Xóa file nếu cũ hơn 24 giờ
-			if (is_file($file) && filemtime($file) < time() - DAY_IN_SECONDS) {
-				@unlink($file);
+			$files = glob($tmp_dir . '*');
+			if (!$files) {
+				continue;
+			}
+
+			foreach ($files as $file) {
+				if (basename($file) === 'index.php') {
+					continue;
+				}
+				// Xóa file nếu cũ hơn 24 giờ
+				if (is_file($file) && filemtime($file) < time() - DAY_IN_SECONDS) {
+					@unlink($file);
+				}
 			}
 		}
 	}
 
 	public function schedule() {
 		//as_unschedule_action('cleanup_temp_files',[],'upload');
+		// Action Scheduler đến từ plugin (WooCommerce, Rank Math...). Thiếu plugin => bỏ qua thay vì Fatal error.
+		if (!function_exists('as_has_scheduled_action')) {
+			return;
+		}
 		if (!as_has_scheduled_action('cleanup_temp_files')) {
 			as_schedule_cron_action(
 				strtotime('19:00', current_time('timestamp')), // 17h UTC = 2h sáng giờ Việt Nam

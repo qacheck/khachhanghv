@@ -1,7 +1,54 @@
 <?php
 
 function sanitize_ids($ids) {
-	return array_map('absint', $ids);
+	return array_map('absint', (array) $ids);
+}
+
+/**
+ * Dựng lại tham số WP_Query cho nút "Tải thêm" (fetchmore) PHÍA SERVER.
+ *
+ * Lý do: trước đây REST /fetchmore nhận nguyên mảng 'query' do trình duyệt gửi lên rồi đưa thẳng
+ * vào new WP_Query(). Người dùng có thể sửa request để truy vấn content type khác
+ * (hợp đồng, nhà thầu...), bài nháp/riêng tư... và đọc được tiêu đề trả về.
+ * Nay chỉ lấy đúng ID danh mục từ client; post_type, taxonomy, trạng thái, sắp xếp do server quyết định
+ * (giống hệt truy vấn ban đầu trong views/view.php của shortcode).
+ *
+ * @param array  $client_args Mảng 'query' client gửi lên (chỉ dùng tax_query.cat.terms[0]).
+ * @param string $post_type   Post type cố định của shortcode.
+ * @param string $taxonomy    Taxonomy danh mục cố định.
+ * @param int    $per         Số phần tử mỗi trang.
+ * @return array|false        Tham số an toàn, hoặc false nếu thiếu danh mục hợp lệ.
+ */
+function hv_fetchmore_query_args($client_args, $post_type, $taxonomy, $per) {
+	$term_id = 0;
+	if (isset($client_args['tax_query']['cat']['terms']) && is_array($client_args['tax_query']['cat']['terms'])) {
+		$terms   = array_values($client_args['tax_query']['cat']['terms']);
+		$term_id = isset($terms[0]) ? absint($terms[0]) : 0;
+	}
+
+	if (!$term_id || !term_exists($term_id, $taxonomy)) {
+		return false;
+	}
+
+	return [
+		'post_type'      => $post_type,
+		'posts_per_page' => absint($per) + 1, // +1 để biết còn trang sau hay không
+		'post_status'    => 'publish',
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+		'tax_query'      => [
+			'cat' => [
+				'taxonomy' => $taxonomy,
+				'field'    => 'id',
+				'terms'    => [$term_id],
+			],
+		],
+		'orderby'        => [
+			'menu_order' => 'ASC',
+			'date'       => 'DESC',
+			'ID'         => 'DESC',
+		],
+	];
 }
 /**
  * Lọc và làm sạch đường dẫn thư mục máy tính Windows.

@@ -7,21 +7,22 @@ class Ajax {
 
 	private function __construct() {
 		
+		// Chỉ người đã đăng nhập (bỏ wp_ajax_nopriv_: khách không có lý do gì để sửa ghi chú quyền)
 		add_action('wp_ajax_update_permission_note', [$this, 'ajax_update_permission_note']);
-		add_action('wp_ajax_nopriv_update_permission_note', [$this, 'ajax_update_permission_note']);
 
 		add_action('wp_ajax_force_download_attachment', [$this, 'ajax_force_download_attachment']);
 	}
 
 	public function ajax_force_download_attachment() {
-		$attachment_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-		if (!$attachment_id) wp_die('ID không hợp lệ');
+		$attachment_id = isset($_GET['id']) ? absint($_GET['id']) : 0;
+		if (!$attachment_id || get_post_type($attachment_id) !== 'attachment') wp_die('ID không hợp lệ');
 
 		// Lấy URL của file trên DigitalOcean Spaces
 		$file_url = wp_get_attachment_url($attachment_id);
 
 		if ($file_url) {
-			$file_name = basename($file_url);
+			// Bỏ query string và ký tự đặc biệt để tên file không phá header Content-Disposition
+			$file_name = sanitize_file_name(wp_basename((string) wp_parse_url($file_url, PHP_URL_PATH)));
 
 			// Thiết lập Header
 			header('Content-Description: File Transfer');
@@ -46,7 +47,9 @@ class Ajax {
 
 		$nonce = isset($_REQUEST['nonce']) ? $_REQUEST['nonce'] : '';
 
-		if(wp_verify_nonce( $nonce, 'global' )) {
+		// Nonce chỉ chống CSRF, KHÔNG phải kiểm tra quyền. Giao diện sửa ghi chú chỉ hiện cho
+		// Administrator (Template_Tags::permission_note) nên API cũng phải giới hạn tương ứng.
+		if(wp_verify_nonce( $nonce, 'global' ) && current_user_can('manage_options')) {
 			$object_type = isset($_REQUEST['object_type']) ? $_REQUEST['object_type'] : '';
 			$object_id = isset($_REQUEST['object_id']) ? absint($_REQUEST['object_id']) : 0;
 			$_permission_note = isset($_REQUEST['_permission_note']) ? wp_kses_post($_REQUEST['_permission_note']) : '';

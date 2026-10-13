@@ -296,7 +296,7 @@ class FW_Shortcode_Connection extends FW_Shortcode
 		//debug_log($ids);
 
 		foreach($ids as $i => $ID) {
-			wp_update_post( ['ID' => $ID, 'menu_order' => $i] );
+			if ( current_user_can( 'edit_post', $ID ) ) wp_update_post( ['ID' => $ID, 'menu_order' => $i] );
 		} 
 
 		$response = [
@@ -326,7 +326,7 @@ class FW_Shortcode_Connection extends FW_Shortcode
 		}
 
 		foreach ($ids as $index => $id) {
-			wp_update_post( ['ID' => $id, 'menu_order' => $index] );
+			if ( current_user_can( 'edit_post', $id ) ) wp_update_post( ['ID' => $id, 'menu_order' => $index] );
 		}
 
 		// 4. Trả về kết quả thành công chuẩn RESTful JSON
@@ -673,9 +673,10 @@ class FW_Shortcode_Connection extends FW_Shortcode
 		if($connections[0]->ID != $connection) {
 			$max_date = date('Y-m-d H:i:s', strtotime($connections[0]->post_date.' +1 minute'));
 
-			$sql = "UPDATE {$wpdb->posts} SET `post_date`='{$max_date}' WHERE `ID`=".$connection;
-
-			$update = $wpdb->query( $sql );
+			// Dùng $wpdb->update (tự prepare) thay cho SQL nối chuỗi, và xóa object cache của bài
+			// để các truy vấn sau trong cùng request / object cache thấy ngày mới.
+			$update = $wpdb->update( $wpdb->posts, [ 'post_date' => $max_date ], [ 'ID' => $connection ], [ '%s' ], [ '%d' ] );
+			clean_post_cache( $connection );
 
 			if($update) {
 				$response = 1;
@@ -1234,6 +1235,12 @@ class FW_Shortcode_Connection extends FW_Shortcode
 		$chunkIndex = intval($request->get_param('chunkIndex'));
 		$totalChunks = intval($request->get_param('totalChunks'));
 		$fileName = sanitize_file_name($request->get_param('fileName'));
+		// BẢO MẬT: kiểm tra đuôi file TRƯỚC khi ghép. File ghép nằm trong uploads/combine/ (public),
+		// nếu nhận cả .php thì có thể bị thực thi. wp_check_filetype dùng danh sách MIME WordPress cho phép.
+		$hv_filetype = wp_check_filetype( $fileName );
+		if ( empty( $hv_filetype['ext'] ) ) {
+			return new \WP_Error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', array( 'status' => 415 ) );
+		}
 
 		$target = CHUNK_TEMP_DIR.$uploadId.'.part'.$chunkIndex;
 		@move_uploaded_file($request->get_file_params()['file']['tmp_name'], $target);
@@ -1266,6 +1273,9 @@ class FW_Shortcode_Connection extends FW_Shortcode
 
 			// Move the temporary file into the uploads directory.
 			$attach_id = media_handle_sideload( $file, 0 );
+			if ( is_wp_error( $attach_id ) && isset( $final_path ) && file_exists( $final_path ) ) {
+				@unlink( $final_path ); // không để file rác/nguy hiểm nằm lại trong combine/
+			}
 
 			if(!($attach_id instanceof \WP_Error)) {
 				$data = $this->get_data($ocontractor);

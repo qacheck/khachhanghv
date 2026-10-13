@@ -40,19 +40,19 @@ class API {
 		register_rest_route('theme-api/v1', '/users_can/get', [
 			'methods' => \WP_REST_Server::CREATABLE,
 			'callback' => [__CLASS__, 'users_can_get'],
-			'permission_callback' => 'is_user_logged_in',
+			'permission_callback' => [__CLASS__, 'can_manage_user_caps'],
 		]);
 
 		register_rest_route('theme-api/v1', '/users_can/add', [
 			'methods' => \WP_REST_Server::CREATABLE,
 			'callback' => [__CLASS__, 'users_can_add'],
-			'permission_callback' => 'is_user_logged_in',
+			'permission_callback' => [__CLASS__, 'can_manage_user_caps'],
 		]);
 
 		register_rest_route('theme-api/v1', '/users_can/remove', [
 			'methods' => \WP_REST_Server::CREATABLE,
 			'callback' => [__CLASS__, 'users_can_remove'],
-			'permission_callback' => 'is_user_logged_in',
+			'permission_callback' => [__CLASS__, 'can_manage_user_caps'],
 		]);
 
 		register_rest_route('theme-api/v1', '/term/sort', [
@@ -76,10 +76,61 @@ class API {
 	}
 
 
+	/**
+	 * Quyền cho các route users_can/*: chỉ người được sửa thành viên (mặc định: Administrator).
+	 * Khớp với điều kiện hiển thị giao diện phân quyền ở Template_Tags::edit_users_can().
+	 *
+	 * Bản cũ chỉ yêu cầu is_user_logged_in, nên bất kỳ tài khoản "manager" nào cũng có thể
+	 * tự gọi API để cấp cho mình capability bất kỳ (kể cả manage_options) => leo thang thành admin.
+	 */
+	public static function can_manage_user_caps(\WP_REST_Request $request) {
+		if (!is_user_logged_in()) {
+			return new \WP_Error('rest_forbidden', 'Bạn phải đăng nhập trước.', array('status' => 401));
+		}
+
+		if (current_user_can('edit_users')) {
+			return true;
+		}
+
+		return new \WP_Error('rest_cannot_edit', 'Không có quyền!', array('status' => 403));
+	}
+
+	/**
+	 * Chỉ cho phép cấp/thu hồi các capability dạng read_xxx / edit_xxx của các content type trong app.
+	 * Chặn các capability lõi của WordPress để tránh cấp nhầm (edit_users, edit_plugins...).
+	 */
+	public static function is_allowed_cap($cap) {
+		if (!is_string($cap) || !preg_match('/^(read|edit)_[a-z0-9_]+$/', $cap)) {
+			return false;
+		}
+
+		$core_caps = [
+			'edit_users', 'edit_plugins', 'edit_themes', 'edit_files', 'edit_theme_options',
+			'edit_dashboard', 'edit_posts', 'edit_others_posts', 'edit_published_posts', 'edit_private_posts',
+			'edit_pages', 'edit_others_pages', 'edit_published_pages', 'edit_private_pages',
+			'read_private_posts', 'read_private_pages',
+		];
+
+		return !in_array($cap, $core_caps, true);
+	}
+
+	/**
+	 * Đường dẫn file JSON khóa service account Google.
+	 * Khuyến nghị: đặt file NGOÀI thư mục public_html rồi khai báo trong wp-config.php:
+	 *   define('HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json');
+	 * Nếu chưa khai báo, dùng đường dẫn cũ trong theme (đã có .htaccess chặn truy cập trực tiếp).
+	 */
+	public static function google_service_account_file() {
+		if (defined('HV_GOOGLE_SA_KEY_FILE') && HV_GOOGLE_SA_KEY_FILE) {
+			return HV_GOOGLE_SA_KEY_FILE;
+		}
+		return THEME_DIR . '/private/homeviet-393309-29bc3ea4c795.json';
+	}
+
 	public static function is_administrator(\WP_REST_Request $request) {
 		// 1. Kiểm tra đăng nhập trước
 		if (!is_user_logged_in()) {
-			return new WP_Error('rest_forbidden', 'Bạn phải đăng nhập trước.', array('status' => 401));
+			return new \WP_Error('rest_forbidden', 'Bạn phải đăng nhập trước.', array('status' => 401));
 		}
 
 		// 4. Quyền đặc cách: Nếu là Admin thì cho qua luôn
@@ -88,7 +139,7 @@ class API {
 		}
 
 		// 6. Trả về mã lỗi 403 chuẩn RESTful
-		return new WP_Error('rest_cannot_edit', 'Không có quyền!', array('status' => 403));
+		return new \WP_Error('rest_cannot_edit', 'Không có quyền!', array('status' => 403));
 	}
 	public static function sort_term( \WP_REST_Request $request ) {
 		$taxonomy = ($request->has_param('tax'))?$request->get_param('tax'):'';
@@ -137,6 +188,10 @@ class API {
 		$id = absint($request->get_param('id'));
 		$cap = $request->get_param('cap');
 
+		if (!self::is_allowed_cap($cap)) {
+			return new \WP_Error('rest_invalid_cap', 'Quyền không hợp lệ.', array('status' => 400));
+		}
+
 		$user = get_user_by('id', $id);
 
 		if($user) {
@@ -160,6 +215,12 @@ class API {
 		$select_users = $request->get_param('select_users');
 		$select_cap = $request->get_param('select_cap');
 		$response = ['items'=>[]];
+
+		if (!self::is_allowed_cap($select_cap)) {
+			return new \WP_Error('rest_invalid_cap', 'Quyền không hợp lệ.', array('status' => 400));
+		}
+
+		$select_users = array_map('strval', (array) $select_users);
 		
 		if($select_users && $select_cap) {
 			if(in_array('-1', $select_users)) {
@@ -207,6 +268,7 @@ class API {
 			} else {
 				foreach ($select_users as $user_id) {
 					$user = get_user_by( 'id', absint($user_id) );
+					if (!$user) continue;
 					$user->add_cap($select_cap);
 					if(preg_match('/^edit_/', $select_cap)) {
 						$content_type = str_replace('edit_', '',$select_cap);
@@ -233,7 +295,7 @@ class API {
 	public static function users_can_get( \WP_REST_Request $request ) {
 		$users = $request->get_param('users');
 
-		if(!empty($users)) $users = array_map('absint', $users);
+		$users = !empty($users) ? array_map('absint', (array) $users) : [];
 		
 		$response = [
 			'users' => $users,
@@ -282,7 +344,7 @@ class API {
 
 	public static function drive_folder_is_empty($folder_id) {
 		if (empty($folder_id)) {
-			throw new InvalidArgumentException('Folder ID is empty');
+			throw new \InvalidArgumentException('Folder ID is empty');
 		}
 
 		static $service = null;
@@ -291,7 +353,7 @@ class API {
 		if ($service === null) {
 
 			$client = new Client();
-			$client->setAuthConfig(THEME_DIR . '/private/homeviet-393309-29bc3ea4c795.json');
+			$client->setAuthConfig(self::google_service_account_file());
 			$client->addScope(Drive::DRIVE_READONLY);
 
 			$service = new Drive($client);
@@ -314,10 +376,9 @@ class API {
 
 			return true;
 
-		} catch (Exception $e) {
+		} catch (\Throwable $e) {
 
-			// Log nếu cần
-			// error_log('[Drive API] ' . $e->getMessage());
+			error_log('[Drive API] ' . $e->getMessage());
 
 			throw $e;
 		}
@@ -341,7 +402,7 @@ class API {
 		try {
 			// 2. Gọi Google API (hàm gốc)
 			$is_empty = self::drive_folder_is_empty($folder_id);
-		} catch (Exception $e) {
+		} catch (\Throwable $e) {
 			set_transient($error_key, true, 10); // block 10 giây
 			return null;
 		}
@@ -355,7 +416,12 @@ class API {
 	public static function drive_check_multiple_folders($folder_ids) {
 		$result = [];
 
-		foreach ($folder_ids as $id) {
+		foreach ((array) $folder_ids as $id) {
+			// Folder ID của Google Drive chỉ gồm chữ, số, "-" và "_".
+			// Chặn ký tự lạ để không chèn được vào câu truy vấn 'q' của Drive API.
+			if (!is_string($id) || !preg_match('/^[a-zA-Z0-9_-]+$/', $id)) {
+				continue;
+			}
 			$result[] = [
 				'folder' => $id,
 				'isEmpty' => (self::drive_folder_is_empty_cached($id))?true:false
@@ -449,7 +515,8 @@ class API {
 	public static function send_timer_event($request) {
 		$data = json_decode($request->get_body(), true);
 
-		$response = apply_filters( 'track_timer', ['event' => $data['event'], 'fb_pxl_code'=>''] );
+		$event = (is_array($data) && isset($data['event'])) ? sanitize_text_field($data['event']) : '';
+		$response = apply_filters( 'track_timer', ['event' => $event, 'fb_pxl_code'=>''] );
 
 		return new \WP_REST_Response($response, 200);
 	}

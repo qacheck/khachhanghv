@@ -169,7 +169,7 @@ class FW_Shortcode_Facebook extends FW_Shortcode
 		//debug_log($ids);
 
 		foreach($ids as $i => $ID) {
-			wp_update_post( ['ID' => $ID, 'menu_order' => $i] );
+			if ( current_user_can( 'edit_post', $ID ) ) wp_update_post( ['ID' => $ID, 'menu_order' => $i] );
 		} 
 
 		$response = [
@@ -199,7 +199,7 @@ class FW_Shortcode_Facebook extends FW_Shortcode
 		}
 
 		foreach ($ids as $index => $id) {
-			wp_update_post( ['ID' => $id, 'menu_order' => $index] );
+			if ( current_user_can( 'edit_post', $id ) ) wp_update_post( ['ID' => $id, 'menu_order' => $index] );
 		}
 
 		// 4. Trả về kết quả thành công chuẩn RESTful JSON
