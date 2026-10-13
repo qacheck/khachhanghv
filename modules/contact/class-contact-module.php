@@ -104,11 +104,7 @@ class HV_Contact_Module extends \HomeViet\Modules\Shortcode_Module
 		$contact_post = get_post($contact);
 
 		if (!$contact_post || $contact_post->post_type !== 'contact') {
-			return new WP_Error(
-				'rest_contact_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_contact_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 
@@ -129,16 +125,9 @@ class HV_Contact_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data( $contact, $new_contact_data );
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {
@@ -147,11 +136,7 @@ class HV_Contact_Module extends \HomeViet\Modules\Shortcode_Module
 		$contact_post = get_post($contact);
 
 		if (!$contact_post || $contact_post->post_type !== 'contact') {
-			return new WP_Error(
-				'rest_contact_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_contact_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -212,14 +197,7 @@ class HV_Contact_Module extends \HomeViet\Modules\Shortcode_Module
 		
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -228,11 +206,7 @@ class HV_Contact_Module extends \HomeViet\Modules\Shortcode_Module
 		$contact_post = get_post($contact);
 
 		if (!$contact_post || $contact_post->post_type !== 'contact') {
-			return new WP_Error(
-				'rest_contact_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_contact_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$default_data = $this->get_default_data($contact);
@@ -297,16 +271,9 @@ class HV_Contact_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function ajax_contact_hide() {

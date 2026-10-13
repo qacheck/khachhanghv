@@ -224,38 +224,22 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 		$attachment_id = $request->has_param('attachment')?absint($request->get_param('attachment')):0;
 
 		if (!in_array($option, ['file1','file2','file3','file4','file5','file6','file7','file8','file9','file10'])) {
-			return new WP_Error(
-				'rest_option_incorrect',
-				'Tùy chọn không hợp lệ.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_option_incorrect', 'Tùy chọn không hợp lệ.', 404 );
 		}
 
 		$iproject_term = get_term_by( 'term_id', $iproject, 'interior_project' );
 		$interior_post = get_post($interior);
 
 		if ($iproject_term === false) {
-			return new WP_Error(
-				'rest_iproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_iproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$interior_post || $interior_post->post_type !== 'interior') {
-			return new WP_Error(
-				'rest_interior_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_interior_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$attachment_id) {
-			return new \WP_Error(
-				'rest_attachment_not_found',
-				'Tệp tin không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$deleted = wp_delete_attachment( $attachment_id, true );
@@ -266,35 +250,20 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 		$data[$interior] = $interior_data;
 		$this->set_data($iproject, $data);
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $deleted,
-			],
-			200
-		);
+		return $this->ok( $deleted );
 	}
 
 	public function fetch_interior_data(\WP_REST_Request $request) {
 		$id = ($request->has_param('id'))?absint($request->get_param('id')):0;
 
 		if (!$id) {
-			return new \WP_Error(
-				'rest_interior_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_interior_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$interior = get_post($id);
 
 		if (!$interior || $interior->post_type !== 'interior') {
-			return new \WP_Error(
-				'rest_interior_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_interior_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$iprojects = get_terms([
@@ -593,16 +562,9 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 		$html = ob_get_clean();
 
 		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'html' => $html
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function interior_toggle(\WP_REST_Request $request) {
@@ -613,19 +575,11 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 		$interior_post = get_post($interior);
 		
 		if ($iproject_term === false) {
-			return new WP_Error(
-				'rest_iproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_iproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$interior_post || $interior_post->post_type !== 'interior') {
-			return new WP_Error(
-				'rest_interior_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_interior_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = 0;
@@ -643,16 +597,9 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 
 		update_term_meta($iproject, 'interior_removed', $interior_removed);
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'status' => $response
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function interior_toggle_show(\WP_REST_Request $request) {
@@ -663,19 +610,11 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 		$interior_post = get_post($interior);
 		
 		if ($iproject_term === false) {
-			return new WP_Error(
-				'rest_iproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_iproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$interior_post || $interior_post->post_type !== 'interior') {
-			return new WP_Error(
-				'rest_interior_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_interior_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = 0;
@@ -693,16 +632,9 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 
 		update_term_meta($iproject, 'interior_show', $interior_show);
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'status' => $response
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_interior_info(\WP_REST_Request $request) {
@@ -713,19 +645,11 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 		$interior_post = get_post($interior);
 		
 		if ($iproject_term === false) {
-			return new WP_Error(
-				'rest_iproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_iproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$interior_post || $interior_post->post_type !== 'interior') {
-			return new WP_Error(
-				'rest_interior_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_interior_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -1113,14 +1037,7 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function update_interior(\WP_REST_Request $request) {
@@ -1131,19 +1048,11 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 		$interior_post = get_post($interior);
 		
 		if ($iproject_term === false) {
-			return new WP_Error(
-				'rest_iproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_iproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$interior_post || $interior_post->post_type !== 'interior') {
-			return new WP_Error(
-				'rest_interior_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_interior_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 			
 		$interior_content = $request->has_param('interior_content')?wp_kses_post($request->get_param('interior_content')):'';
@@ -1237,16 +1146,9 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data( $iproject, $data );
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 	
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -1257,19 +1159,11 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 		$interior_post = get_post($interior);
 		
 		if ($iproject_term === false) {
-			return new WP_Error(
-				'rest_iproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_iproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$interior_post || $interior_post->post_type !== 'interior') {
-			return new WP_Error(
-				'rest_interior_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_interior_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$interior_data = $this->get_interior_data($interior, $iproject);
@@ -1600,16 +1494,9 @@ class HV_Interior_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($interior) {

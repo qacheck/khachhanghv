@@ -237,38 +237,22 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 		$attachment_id = $request->has_param('attachment')?absint($request->get_param('attachment')):0;
 
 		if (!in_array($option, ['file1','file2','file3','file4','file5','file6','file7','file8','file9','file10'])) {
-			return new WP_Error(
-				'rest_option_incorrect',
-				'Tùy chọn không hợp lệ.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_option_incorrect', 'Tùy chọn không hợp lệ.', 404 );
 		}
 
 		$aproject_term = get_term_by( 'term_id', $aproject, 'architecture_project' );
 		$architecture_post = get_post($architecture);
 
 		if ($aproject_term === false) {
-			return new WP_Error(
-				'rest_aproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_aproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$architecture_post || $architecture_post->post_type !== 'architecture') {
-			return new WP_Error(
-				'rest_architecture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_architecture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$attachment_id) {
-			return new \WP_Error(
-				'rest_attachment_not_found',
-				'Tệp tin không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$deleted = wp_delete_attachment( $attachment_id, true );
@@ -279,35 +263,20 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 		$data[$architecture] = $architecture_data;
 		$this->set_data($aproject, $data);
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $deleted,
-			],
-			200
-		);
+		return $this->ok( $deleted );
 	}
 
 	public function fetch_architecture_data(\WP_REST_Request $request) {
 		$id = ($request->has_param('id'))?absint($request->get_param('id')):0;
 
 		if (!$id) {
-			return new \WP_Error(
-				'rest_architecture_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_architecture_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$architecture = get_post($id);
 
 		if (!$architecture || $architecture->post_type !== 'architecture') {
-			return new \WP_Error(
-				'rest_architecture_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_architecture_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$aprojects = get_terms([
@@ -606,16 +575,9 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 		$html = ob_get_clean();
 
 		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'html' => $html
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function architecture_toggle(\WP_REST_Request $request) {
@@ -626,19 +588,11 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 		$architecture_post = get_post($architecture);
 		
 		if ($aproject_term === false) {
-			return new WP_Error(
-				'rest_aproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_aproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$architecture_post || $architecture_post->post_type !== 'architecture') {
-			return new WP_Error(
-				'rest_architecture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_architecture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = 0;
@@ -656,16 +610,9 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 
 		update_term_meta($aproject, 'architecture_removed', $architecture_removed);
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'status' => $response
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function architecture_toggle_show(\WP_REST_Request $request) {
@@ -676,19 +623,11 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 		$architecture_post = get_post($architecture);
 		
 		if ($aproject_term === false) {
-			return new WP_Error(
-				'rest_aproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_aproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$architecture_post || $architecture_post->post_type !== 'architecture') {
-			return new WP_Error(
-				'rest_architecture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_architecture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = 0;
@@ -707,16 +646,9 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 
 		update_term_meta($aproject, 'architecture_show', $architecture_show);
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'status' => $response
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_architecture_info( \WP_REST_Request $request ) {
@@ -727,19 +659,11 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 		$architecture_post = get_post($architecture);
 		
 		if ($aproject_term === false) {
-			return new WP_Error(
-				'rest_aproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_aproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$architecture_post || $architecture_post->post_type !== 'architecture') {
-			return new WP_Error(
-				'rest_architecture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_architecture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -1127,14 +1051,7 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$response['info'] = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function update_architecture( \WP_REST_Request $request ) {
@@ -1145,19 +1062,11 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 		$architecture_post = get_post($architecture);
 		
 		if ($aproject_term === false) {
-			return new WP_Error(
-				'rest_aproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_aproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$architecture_post || $architecture_post->post_type !== 'architecture') {
-			return new WP_Error(
-				'rest_architecture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_architecture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 		
 		$architecture_content = $request->has_param('architecture_content')?wp_kses_post($request->get_param('architecture_content')):'';
@@ -1251,16 +1160,9 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data( $aproject, $data );
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 	
 	public function get_edit_form( \WP_REST_Request $request ) {
@@ -1271,19 +1173,11 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 		$architecture_post = get_post($architecture);
 		
 		if ($aproject_term === false) {
-			return new WP_Error(
-				'rest_aproject_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_aproject_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$architecture_post || $architecture_post->post_type !== 'architecture') {
-			return new WP_Error(
-				'rest_architecture_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_architecture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 			
 		$architecture_data = $this->get_architecture_data($architecture, $aproject);
@@ -1613,16 +1507,9 @@ class HV_Architecture_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($architecture) {

@@ -12,8 +12,7 @@
 	'use strict';
 
 	/**
-	 * Gọi REST API của theme và chuẩn hóa lỗi.
-	 * Lỗi được ném ra với .status (HTTP) và .code (mã WP_Error) để nơi gọi hiển thị phù hợp.
+	 * Gọi REST API của theme; lỗi HTTP được HV.parseResponse (assets/js/hv-api.js) chuẩn hóa.
 	 */
 	function api(method, path, body) {
 		var options = {
@@ -22,40 +21,22 @@
 		};
 		if (body instanceof FormData) {
 			options.body = body;
-		} else if (body !== undefined) {
-			options.headers['Content-Type'] = 'application/json';
-			options.body = JSON.stringify(body);
 		} else {
 			options.headers['Content-Type'] = 'application/json';
+			if (body !== undefined) {
+				options.body = JSON.stringify(body);
+			}
 		}
 
 		// path: đường dẫn sau API.root, hoặc URL đầy đủ (từ buildGetUrl)
 		var url = /^https?:\/\//.test(path) ? path : window.API.root + path;
-		return fetch(url, options).then(function (response) {
-			if (!response.ok) {
-				return response.json().then(function (errBody) {
-					var error = new Error(errBody.message || ('Lỗi HTTP: ' + response.status));
-					error.status = response.status;
-					error.code = errBody.code;
-					throw error;
-				});
-			}
-			return response.json();
-		});
+		return fetch(url, options).then(HV.parseResponse);
 	}
 
-	/** Câu thông báo lỗi tiếng Việt theo mã HTTP (giống các bản cũ). */
+	/** Câu thông báo lỗi tiếng Việt (giống các bản cũ); lỗi khác dùng error.message. */
 	function errorMessage(error) {
-		if (error.status === 401) {
-			return 'Hết phiên đăng nhập. Vui lòng đăng nhập lại!';
-		} else if (error.status === 403) {
-			return 'Từ chối truy cập [' + error.code + ']: Bạn không có quyền.';
-		} else if (error.status === 404) {
-			return 'Tham số không tồn tại hoặc đã bị xóa!';
-		} else if (!error.status) {
-			return 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.';
-		}
-		return error.message;
+		var text = HV.errorText(error);
+		return text !== null ? text : error.message;
 	}
 
 	window.HVCardModule = function (slug) {

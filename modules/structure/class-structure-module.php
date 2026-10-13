@@ -209,19 +209,11 @@ class HV_Structure_Module extends \HomeViet\Modules\Shortcode_Module
 		$structure_post = get_post($structure);
 
 		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$structure_post || $structure_post->post_type !== 'structure') {
-			return new WP_Error(
-				'rest_structure_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_structure_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 			
 		$required_content = $request->has_param('required_content')?wp_kses_post($request->get_param('required_content')):'';
@@ -290,16 +282,9 @@ class HV_Structure_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data( $client, $data );
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {
@@ -310,19 +295,11 @@ class HV_Structure_Module extends \HomeViet\Modules\Shortcode_Module
 		$structure_post = get_post($structure);
 
 		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$structure_post || $structure_post->post_type !== 'structure') {
-			return new WP_Error(
-				'rest_structure_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_structure_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -501,14 +478,7 @@ class HV_Structure_Module extends \HomeViet\Modules\Shortcode_Module
 		
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -519,19 +489,11 @@ class HV_Structure_Module extends \HomeViet\Modules\Shortcode_Module
 		$structure_post = get_post($structure);
 
 		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$structure_post || $structure_post->post_type !== 'structure') {
-			return new WP_Error(
-				'rest_structure_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_structure_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$structure_data = $this->get_structure_data($structure, $client);
@@ -662,37 +624,22 @@ class HV_Structure_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function fetch_structure_data(\WP_REST_Request $request) {
 		$id = ($request->has_param('id'))?absint($request->get_param('id')):0;
 
 		if (!$id) {
-			return new \WP_Error(
-				'rest_structure_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_structure_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$structure = get_post($id);
 
 		if (!$structure || $structure->post_type !== 'structure') {
-			return new \WP_Error(
-				'rest_structure_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_structure_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$clients = get_terms([
@@ -819,16 +766,9 @@ class HV_Structure_Module extends \HomeViet\Modules\Shortcode_Module
 		$html = ob_get_clean();
 
 		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'html' => $html
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($structure_id) {

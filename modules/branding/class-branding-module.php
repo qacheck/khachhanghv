@@ -163,11 +163,7 @@ class HV_Branding_Module extends \HomeViet\Modules\Shortcode_Module
 		$branding_post = get_post($branding);
 
 		if (!$branding_post || $branding_post->post_type !== 'branding') {
-			return new WP_Error(
-				'rest_branding_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_branding_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -417,14 +413,7 @@ class HV_Branding_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function update_branding(\WP_REST_Request $request) {
@@ -433,11 +422,7 @@ class HV_Branding_Module extends \HomeViet\Modules\Shortcode_Module
 		$branding_post = get_post($branding);
 
 		if (!$branding_post || $branding_post->post_type !== 'branding') {
-			return new WP_Error(
-				'rest_branding_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_branding_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$branding_content = $request->has_param('branding_content')?wp_kses_post($request->get_param('branding_content')):'';
@@ -491,16 +476,9 @@ class HV_Branding_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data($branding, $new_branding_data);
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -509,11 +487,7 @@ class HV_Branding_Module extends \HomeViet\Modules\Shortcode_Module
 		$branding_post = get_post($branding);
 
 		if (!$branding_post || $branding_post->post_type !== 'branding') {
-			return new WP_Error(
-				'rest_branding_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_branding_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$default_data = $this->get_default_data($branding);
@@ -710,16 +684,9 @@ class HV_Branding_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($branding) {

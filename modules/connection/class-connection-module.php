@@ -279,38 +279,22 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		$attachment_id = $request->has_param('attachment')?absint($request->get_param('attachment')):0;
 
 		if (!in_array($option, ['file1','file2','file3','file4','file5','file_id','images'])) {
-			return new WP_Error(
-				'rest_option_incorrect',
-				'Tùy chọn không hợp lệ.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_option_incorrect', 'Tùy chọn không hợp lệ.', 404 );
 		}
 
 		$ocontractor_term = get_term_by( 'term_id', $ocontractor, 'ocontractor' );
 		$connection_post = get_post($connection);
 
 		if ($ocontractor_term === false) {
-			return new WP_Error(
-				'rest_ocontractor_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_ocontractor_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$connection_post || $connection_post->post_type !== 'connection') {
-			return new WP_Error(
-				'rest_connection_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_connection_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$attachment_id) {
-			return new \WP_Error(
-				'rest_attachment_not_found',
-				'Tệp tin không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$deleted = wp_delete_attachment( $attachment_id, true );
@@ -333,35 +317,20 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		
 		$this->set_data($ocontractor, $data);
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $deleted,
-			],
-			200
-		);
+		return $this->ok( $deleted );
 	}
 
 	public function fetch_connection_data(\WP_REST_Request $request) {
 		$id = ($request->has_param('id'))?absint($request->get_param('id')):0;
 
 		if (!$id) {
-			return new \WP_Error(
-				'rest_connection_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_connection_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$connection = get_post($id);
 
 		if (!$connection || $connection->post_type !== 'connection') {
-			return new \WP_Error(
-				'rest_connection_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_connection_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$ocontractors = get_terms([
@@ -554,16 +523,9 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		$html = ob_get_clean();
 
 		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'html' => $html
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function connection_push_to_top(\WP_REST_Request $request) {
@@ -575,11 +537,7 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		$connection_post = get_post($connection);
 
 		if (!$connection_post || $connection_post->post_type !== 'connection') {
-			return new WP_Error(
-				'rest_connection_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_connection_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = 0;
@@ -611,16 +569,9 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 			}
 		}
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'status' => $response
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function connection_toggle( \WP_REST_Request $request ) {
@@ -639,19 +590,11 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		$connection_post = get_post($connection);
 		
 		if ($ocontractor_term === false) {
-			return new WP_Error(
-				'rest_ocontractor_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_ocontractor_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$connection_post || $connection_post->post_type !== 'connection') {
-			return new WP_Error(
-				'rest_connection_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_connection_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -923,14 +866,7 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function update_connection(\WP_REST_Request $request) {
@@ -941,19 +877,11 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		$connection_post = get_post($connection);
 		
 		if ($ocontractor_term === false) {
-			return new WP_Error(
-				'rest_ocontractor_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_ocontractor_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$connection_post || $connection_post->post_type !== 'connection') {
-			return new WP_Error(
-				'rest_connection_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_connection_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$connection_content = $request->has_param('connection_content')?wp_kses_post($request->get_param('connection_content')):'';
@@ -1024,16 +952,9 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data($ocontractor, $data);
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {
@@ -1052,19 +973,11 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		$connection_post = get_post($connection);
 		
 		if ($ocontractor_term === false) {
-			return new WP_Error(
-				'rest_ocontractor_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_ocontractor_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$connection_post || $connection_post->post_type !== 'connection') {
-			return new WP_Error(
-				'rest_connection_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_connection_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$uploadId = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('uploadId'));
@@ -1075,7 +988,7 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		// nếu nhận cả .php thì có thể bị thực thi. wp_check_filetype dùng danh sách MIME WordPress cho phép.
 		$hv_filetype = wp_check_filetype( $fileName );
 		if ( empty( $hv_filetype['ext'] ) ) {
-			return new \WP_Error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', array( 'status' => 415 ) );
+			return $this->error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', 415 );
 		}
 
 		$target = CHUNK_TEMP_DIR.$uploadId.'.part'.$chunkIndex;
@@ -1136,14 +1049,7 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 			}
 		}
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -1154,19 +1060,11 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		$connection_post = get_post($connection);
 		
 		if ($ocontractor_term === false) {
-			return new WP_Error(
-				'rest_ocontractor_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_ocontractor_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$connection_post || $connection_post->post_type !== 'connection') {
-			return new WP_Error(
-				'rest_connection_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_connection_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$connection_data = $this->get_connection_data($connection, $ocontractor);
@@ -1426,16 +1324,9 @@ class HV_Connection_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($connection) {

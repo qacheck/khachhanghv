@@ -257,38 +257,22 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		$attachment_id = $request->has_param('attachment')?absint($request->get_param('attachment')):0;
 
 		if (!in_array($option, ['file_id'])) {
-			return new WP_Error(
-				'rest_option_incorrect',
-				'Tùy chọn không hợp lệ.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_option_incorrect', 'Tùy chọn không hợp lệ.', 404 );
 		}
 
 		$estyle_term = get_term_by( 'term_id', $estyle, 'estyle' );
 		$espec_post = get_post($espec);
 
 		if ($estyle_term === false) {
-			return new WP_Error(
-				'rest_estyle_not_found',
-				'Phong cách không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_estyle_not_found', 'Phong cách không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$espec_post || $espec_post->post_type !== 'espec') {
-			return new WP_Error(
-				'rest_espec_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_espec_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$attachment_id) {
-			return new \WP_Error(
-				'rest_attachment_not_found',
-				'Tệp tin không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$deleted = wp_delete_attachment( $attachment_id, true );
@@ -310,35 +294,20 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		$data[$espec] = $espec_data;
 		$this->set_data($estyle, $data);
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $deleted,
-			],
-			200
-		);
+		return $this->ok( $deleted );
 	}
 
 	public function fetch_espec_data(\WP_REST_Request $request) {
 		$id = ($request->has_param('id'))?absint($request->get_param('id')):0;
 
 		if (!$id) {
-			return new \WP_Error(
-				'rest_espec_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_espec_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$espec = get_post($id);
 
 		if (!$espec || $espec->post_type !== 'espec') {
-			return new \WP_Error(
-				'rest_espec_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_espec_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$estyles = get_terms([
@@ -495,16 +464,9 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		$html = ob_get_clean();
 
 		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'html' => $html
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function espec_toggle( \WP_REST_Request $request ) {
@@ -523,19 +485,11 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		$espec_post = get_post($espec);
 		
 		if ($estyle_term === false) {
-			return new WP_Error(
-				'rest_estyle_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_estyle_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$espec_post || $espec_post->post_type !== 'espec') {
-			return new WP_Error(
-				'rest_espec_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_espec_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -762,14 +716,7 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		}
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function update_espec(\WP_REST_Request $request) {
@@ -780,19 +727,11 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		$espec_post = get_post($espec);
 		
 		if ($estyle_term === false) {
-			return new WP_Error(
-				'rest_estyle_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_estyle_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$espec_post || $espec_post->post_type !== 'espec') {
-			return new WP_Error(
-				'rest_espec_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_espec_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$espec_content = $request->has_param('espec_content')?wp_kses_post($request->get_param('espec_content')):'';
@@ -860,16 +799,9 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data($estyle, $data);
 	
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {
@@ -888,19 +820,11 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		$espec_post = get_post($espec);
 		
 		if ($estyle_term === false) {
-			return new WP_Error(
-				'rest_estyle_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_estyle_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$espec_post || $espec_post->post_type !== 'espec') {
-			return new WP_Error(
-				'rest_espec_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_espec_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$uploadId = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('uploadId'));
@@ -911,7 +835,7 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		// nếu nhận cả .php thì có thể bị thực thi. wp_check_filetype dùng danh sách MIME WordPress cho phép.
 		$hv_filetype = wp_check_filetype( $fileName );
 		if ( empty( $hv_filetype['ext'] ) ) {
-			return new \WP_Error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', array( 'status' => 415 ) );
+			return $this->error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', 415 );
 		}
 
 		$target = CHUNK_TEMP_DIR.$uploadId.'.part'.$chunkIndex;
@@ -973,14 +897,7 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 			}
 		}
 		
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -991,19 +908,11 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		$espec_post = get_post($espec);
 		
 		if ($estyle_term === false) {
-			return new WP_Error(
-				'rest_estyle_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_estyle_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$espec_post || $espec_post->post_type !== 'espec') {
-			return new WP_Error(
-				'rest_espec_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_espec_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$espec_data = $this->get_espec_data($espec, $estyle);
@@ -1189,16 +1098,9 @@ class HV_Espec_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($espec) {

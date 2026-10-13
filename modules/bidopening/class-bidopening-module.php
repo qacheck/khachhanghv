@@ -186,11 +186,7 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 		$bidopening_post = get_post($bidopening);
 
 		if (!$bidopening_post || $bidopening_post->post_type !== 'bidopening') {
-			return new WP_Error(
-				'rest_bidopening_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_bidopening_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$uploadId = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('uploadId'));
@@ -201,7 +197,7 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 		// nếu nhận cả .php thì có thể bị thực thi. wp_check_filetype dùng danh sách MIME WordPress cho phép.
 		$hv_filetype = wp_check_filetype( $fileName );
 		if ( empty( $hv_filetype['ext'] ) ) {
-			return new \WP_Error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', array( 'status' => 415 ) );
+			return $this->error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', 415 );
 		}
 
 		$target = CHUNK_TEMP_DIR.$uploadId.'.part'.$chunkIndex;
@@ -259,14 +255,7 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 			}
 		}
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response_data,
-			],
-			200
-		);
+		return $this->ok( $response_data );
 	}
 
 	public function update_bidopening( \WP_REST_Request $request ) {
@@ -276,11 +265,7 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 		$bidopening_post = get_post($bidopening);
 
 		if (!$bidopening_post || $bidopening_post->post_type !== 'bidopening') {
-			return new WP_Error(
-				'rest_bidopening_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_bidopening_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$bidopening_content = $request->has_param('bidopening_content')?wp_kses_post($request->get_param('bidopening_content')):'';
@@ -352,16 +337,9 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data($bidopening, $new_bidopening_data);
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_info( \WP_REST_Request $request ) {
@@ -370,11 +348,7 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 		$bidopening_post = get_post($bidopening);
 		
 		if (!$bidopening_post || $bidopening_post->post_type !== 'bidopening') {
-			return new WP_Error(
-				'rest_bidopening_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_bidopening_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -650,14 +624,7 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 		$response['info'] = ob_get_clean();
 
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form( \WP_REST_Request $request ) {
@@ -667,11 +634,7 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 		$bidopening_post = get_post($bidopening);
 
 		if (!$bidopening_post || $bidopening_post->post_type !== 'bidopening') {
-			return new WP_Error(
-				'rest_bidopening_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_bidopening_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$bidopening_data = $this->get_data($bidopening);
@@ -863,16 +826,9 @@ class HV_Bidopening_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($bidopening_id) {

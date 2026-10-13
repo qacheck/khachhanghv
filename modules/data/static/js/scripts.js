@@ -24,19 +24,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 					"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 				}
 			})
-			.then(response => {
-				if (!response.ok) {
-					// Lấy nội dung lỗi JSON từ WP_Error (nếu có) rồi ném (throw) lỗi ra ngoài
-					return response.json().then(errBody => {
-						const error = new Error(errBody.message || `Lỗi HTTP: ${response.status}`);
-						error.status = response.status;
-						error.code = errBody.code;
-						throw error; // Lệnh throw này sẽ đẩy luồng dữ liệu nhảy xuống .catch()
-					});
-				}
-				// Nếu thành công, parse JSON và chuyển tiếp sang .then() tiếp theo
-				return response.json();
-			})
+			.then(HV.parseResponse)
 			.then(response => {
 				$body.html(response.data.form);
 				// Khởi tạo lại TinyMCE
@@ -44,17 +32,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
-				if (error.status === 401) {
-					$body.html('Hết phiên đăng nhập. Vui lòng đăng nhập lại!');
-				} else if (error.status === 403) {
-					// Xử lý khi bị chặn bởi permission_callback
-					$body.html(`Từ chối truy cập [${error.code}]: Bạn không có quyền.`);
-				} else if (error.status === 404) {
-					$body.html('Tham số không tồn tại hoặc đã bị xóa!');
-				} else if (!error.status) {
-					// Lỗi không có trạng thái HTTP thường là lỗi rớt mạng (Network Error) hoặc chặn CORS
-					$body.html('Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.');
-				}
+				HV.showError(error, function (msg) { $body.html(msg); });
 			})
 			.finally(() => {
 				$button.prop('disabled', false);
@@ -82,19 +60,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 					"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 				}
 			})
-			.then(response => {
-				if (!response.ok) {
-					// Lấy nội dung lỗi JSON từ WP_Error (nếu có) rồi ném (throw) lỗi ra ngoài
-					return response.json().then(errBody => {
-						const error = new Error(errBody.message || `Lỗi HTTP: ${response.status}`);
-						error.status = response.status;
-						error.code = errBody.code;
-						throw error; // Lệnh throw này sẽ đẩy luồng dữ liệu nhảy xuống .catch()
-					});
-				}
-				// Nếu thành công, parse JSON và chuyển tiếp sang .then() tiếp theo
-				return response.json();
-			})
+			.then(HV.parseResponse)
 			.then(response => {
 				$('.data-'+data+' .data-content').html(response.data['content']);
 				$('.data-'+data+' .data-info').html(response.data['info']);
@@ -116,17 +82,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
-				if (error.status === 401) {
-					console.log('Hết phiên đăng nhập. Vui lòng đăng nhập lại!');
-				} else if (error.status === 403) {
-					// Xử lý khi bị chặn bởi permission_callback
-					console.log(`Từ chối truy cập [${error.code}]: Bạn không có quyền.`);
-				} else if (error.status === 404) {
-					console.log('Tham số không tồn tại hoặc đã bị xóa!');
-				} else if (!error.status) {
-					// Lỗi không có trạng thái HTTP thường là lỗi rớt mạng (Network Error) hoặc chặn CORS
-					console.log('Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.');
-				}
+				HV.showError(error, function (msg) { console.log(msg); });
 			});
 		}
 
@@ -147,36 +103,14 @@ document.addEventListener('DOMContentLoaded', function(e){
 				},
 				body: formData
 			})
-			.then(response => {
-				if (!response.ok) {
-					// Lấy nội dung lỗi JSON từ WP_Error (nếu có) rồi ném (throw) lỗi ra ngoài
-					return response.json().then(errBody => {
-						const error = new Error(errBody.message || `Lỗi HTTP: ${response.status}`);
-						error.status = response.status;
-						error.code = errBody.code;
-						throw error; // Lệnh throw này sẽ đẩy luồng dữ liệu nhảy xuống .catch()
-					});
-				}
-				// Nếu thành công, parse JSON và chuyển tiếp sang .then() tiếp theo
-				return response.json();
-			})
+			.then(HV.parseResponse)
 			.then(response => {
 				get_data_info(formData.get('data'));
 				$response.html(response.data.msg);
 			})
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
-				if (error.status === 401) {
-					$response.html('<p class="text-danger">Hết phiên đăng nhập. Vui lòng đăng nhập lại!</p>');
-				} else if (error.status === 403) {
-					// Xử lý khi bị chặn bởi permission_callback
-					$response.html(`<p class="text-danger">Từ chối truy cập [${error.code}]: Bạn không có quyền.</p>`);
-				} else if (error.status === 404) {
-					$response.html('<p class="text-danger">Tham số không tồn tại hoặc đã bị xóa!</p>');
-				} else if (!error.status) {
-					// Lỗi không có trạng thái HTTP thường là lỗi rớt mạng (Network Error) hoặc chặn CORS
-					$response.html('<p class="text-danger">Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.</p>');
-				}
+				HV.showError(error, function (msg) { $response.html('<p class="text-danger">' + msg + '</p>'); });
 			})
 			.finally(()=>{
 				$button.prop('disabled', false);
@@ -201,19 +135,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 						data: data
 					})
 				})
-				.then(response => {
-					if (!response.ok) {
-						// Lấy nội dung lỗi JSON từ WP_Error (nếu có) rồi ném (throw) lỗi ra ngoài
-						return response.json().then(errBody => {
-							const error = new Error(errBody.message || `Lỗi HTTP: ${response.status}`);
-							error.status = response.status;
-							error.code = errBody.code;
-							throw error; // Lệnh throw này sẽ đẩy luồng dữ liệu nhảy xuống .catch()
-						});
-					}
-					// Nếu thành công, parse JSON và chuyển tiếp sang .then() tiếp theo
-					return response.json();
-				})
+				.then(HV.parseResponse)
 				.then(response => {
 					const tooltip = bootstrap.Tooltip.getOrCreateInstance($this.get(0));
 					if(response.data.status===-1) {
@@ -226,17 +148,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				})
 				.catch(error => {
 					// Phân phối xử lý dựa trên mã lỗi HTTP
-					if (error.status === 401) {
-						console.log('Hết phiên đăng nhập. Vui lòng đăng nhập lại!');
-					} else if (error.status === 403) {
-						// Xử lý khi bị chặn bởi permission_callback
-						console.log(`Từ chối truy cập [${error.code}]: Bạn không có quyền.`);
-					} else if (error.status === 404) {
-						console.log('Tham số không tồn tại hoặc đã bị xóa!');
-					} else if (!error.status) {
-						// Lỗi không có trạng thái HTTP thường là lỗi rớt mạng (Network Error) hoặc chặn CORS
-						console.log('Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.');
-					}
+					HV.showError(error, function (msg) { console.log(msg); });
 					alert(error.message);
 				})
 				.finally(() => {
@@ -263,19 +175,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 						data: data
 					})
 				})
-				.then(response => {
-					if (!response.ok) {
-						// Lấy nội dung lỗi JSON từ WP_Error (nếu có) rồi ném (throw) lỗi ra ngoài
-						return response.json().then(errBody => {
-							const error = new Error(errBody.message || `Lỗi HTTP: ${response.status}`);
-							error.status = response.status;
-							error.code = errBody.code;
-							throw error; // Lệnh throw này sẽ đẩy luồng dữ liệu nhảy xuống .catch()
-						});
-					}
-					// Nếu thành công, parse JSON và chuyển tiếp sang .then() tiếp theo
-					return response.json();
-				})
+				.then(HV.parseResponse)
 				.then(response => {
 					const tooltip = bootstrap.Tooltip.getOrCreateInstance($this.get(0));
 					if(response.data.status===1) {
@@ -288,17 +188,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				})
 				.catch(error => {
 					// Phân phối xử lý dựa trên mã lỗi HTTP
-					if (error.status === 401) {
-						console.log('Hết phiên đăng nhập. Vui lòng đăng nhập lại!');
-					} else if (error.status === 403) {
-						// Xử lý khi bị chặn bởi permission_callback
-						console.log(`Từ chối truy cập [${error.code}]: Bạn không có quyền.`);
-					} else if (error.status === 404) {
-						console.log('Tham số không tồn tại hoặc đã bị xóa!');
-					} else if (!error.status) {
-						// Lỗi không có trạng thái HTTP thường là lỗi rớt mạng (Network Error) hoặc chặn CORS
-						console.log('Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.');
-					}
+					HV.showError(error, function (msg) { console.log(msg); });
 					alert(error.message);
 				})
 				.finally(() => {
@@ -379,30 +269,12 @@ document.addEventListener('DOMContentLoaded', function(e){
 								ids:ids
 							})
 						})
-						.then(response => {
-							if (!response.ok) {
-								return response.json().then(errBody => {
-									const error = new Error(errBody.message || `Lỗi HTTP: ${response.status}`);
-									error.status = response.status;
-									error.code = errBody.code;
-									throw error;
-								});
-							}
-							return response.json();
-						})
+						.then(HV.parseResponse)
 						.then(response => {
 							//console.log(response);
 						})
 						.catch(error => {
-							if (error.status === 401) {
-								console.log('Hết phiên đăng nhập. Vui lòng đăng nhập lại!');
-							} else if (error.status === 403) {
-								console.log(`Từ chối truy cập [${error.code}]: Bạn không có quyền.`);
-							} else if (error.status === 404) {
-								console.log('Tham số không tồn tại hoặc đã bị xóa!');
-							} else if (!error.status) {
-								console.log('Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.');
-							}
+							HV.showError(error, function (msg) { console.log(msg); });
 						});
 					}
 				});
@@ -441,19 +313,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 						direction:direction
 					})
 				})
-				.then(response => {
-					if (!response.ok) {
-						// Lấy nội dung lỗi JSON từ WP_Error (nếu có) rồi ném (throw) lỗi ra ngoài
-						return response.json().then(errBody => {
-							const error = new Error(errBody.message || `Lỗi HTTP: ${response.status}`);
-							error.status = response.status;
-							error.code = errBody.code;
-							throw error; // Lệnh throw này sẽ đẩy luồng dữ liệu nhảy xuống .catch()
-						});
-					}
-					// Nếu thành công, parse JSON và chuyển tiếp sang .then() tiếp theo
-					return response.json();
-				})
+				.then(HV.parseResponse)
 				.then(response => {
 					if(response.success) {
 						//console.log(response.data.ids);
@@ -466,17 +326,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				})
 				.catch(error => {
 					// Phân phối xử lý dựa trên mã lỗi HTTP
-					if (error.status === 401) {
-						$this.text('Hết phiên đăng nhập. Vui lòng đăng nhập lại!');
-					} else if (error.status === 403) {
-						// Xử lý khi bị chặn bởi permission_callback
-						$this.text(`Từ chối truy cập [${error.code}]: Bạn không có quyền.`);
-					} else if (error.status === 404) {
-						$this.text('Tham số không tồn tại hoặc đã bị xóa!');
-					} else if (!error.status) {
-						// Lỗi không có trạng thái HTTP thường là lỗi rớt mạng (Network Error) hoặc chặn CORS
-						$this.text('Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.');
-					}
+					HV.showError(error, function (msg) { $this.text(msg); });
 				})
 				.finally(() => {
 					$btns.prop('disabled', false);

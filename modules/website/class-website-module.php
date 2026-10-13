@@ -158,11 +158,7 @@ class HV_Website_Module extends \HomeViet\Modules\Shortcode_Module
 		$website_post = get_post($website);
 
 		if (!$website_post || $website_post->post_type !== 'website') {
-			return new WP_Error(
-				'rest_website_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_website_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$website_content = $request->has_param('website_content') ? wp_kses_post($request->get_param('website_content')) : '';
@@ -207,16 +203,9 @@ class HV_Website_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data($website, $new_website_data);
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {
@@ -225,11 +214,7 @@ class HV_Website_Module extends \HomeViet\Modules\Shortcode_Module
 		$website_post = get_post($website);
 
 		if (!$website_post || $website_post->post_type !== 'website') {
-			return new WP_Error(
-				'rest_website_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_website_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -421,14 +406,7 @@ class HV_Website_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -437,11 +415,7 @@ class HV_Website_Module extends \HomeViet\Modules\Shortcode_Module
 		$website_post = get_post($website);
 
 		if (!$website_post || $website_post->post_type !== 'website') {
-			return new WP_Error(
-				'rest_website_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_website_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$website_data = $this->get_data($website);
@@ -621,16 +595,9 @@ class HV_Website_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($website) {

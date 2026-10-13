@@ -151,11 +151,7 @@ class HV_Business_Module extends \HomeViet\Modules\Shortcode_Module
 		$business_post = get_post($business);
 
 		if (!$business_post || $business_post->post_type !== 'business') {
-			return new WP_Error(
-				'rest_business_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_business_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -214,14 +210,7 @@ class HV_Business_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function update_business(\WP_REST_Request $request) {
@@ -230,11 +219,7 @@ class HV_Business_Module extends \HomeViet\Modules\Shortcode_Module
 		$business_post = get_post($business);
 
 		if (!$business_post || $business_post->post_type !== 'business') {
-			return new WP_Error(
-				'rest_business_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_business_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$business_content = $request->has_param('business_content')?wp_kses_post($request->get_param('business_content')):'';
@@ -266,16 +251,9 @@ class HV_Business_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data($business, $new_business_data);
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -284,11 +262,7 @@ class HV_Business_Module extends \HomeViet\Modules\Shortcode_Module
 		$business_post = get_post($business);
 
 		if (!$business_post || $business_post->post_type !== 'business') {
-			return new WP_Error(
-				'rest_business_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_business_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$business_data = $this->get_data($business);
@@ -362,16 +336,9 @@ class HV_Business_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($business) {

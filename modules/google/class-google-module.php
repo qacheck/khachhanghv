@@ -157,11 +157,7 @@ class HV_Google_Module extends \HomeViet\Modules\Shortcode_Module
 		$google_post = get_post($google);
 
 		if (!$google_post || $google_post->post_type !== 'google') {
-			return new WP_Error(
-				'rest_google_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_google_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$google_content = $request->has_param('google_content') ? wp_kses_post($request->get_param('google_content')) : '';
@@ -206,16 +202,9 @@ class HV_Google_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data($google, $new_google_data);
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {
@@ -225,11 +214,7 @@ class HV_Google_Module extends \HomeViet\Modules\Shortcode_Module
 		$google_post = get_post($google);
 
 		if (!$google_post || $google_post->post_type !== 'google') {
-			return new WP_Error(
-				'rest_google_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_google_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -421,14 +406,7 @@ class HV_Google_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -437,11 +415,7 @@ class HV_Google_Module extends \HomeViet\Modules\Shortcode_Module
 		$google_post = get_post($google);
 
 		if (!$google_post || $google_post->post_type !== 'google') {
-			return new WP_Error(
-				'rest_google_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_google_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$google_data = $this->get_data($google);
@@ -621,16 +595,9 @@ class HV_Google_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($google) {

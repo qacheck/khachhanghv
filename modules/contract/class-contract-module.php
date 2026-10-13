@@ -224,19 +224,11 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 		$contract_post = get_post($contract);
 
 		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$contract_post || $contract_post->post_type !== 'contract') {
-			return new WP_Error(
-				'rest_contract_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_contract_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$required_content = $request->has_param('required_content')?wp_kses_post($request->get_param('required_content')):'';
@@ -302,16 +294,9 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data( $contract, $data );
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {
@@ -322,19 +307,11 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 		$contract_post = get_post($contract);
 
 		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$contract_post || $contract_post->post_type !== 'contract') {
-			return new WP_Error(
-				'rest_contract_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_contract_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -567,14 +544,7 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$response['info'] = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -585,19 +555,11 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 		$contract_post = get_post($contract);
 
 		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$contract_post || $contract_post->post_type !== 'contract') {
-			return new WP_Error(
-				'rest_contract_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_contract_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$contract_data = $this->get_contract_data($contract, $client);
@@ -876,16 +838,9 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function attachment_delete(\WP_REST_Request $request) {
@@ -895,38 +850,22 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 		$attachment_id = $request->has_param('attachment')?absint($request->get_param('attachment')):0;
 
 		if (!in_array($option, ['file1', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'file9', 'file10'])) {
-			return new WP_Error(
-				'rest_option_incorrect',
-				'Tùy chọn không hợp lệ.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_option_incorrect', 'Tùy chọn không hợp lệ.', 404 );
 		}
 
 		$client_term = get_term_by( 'term_id', $client, 'passwords' );
 		$contract_post = get_post($contract);
 
 		if ($client_term === false) {
-			return new WP_Error(
-				'rest_client_not_found',
-				'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$contract_post || $contract_post->post_type !== 'contract') {
-			return new WP_Error(
-				'rest_contract_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_contract_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$attachment_id) {
-			return new \WP_Error(
-				'rest_attachment_not_found',
-				'Tệp tin không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$deleted = wp_delete_attachment( $attachment_id, true );
@@ -937,35 +876,20 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 		$data[$client] = $contract_data;
 		$this->set_data($contract, $data);
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $deleted,
-			],
-			200
-		);
+		return $this->ok( $deleted );
 	}
 
 	public function fetch_contract_data(\WP_REST_Request $request) {
 		$id = ($request->has_param('id'))?absint($request->get_param('id')):0;
 
 		if (!$id) {
-			return new \WP_Error(
-				'rest_contract_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_contract_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$contract = get_post($id);
 
 		if (!$contract || $contract->post_type !== 'contract') {
-			return new \WP_Error(
-				'rest_contract_not_found',
-				'Thành phần không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_contract_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$clients = get_terms([
@@ -1217,16 +1141,9 @@ class HV_Contract_Module extends \HomeViet\Modules\Shortcode_Module
 		$html = ob_get_clean();
 
 		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'html' => $html
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function set_data($contract, $data) {

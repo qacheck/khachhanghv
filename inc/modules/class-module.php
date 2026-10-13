@@ -251,6 +251,11 @@ abstract class Module {
 		return $post;
 	}
 
+	/** Lỗi REST (WP_Error) với mã HTTP, vd $this->error( 'rest_x_not_found', 'Không tìm thấy', 404 ). */
+	protected function error( $code, $message, $status = 400 ) {
+		return new \WP_Error( $code, $message, [ 'status' => (int) $status ] );
+	}
+
 	/** Phản hồi thành công theo đúng định dạng JS đang dùng. */
 	protected function ok( $data = [], $message = 'Kết quả đã sẵn sàng' ) {
 		return new \WP_REST_Response( [

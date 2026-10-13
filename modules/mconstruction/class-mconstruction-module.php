@@ -99,11 +99,7 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		$mconstruction_post = get_post($mconstruction);
 
 		if (!$mconstruction_post || $mconstruction_post->post_type !== 'mconstruction') {
-			return new WP_Error(
-				'rest_mconstruction_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_mconstruction_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$mconstruction_web = $request->has_param('mconstruction_web')?sanitize_url($request->get_param('mconstruction_web')):'';
@@ -120,16 +116,9 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		fw_set_db_post_option($mconstruction, 'last_date', $mconstruction_last_date);
 		fw_set_db_post_option($mconstruction, 'end_date', $mconstruction_end_date);
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {
@@ -138,11 +127,7 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		$mconstruction_post = get_post($mconstruction);
 
 		if (!$mconstruction_post || $mconstruction_post->post_type !== 'mconstruction') {
-			return new WP_Error(
-				'rest_mconstruction_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_mconstruction_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -164,14 +149,7 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		$response['links'] .= ($mconstruction_data['yt'])?'<a href="'.esc_url($mconstruction_data['yt']).'" class="btn btn-sm btn-primary fw-bold me-1" target="_blank">Youtube</a>':'';
 		$response['links'] .= ($mconstruction_data['tt'])?'<a href="'.esc_url($mconstruction_data['tt']).'" class="btn btn-sm btn-primary fw-bold me-1" target="_blank">Tiktok</a>':'';
 			
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -180,11 +158,7 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		$mconstruction_post = get_post($mconstruction);
 
 		if (!$mconstruction_post || $mconstruction_post->post_type !== 'mconstruction') {
-			return new WP_Error(
-				'rest_mconstruction_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_mconstruction_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$mconstruction_data = $this->get_data($mconstruction);
@@ -226,16 +200,9 @@ class HV_Mconstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_data($mconstruction) {

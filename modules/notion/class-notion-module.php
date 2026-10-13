@@ -158,11 +158,7 @@ class HV_Notion_Module extends \HomeViet\Modules\Shortcode_Module
 		$notion_post = get_post($notion);
 
 		if (!$notion_post || $notion_post->post_type !== 'notion') {
-			return new WP_Error(
-				'rest_notion_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_notion_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$notion_content = $request->has_param('notion_content')?wp_kses_post($request->get_param('notion_content')):'';
@@ -207,16 +203,9 @@ class HV_Notion_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data($notion, $new_notion_data);
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {
@@ -225,11 +214,7 @@ class HV_Notion_Module extends \HomeViet\Modules\Shortcode_Module
 		$notion_post = get_post($notion);
 
 		if (!$notion_post || $notion_post->post_type !== 'notion') {
-			return new WP_Error(
-				'rest_notion_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_notion_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -421,14 +406,7 @@ class HV_Notion_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$response['info'] = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -438,11 +416,7 @@ class HV_Notion_Module extends \HomeViet\Modules\Shortcode_Module
 		$notion_post = get_post($notion);
 
 		if (!$notion_post || $notion_post->post_type !== 'notion') {
-			return new WP_Error(
-				'rest_notion_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_notion_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$notion_data = $this->get_data($notion);
@@ -621,16 +595,9 @@ class HV_Notion_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($notion) {

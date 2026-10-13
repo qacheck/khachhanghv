@@ -162,11 +162,7 @@ class HV_Taxation_Module extends \HomeViet\Modules\Shortcode_Module
 		$taxation_post = get_post($taxation);
 
 		if (!$taxation_post || $taxation_post->post_type !== 'taxation') {
-			return new WP_Error(
-				'rest_taxation_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_taxation_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$taxation_content = $request->has_param('taxation_content') ? wp_kses_post($request->get_param('taxation_content')) : '';
@@ -217,16 +213,9 @@ class HV_Taxation_Module extends \HomeViet\Modules\Shortcode_Module
 
 		$this->set_data($taxation, $new_taxation_data);
 
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'msg' => '<p class="text-success">Đã lưu</p>'
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_info(\WP_REST_Request $request) {
@@ -235,11 +224,7 @@ class HV_Taxation_Module extends \HomeViet\Modules\Shortcode_Module
 		$taxation_post = get_post($taxation);
 
 		if (!$taxation_post || $taxation_post->post_type !== 'taxation') {
-			return new WP_Error(
-				'rest_taxation_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_taxation_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -372,14 +357,7 @@ class HV_Taxation_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$response['info'] = ob_get_clean();
 		
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => $response,
-			],
-			200
-		);
+		return $this->ok( $response );
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
@@ -388,11 +366,7 @@ class HV_Taxation_Module extends \HomeViet\Modules\Shortcode_Module
 		$taxation_post = get_post($taxation);
 
 		if (!$taxation_post || $taxation_post->post_type !== 'taxation') {
-			return new WP_Error(
-				'rest_taxation_not_found',
-				'Phần tử không tồn tại hoặc đã bị xóa trước đó.',
-				array('status' => 404)
-			);
+			return $this->error( 'rest_taxation_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$taxation_data = $this->get_data($taxation);
@@ -506,16 +480,9 @@ class HV_Taxation_Module extends \HomeViet\Modules\Shortcode_Module
 		<?php
 		$form = ob_get_clean();
 
-		return new \WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
+		return $this->ok( [
 					'form' => $form
-				],
-			],
-			200
-		);
+				] );
 	}
 
 	public function get_default_data($taxation) {
