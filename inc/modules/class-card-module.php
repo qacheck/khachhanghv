@@ -9,7 +9,8 @@ namespace HomeViet\Modules;
  *  - Thao tác: sửa nhanh (modal), ẩn/hiện, loại bỏ/sử dụng, kéo-thả sắp xếp, đẩy lên đầu/xuống cuối.
  *
  * Trước đây mỗi module kiểu này là 1 shortcode ~880 dòng PHP + 370 dòng view + 490 dòng JS,
- * chép y nguyên rồi đổi tên (cuong, exterior, filming, furniture, ngoc, regulation...).
+ * chép y nguyên rồi đổi tên (cuong, exterior, filming, furniture, ngoc, regulation, và nhóm
+ * facebook, google, tiktok, website, zalo, idea, notion, supervision, ts24k).
  * Nay toàn bộ logic nằm ở đây + modules/_card/, mỗi module chỉ còn 1 file cấu hình modules/<slug>/module.php.
  *
  * Khác biệt giữa các module được mô tả bằng cấu hình (không phải chép code):
@@ -17,6 +18,8 @@ namespace HomeViet\Modules;
  *  - 'procs'         : số mốc ngày (proc1..procN)
  *  - 'urls'          : danh sách khóa link (url1..url5)
  *  - 'files'         : số file (file1..fileN)
+ *  - 'url_labels', 'info_view', 'content_filter', 'editor_height', 'modal_dialog': khác biệt giao diện nhỏ
+ *    (xem defaults()). Nhóm facebook/zalo/idea... dùng urls ['url'] + info_view 'info-brief'.
  */
 class Card_Module extends Module {
 
@@ -27,6 +30,13 @@ class Card_Module extends Module {
 			'urls'          => [ 'url1', 'url2', 'url3', 'url4', 'url5' ],
 			'files'         => 5,
 			'editor_height' => '560',
+			// Nhãn ô link trong form sửa nhanh, vd ['url' => 'Link dữ liệu']. Không khai báo => "Link 1".."Link 5".
+			'url_labels'     => [],
+			// View phần thông tin dưới ảnh: 'info' (nút bấm, có Link 1..5) | 'info-brief' (chữ, chỉ "Link dữ liệu")
+			'info_view'      => 'info',
+			// Hàm định dạng "Nội dung áp dụng": wp_format_content | wp_get_the_content (chạy filter the_content)
+			'content_filter' => 'wp_format_content',
+			'modal_dialog'   => 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable',
 		] );
 	}
 
@@ -266,7 +276,7 @@ class Card_Module extends Module {
 
 		$response = [
 			'content' => $this->view( 'content-applied', [ 'data' => $data ] ),
-			'info'    => $this->view( 'info', [ 'id' => $id, 'default' => $default, 'data' => $data ] ),
+			'info'    => $this->view( $this->args['info_view'], [ 'id' => $id, 'default' => $default, 'data' => $data ] ),
 			'zalo'    => $this->view( 'zalo', [ 'default' => $default, 'data' => $data ] ),
 		];
 		foreach ( $this->proc_numbers() as $n ) {

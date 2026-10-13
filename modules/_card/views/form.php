@@ -25,6 +25,8 @@ $settings = [
 	],
 ];
 
+$url_labels = (array) $m->arg( 'url_labels' );
+
 $text_fields = [
 	'phone' => 'Số điện thoại',
 	'note'  => 'Ghi chú',
@@ -67,7 +69,7 @@ $text_fields = [
 
 					<?php foreach ( $m->arg( 'urls' ) as $key ) { ?>
 					<div class="mb-3">
-						Link <?php echo esc_html( substr( $key, 3 ) ); ?>
+						<?php echo esc_html( isset( $url_labels[ $key ] ) ? $url_labels[ $key ] : 'Link ' . substr( $key, 3 ) ); ?>
 						<input type="text" id="<?php echo esc_attr( $s . '_' . $key ); ?>" name="<?php echo esc_attr( $s . '_' . $key ); ?>" class="form-control" value="<?php echo esc_attr( $data[ $key ] ); ?>">
 					</div>
 					<?php } ?>

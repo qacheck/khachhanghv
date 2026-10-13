@@ -118,3 +118,6 @@
 .fw-shortcode-{slug}s .{slug}-item.removed .{slug}-toggle::before {
 	content: "\f147";
 }
+.{slug}-file-upload-wrap .fileremove {
+	cursor: pointer;
+}

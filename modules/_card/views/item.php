@@ -72,7 +72,7 @@ $item_class = ( $active ? ' active' : '' ) . ( $removed ? ' removed' : '' );
 			</div>
 		</div>
 		<div class="<?php echo esc_attr( $s ); ?>-info text-center px-1 pb-3">
-			<?php echo $m->view( 'info', [ 'id' => $id, 'default' => $default, 'data' => $data ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php echo $m->view( $m->arg( 'info_view' ), [ 'id' => $id, 'default' => $default, 'data' => $data ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</div>
 
 		<button type="button" class="arrange-item btn btn-sm btn-warning dashicons-before dashicons-arrow-up-alt position-absolute start-0 bottom-0 ms-1 mb-1" data-direction="start" data-id="<?php echo (int) $id; ?>" title="Đẩy lên đầu"></button>
