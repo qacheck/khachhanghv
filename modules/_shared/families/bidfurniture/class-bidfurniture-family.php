@@ -1,14 +1,21 @@
 <?php
 /**
- * Module "bidfurniture" (chuyển từ shortcode Unyson [bidfurniture]). Khai báo trong modules/bidfurniture/module.php.
+ * Lớp dùng chung cho nhóm module: bidfurniture, efurniture (Mở thầu đồ gỗ, BOQ đồ gỗ).
+ * Trước đây mỗi module 1 bản chép (class + view), chỉ khác slug; nay slug lấy từ $this->slug.
+ * Mỗi module chỉ còn modules/<slug>/module.php: return new HV_Bidfurniture_Family_Module( '<slug>', [...] ).
  * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Bidfurniture_Family_Module extends \HomeViet\Modules\Shortcode_Module
 {
+	/** View chung của nhóm (Shortcode_Module::render). */
+	protected function view_file() {
+		return __DIR__ . '/view.php';
+	}
+
 	public $default = [
 		'required_content'=>'',
 		'required_label'=>'',
@@ -47,7 +54,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 
 
 	public function rest_api_init() {
-		register_rest_route('theme-api/v1', '/bidfurniture/data', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/data'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'fetch_bidfurniture_data'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -62,7 +69,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/attachment-delete', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/attachment-delete'), [
 			'methods' => WP_REST_Server::DELETABLE,
 			'callback' => [$this, 'attachment_delete'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -77,7 +84,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/edit-form', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/edit-form'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_edit_form'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -89,7 +96,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 					},
 					'sanitize_callback' => 'absint',
 				],
-				'bidfurniture' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -99,7 +106,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/get-info', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/get-info'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'get_info'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -111,7 +118,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 					},
 					'sanitize_callback' => 'absint',
 				],
-				'bidfurniture' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -121,25 +128,25 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/update', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/update'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'update_bidfurniture'],
 			'permission_callback' => [$this, 'check_permission'],
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/check-uploaded-chunks', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/check-uploaded-chunks'), [
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => [$this, 'check_uploaded_chunks'],
 			'permission_callback' => [$this, 'check_permission'],
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/chunk-upload', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/chunk-upload'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'chunk_upload'],
 			'permission_callback' => [$this, 'check_permission'],
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/toggle-hide', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/toggle-hide'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'bidfurniture_toggle_hide'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -151,7 +158,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 					},
 					'sanitize_callback' => 'absint',
 				],
-				'bidfurniture' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -161,7 +168,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/toggle', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/toggle'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'bidfurniture_toggle'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -173,7 +180,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 					},
 					'sanitize_callback' => 'absint',
 				],
-				'bidfurniture' => [
+				$this->slug => [
 					'required'          => true,
 					'validate_callback' => function($param) {
 						return is_numeric($param);
@@ -183,7 +190,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/sort', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/sort'), [
 			'methods' => WP_REST_Server::CREATABLE,
 			'callback' => [$this, 'sort'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -198,7 +205,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			]
 		]);
 
-		register_rest_route('theme-api/v1', '/bidfurniture/arrange-item', [
+		register_rest_route('theme-api/v1', ('/' . $this->slug . '/arrange-item'), [
 			'methods' => 'POST',
 			'callback' => [$this, 'arrange_item'],
 			'permission_callback' => [$this, 'check_permission'],
@@ -230,11 +237,11 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 
 	
 	public function bidfurniture_toggle( \WP_REST_Request $request ) {
-		return $this->rest_toggle_term_list( $request, 'bidfurniture_removed' );
+		return $this->rest_toggle_term_list( $request, ($this->slug . '_removed') );
 	}
 
 	public function bidfurniture_toggle_hide( \WP_REST_Request $request ) {
-		return $this->rest_toggle_term_list( $request, 'bidfurniture_hide' );
+		return $this->rest_toggle_term_list( $request, ($this->slug . '_hide') );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {
@@ -247,7 +254,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 		];
 
 		$client = $request->has_param('client')?absint($request->get_param('client')):0;
-		$bidfurniture = $request->has_param('bidfurniture')?absint($request->get_param('bidfurniture')):0;
+		$bidfurniture = $request->has_param($this->slug)?absint($request->get_param($this->slug)):0;
 
 		$client_term = get_term_by( 'term_id', $client, 'passwords' );
 		$bidfurniture_post = get_post($bidfurniture);
@@ -256,8 +263,8 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$bidfurniture_post || $bidfurniture_post->post_type !== 'bidfurniture') {
-			return $this->error( 'rest_bidfurniture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$bidfurniture_post || $bidfurniture_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$uploadId = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('uploadId'));
@@ -335,7 +342,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 	public function update_bidfurniture(\WP_REST_Request $request) {
 		
 		$client = $request->has_param('client')?absint($request->get_param('client')):0;
-		$bidfurniture = $request->has_param('bidfurniture')?absint($request->get_param('bidfurniture')):0;
+		$bidfurniture = $request->has_param($this->slug)?absint($request->get_param($this->slug)):0;
 
 		$client_term = get_term_by( 'term_id', $client, 'passwords' );
 		$bidfurniture_post = get_post($bidfurniture);
@@ -344,46 +351,46 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$bidfurniture_post || $bidfurniture_post->post_type !== 'bidfurniture') {
-			return $this->error( 'rest_bidfurniture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$bidfurniture_post || $bidfurniture_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$required_content = $request->has_param('required_content')?wp_kses_post($request->get_param('required_content')):'';
-		$bidfurniture_value = $request->has_param('bidfurniture_value')?sanitize_text_field($request->get_param('bidfurniture_value')):'';
-		$bidfurniture_unit = $request->has_param('bidfurniture_unit')?sanitize_text_field($request->get_param('bidfurniture_unit')):'';
-		$bidfurniture_zalo = $request->has_param('bidfurniture_zalo')?sanitize_text_field($request->get_param('bidfurniture_zalo')):'';
-		$bidfurniture_url = $request->has_param('bidfurniture_url')?sanitize_url($request->get_param('bidfurniture_url')):'';
-		$bidfurniture_url2 = $request->has_param('bidfurniture_url2')?sanitize_url($request->get_param('bidfurniture_url2')):'';
-		$bidfurniture_url3 = $request->has_param('bidfurniture_url3')?sanitize_url($request->get_param('bidfurniture_url3')):'';
-		$bidfurniture_url4 = $request->has_param('bidfurniture_url4')?sanitize_url($request->get_param('bidfurniture_url4')):'';
-		$bidfurniture_url5 = $request->has_param('bidfurniture_url5')?sanitize_url($request->get_param('bidfurniture_url5')):'';
-		$bidfurniture_url6 = $request->has_param('bidfurniture_url6')?sanitize_url($request->get_param('bidfurniture_url6')):'';
-		$bidfurniture_url7 = $request->has_param('bidfurniture_url7')?sanitize_url($request->get_param('bidfurniture_url7')):'';
-		$bidfurniture_url8 = $request->has_param('bidfurniture_url8')?sanitize_url($request->get_param('bidfurniture_url8')):'';
-		$bidfurniture_url9 = $request->has_param('bidfurniture_url9')?sanitize_url($request->get_param('bidfurniture_url9')):'';
-		$bidfurniture_url10 = $request->has_param('bidfurniture_url10')?sanitize_url($request->get_param('bidfurniture_url10')):'';
+		$bidfurniture_value = $request->has_param(($this->slug . '_value'))?sanitize_text_field($request->get_param(($this->slug . '_value'))):'';
+		$bidfurniture_unit = $request->has_param(($this->slug . '_unit'))?sanitize_text_field($request->get_param(($this->slug . '_unit'))):'';
+		$bidfurniture_zalo = $request->has_param(($this->slug . '_zalo'))?sanitize_text_field($request->get_param(($this->slug . '_zalo'))):'';
+		$bidfurniture_url = $request->has_param(($this->slug . '_url'))?sanitize_url($request->get_param(($this->slug . '_url'))):'';
+		$bidfurniture_url2 = $request->has_param(($this->slug . '_url2'))?sanitize_url($request->get_param(($this->slug . '_url2'))):'';
+		$bidfurniture_url3 = $request->has_param(($this->slug . '_url3'))?sanitize_url($request->get_param(($this->slug . '_url3'))):'';
+		$bidfurniture_url4 = $request->has_param(($this->slug . '_url4'))?sanitize_url($request->get_param(($this->slug . '_url4'))):'';
+		$bidfurniture_url5 = $request->has_param(($this->slug . '_url5'))?sanitize_url($request->get_param(($this->slug . '_url5'))):'';
+		$bidfurniture_url6 = $request->has_param(($this->slug . '_url6'))?sanitize_url($request->get_param(($this->slug . '_url6'))):'';
+		$bidfurniture_url7 = $request->has_param(($this->slug . '_url7'))?sanitize_url($request->get_param(($this->slug . '_url7'))):'';
+		$bidfurniture_url8 = $request->has_param(($this->slug . '_url8'))?sanitize_url($request->get_param(($this->slug . '_url8'))):'';
+		$bidfurniture_url9 = $request->has_param(($this->slug . '_url9'))?sanitize_url($request->get_param(($this->slug . '_url9'))):'';
+		$bidfurniture_url10 = $request->has_param(($this->slug . '_url10'))?sanitize_url($request->get_param(($this->slug . '_url10'))):'';
 		
-		$bidfurniture_file_id = $request->has_param('bidfurniture_file_id')?absint($request->get_param('bidfurniture_file_id')):'';
+		$bidfurniture_file_id = $request->has_param(($this->slug . '_file_id'))?absint($request->get_param(($this->slug . '_file_id'))):'';
 		
-		$bidfurniture_required_label = $request->has_param('bidfurniture_required_label')?sanitize_text_field($request->get_param('bidfurniture_required_label')):'';
-		$bidfurniture_required = $request->has_param('bidfurniture_required')?sanitize_text_field($request->get_param('bidfurniture_required')):'';
-		$bidfurniture_received_label = $request->has_param('bidfurniture_received_label')?sanitize_text_field($request->get_param('bidfurniture_received_label')):'';
-		$bidfurniture_received = $request->has_param('bidfurniture_received')?sanitize_text_field($request->get_param('bidfurniture_received')):'';
-		$bidfurniture_completed_label = $request->has_param('bidfurniture_completed_label')?sanitize_text_field($request->get_param('bidfurniture_completed_label')):'';
-		$bidfurniture_completed = $request->has_param('bidfurniture_completed')?sanitize_text_field($request->get_param('bidfurniture_completed')):'';
-		$bidfurniture_sent_label = $request->has_param('bidfurniture_sent_label')?sanitize_text_field($request->get_param('bidfurniture_sent_label')):'';
-		$bidfurniture_sent = $request->has_param('bidfurniture_sent')?sanitize_text_field($request->get_param('bidfurniture_sent')):'';
+		$bidfurniture_required_label = $request->has_param(($this->slug . '_required_label'))?sanitize_text_field($request->get_param(($this->slug . '_required_label'))):'';
+		$bidfurniture_required = $request->has_param(($this->slug . '_required'))?sanitize_text_field($request->get_param(($this->slug . '_required'))):'';
+		$bidfurniture_received_label = $request->has_param(($this->slug . '_received_label'))?sanitize_text_field($request->get_param(($this->slug . '_received_label'))):'';
+		$bidfurniture_received = $request->has_param(($this->slug . '_received'))?sanitize_text_field($request->get_param(($this->slug . '_received'))):'';
+		$bidfurniture_completed_label = $request->has_param(($this->slug . '_completed_label'))?sanitize_text_field($request->get_param(($this->slug . '_completed_label'))):'';
+		$bidfurniture_completed = $request->has_param(($this->slug . '_completed'))?sanitize_text_field($request->get_param(($this->slug . '_completed'))):'';
+		$bidfurniture_sent_label = $request->has_param(($this->slug . '_sent_label'))?sanitize_text_field($request->get_param(($this->slug . '_sent_label'))):'';
+		$bidfurniture_sent = $request->has_param(($this->slug . '_sent'))?sanitize_text_field($request->get_param(($this->slug . '_sent'))):'';
 
-		$bidfurniture_file1 = $request->has_param('bidfurniture_file1')?absint($request->get_param('bidfurniture_file1')):'';
-		$bidfurniture_file2 = $request->has_param('bidfurniture_file2')?absint($request->get_param('bidfurniture_file2')):'';
-		$bidfurniture_file3 = $request->has_param('bidfurniture_file3')?absint($request->get_param('bidfurniture_file3')):'';
-		$bidfurniture_file4 = $request->has_param('bidfurniture_file4')?absint($request->get_param('bidfurniture_file4')):'';
-		$bidfurniture_file5 = $request->has_param('bidfurniture_file5')?absint($request->get_param('bidfurniture_file5')):'';
-		$bidfurniture_file6 = $request->has_param('bidfurniture_file6')?absint($request->get_param('bidfurniture_file6')):'';
-		$bidfurniture_file7 = $request->has_param('bidfurniture_file7')?absint($request->get_param('bidfurniture_file7')):'';
-		$bidfurniture_file8 = $request->has_param('bidfurniture_file8')?absint($request->get_param('bidfurniture_file8')):'';
-		$bidfurniture_file9 = $request->has_param('bidfurniture_file9')?absint($request->get_param('bidfurniture_file9')):'';
-		$bidfurniture_file10 = $request->has_param('bidfurniture_file10')?absint($request->get_param('bidfurniture_file10')):'';
+		$bidfurniture_file1 = $request->has_param(($this->slug . '_file1'))?absint($request->get_param(($this->slug . '_file1'))):'';
+		$bidfurniture_file2 = $request->has_param(($this->slug . '_file2'))?absint($request->get_param(($this->slug . '_file2'))):'';
+		$bidfurniture_file3 = $request->has_param(($this->slug . '_file3'))?absint($request->get_param(($this->slug . '_file3'))):'';
+		$bidfurniture_file4 = $request->has_param(($this->slug . '_file4'))?absint($request->get_param(($this->slug . '_file4'))):'';
+		$bidfurniture_file5 = $request->has_param(($this->slug . '_file5'))?absint($request->get_param(($this->slug . '_file5'))):'';
+		$bidfurniture_file6 = $request->has_param(($this->slug . '_file6'))?absint($request->get_param(($this->slug . '_file6'))):'';
+		$bidfurniture_file7 = $request->has_param(($this->slug . '_file7'))?absint($request->get_param(($this->slug . '_file7'))):'';
+		$bidfurniture_file8 = $request->has_param(($this->slug . '_file8'))?absint($request->get_param(($this->slug . '_file8'))):'';
+		$bidfurniture_file9 = $request->has_param(($this->slug . '_file9'))?absint($request->get_param(($this->slug . '_file9'))):'';
+		$bidfurniture_file10 = $request->has_param(($this->slug . '_file10'))?absint($request->get_param(($this->slug . '_file10'))):'';
 		
 		$data = $this->get_data($client);
 		$bidfurniture_data = $this->item_data_from_data($bidfurniture, $data);
@@ -440,7 +447,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 	public function get_info(\WP_REST_Request $request) {
 
 		$client = $request->get_param('client');
-		$bidfurniture = $request->get_param('bidfurniture');
+		$bidfurniture = $request->get_param($this->slug);
 
 		$client_term = get_term_by( 'term_id', $client, 'passwords' );
 		$bidfurniture_post = get_post($bidfurniture);
@@ -449,8 +456,8 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$bidfurniture_post || $bidfurniture_post->post_type !== 'bidfurniture') {
-			return $this->error( 'rest_bidfurniture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$bidfurniture_post || $bidfurniture_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -501,7 +508,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 
 		ob_start();
 		?>
-		<div class="bidfurniture-title pt-3 mb-1 fs-5 text-green text-uppercase">
+		<div class="<?php echo $this->slug; ?>-title pt-3 mb-1 fs-5 text-green text-uppercase">
 			<?php echo esc_html(get_the_title( $bidfurniture )); ?>
 		</div>
 		
@@ -510,7 +517,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 		if($bidfurniture_value!='') {
 			$phone_number_2 = sanitize_phone_number($bidfurniture_value);
 			?>
-			<div class="bidfurniture-value mb-1 d-flex justify-content-center align-items-center flex-wrap">
+			<div class="<?php echo $this->slug; ?>-value mb-1 d-flex justify-content-center align-items-center flex-wrap">
 				<span class="text-<?=(($bidfurniture_data['value']!='')?'red':'yellow')?> fw-bold"><?php echo esc_html($bidfurniture_value); ?></span>
 				<?php
 				if($phone_number_2!='') {
@@ -526,14 +533,14 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 		$bidfurniture_unit = ($bidfurniture_data['unit']!='')?$bidfurniture_data['unit']:$default_data['unit'];
 		if($bidfurniture_unit) {
 		?>
-		<div class="bidfurniture-unit mb-1">
+		<div class="<?php echo $this->slug; ?>-unit mb-1">
 			<div class="text-<?=(($bidfurniture_data['unit']!='')?'red':'yellow')?> fw-bold"><?php echo esc_html($bidfurniture_unit); ?></div>
 		</div>
 		<?php
 		}
 		?>
 
-		<div class="d-flex flex-wrap justify-content-center bidfurniture-url mb-3">
+		<div class="d-flex flex-wrap justify-content-center <?php echo $this->slug; ?>-url mb-3">
 			<?php
 			if($bidfurniture_data['file1']) {
 				?>
@@ -645,7 +652,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_edit_form(\WP_REST_Request $request) {
 		$client = $request->get_param('client');
-		$bidfurniture = $request->get_param('bidfurniture');
+		$bidfurniture = $request->get_param($this->slug);
 
 		$client_term = get_term_by( 'term_id', $client, 'passwords' );
 		$bidfurniture_post = get_post($bidfurniture);
@@ -654,8 +661,8 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$bidfurniture_post || $bidfurniture_post->post_type !== 'bidfurniture') {
-			return $this->error( 'rest_bidfurniture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$bidfurniture_post || $bidfurniture_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 			
 		$bidfurniture_data = $this->get_bidfurniture_data($bidfurniture, $client);
@@ -664,9 +671,9 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 
 		ob_start();
 		?>
-		<form id="frm-edit-bidfurniture" method="POST" action="" enctype="multipart/form-data">
+		<form id="frm-edit-<?php echo $this->slug; ?>" method="POST" action="" enctype="multipart/form-data">
 			<input type="hidden" id="client" name="client" value="<?=$client?>">
-			<input type="hidden" id="bidfurniture" name="bidfurniture" value="<?=$bidfurniture?>">
+			<input type="hidden" id="<?php echo $this->slug; ?>" name="<?php echo $this->slug; ?>" value="<?=$bidfurniture?>">
 			<div class="row">
 				<div class="col-lg-7">
 					<div class="h-100">
@@ -696,32 +703,32 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 					<div class="h-100">
 						<div class="sticky-top">
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($bidfurniture_data['required_label']!='')?esc_html($bidfurniture_data['required_label']):''; ?>" name="bidfurniture_required_label" id="bidfurniture_required_label" placeholder="Ghi chú ngày 1">
-								<input class="form-control" type="date" value="<?php echo ($bidfurniture_data['required']!='')?esc_html(date('Y-m-d', strtotime($bidfurniture_data['required']))):''; ?>" name="bidfurniture_required" id="bidfurniture_required">
+								<input class="form-control mb-2" type="text" value="<?php echo ($bidfurniture_data['required_label']!='')?esc_html($bidfurniture_data['required_label']):''; ?>" name="<?php echo $this->slug; ?>_required_label" id="<?php echo $this->slug; ?>_required_label" placeholder="Ghi chú ngày 1">
+								<input class="form-control" type="date" value="<?php echo ($bidfurniture_data['required']!='')?esc_html(date('Y-m-d', strtotime($bidfurniture_data['required']))):''; ?>" name="<?php echo $this->slug; ?>_required" id="<?php echo $this->slug; ?>_required">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($bidfurniture_data['received_label']!='')?esc_html($bidfurniture_data['received_label']):''; ?>" name="bidfurniture_received_label" id="bidfurniture_received_label" placeholder="Ghi chú ngày 2">
-								<input class="form-control" type="date" value="<?php echo ($bidfurniture_data['received']!='')?esc_html(date('Y-m-d', strtotime($bidfurniture_data['received']))):''; ?>" name="bidfurniture_received" id="bidfurniture_received">
+								<input class="form-control mb-2" type="text" value="<?php echo ($bidfurniture_data['received_label']!='')?esc_html($bidfurniture_data['received_label']):''; ?>" name="<?php echo $this->slug; ?>_received_label" id="<?php echo $this->slug; ?>_received_label" placeholder="Ghi chú ngày 2">
+								<input class="form-control" type="date" value="<?php echo ($bidfurniture_data['received']!='')?esc_html(date('Y-m-d', strtotime($bidfurniture_data['received']))):''; ?>" name="<?php echo $this->slug; ?>_received" id="<?php echo $this->slug; ?>_received">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($bidfurniture_data['completed_label']!='')?esc_html($bidfurniture_data['completed_label']):''; ?>" name="bidfurniture_completed_label" id="bidfurniture_completed_label" placeholder="Ghi chú ngày 3">
-								<input class="form-control" type="date" value="<?php echo ($bidfurniture_data['completed']!='')?esc_html(date('Y-m-d', strtotime($bidfurniture_data['completed']))):''; ?>" name="bidfurniture_completed" id="bidfurniture_completed">
+								<input class="form-control mb-2" type="text" value="<?php echo ($bidfurniture_data['completed_label']!='')?esc_html($bidfurniture_data['completed_label']):''; ?>" name="<?php echo $this->slug; ?>_completed_label" id="<?php echo $this->slug; ?>_completed_label" placeholder="Ghi chú ngày 3">
+								<input class="form-control" type="date" value="<?php echo ($bidfurniture_data['completed']!='')?esc_html(date('Y-m-d', strtotime($bidfurniture_data['completed']))):''; ?>" name="<?php echo $this->slug; ?>_completed" id="<?php echo $this->slug; ?>_completed">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($bidfurniture_data['sent_label']!='')?esc_html($bidfurniture_data['sent_label']):''; ?>" name="bidfurniture_sent_label" id="bidfurniture_sent_label" placeholder="Ghi chú ngày 4">
-								<input class="form-control" type="date" value="<?php echo ($bidfurniture_data['sent']!='')?esc_html(date('Y-m-d', strtotime($bidfurniture_data['sent']))):''; ?>" name="bidfurniture_sent" id="bidfurniture_sent">
+								<input class="form-control mb-2" type="text" value="<?php echo ($bidfurniture_data['sent_label']!='')?esc_html($bidfurniture_data['sent_label']):''; ?>" name="<?php echo $this->slug; ?>_sent_label" id="<?php echo $this->slug; ?>_sent_label" placeholder="Ghi chú ngày 4">
+								<input class="form-control" type="date" value="<?php echo ($bidfurniture_data['sent']!='')?esc_html(date('Y-m-d', strtotime($bidfurniture_data['sent']))):''; ?>" name="<?php echo $this->slug; ?>_sent" id="<?php echo $this->slug; ?>_sent">
 							</div>
 							<div class="mb-3">
 								Tên - Số điện thoại
-								<input type="text" id="bidfurniture_value" name="bidfurniture_value" class="form-control" value="<?php echo esc_attr($bidfurniture_data['value']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_value" name="<?php echo $this->slug; ?>_value" class="form-control" value="<?php echo esc_attr($bidfurniture_data['value']); ?>">
 							</div>
 							<div class="mb-3">
 								Người kết nối
-								<input type="text" id="bidfurniture_unit" name="bidfurniture_unit" class="form-control" value="<?php echo esc_attr($bidfurniture_data['unit']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_unit" name="<?php echo $this->slug; ?>_unit" class="form-control" value="<?php echo esc_attr($bidfurniture_data['unit']); ?>">
 							</div>
 							<div class="mb-3">
 								Link nhóm zalo
-								<input type="text" id="bidfurniture_zalo" name="bidfurniture_zalo" class="form-control" value="<?php echo esc_attr($bidfurniture_data['zalo']); ?>">
+								<input type="text" id="<?php echo $this->slug; ?>_zalo" name="<?php echo $this->slug; ?>_zalo" class="form-control" value="<?php echo esc_attr($bidfurniture_data['zalo']); ?>">
 							</div>
 						</div>
 					</div>
@@ -730,8 +737,8 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			<div class="row">
 				<div class="col mb-3">
 					Slice 1
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file1" value="<?php echo ($bidfurniture_data['file1'])?absint($bidfurniture_data['file1']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file1" value="<?php echo ($bidfurniture_data['file1'])?absint($bidfurniture_data['file1']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -744,19 +751,19 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file1'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 1
-					<input type="text" id="bidfurniture_url" name="bidfurniture_url" class="form-control" value="<?php echo ($bidfurniture_data['url'])?esc_url($bidfurniture_data['url']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url" name="<?php echo $this->slug; ?>_url" class="form-control" value="<?php echo ($bidfurniture_data['url'])?esc_url($bidfurniture_data['url']):''; ?>">
 				</div>
 			</div>
 			<div class="row">
 				<div class="col mb-3">
 					Slice 2
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file2" value="<?php echo ($bidfurniture_data['file2'])?absint($bidfurniture_data['file2']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file2" value="<?php echo ($bidfurniture_data['file2'])?absint($bidfurniture_data['file2']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -769,19 +776,19 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file2'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 2
-					<input type="text" id="bidfurniture_url2" name="bidfurniture_url2" class="form-control" value="<?php echo ($bidfurniture_data['url2'])?esc_url($bidfurniture_data['url2']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url2" name="<?php echo $this->slug; ?>_url2" class="form-control" value="<?php echo ($bidfurniture_data['url2'])?esc_url($bidfurniture_data['url2']):''; ?>">
 				</div>
 			</div>
 			<div class="row">
 				<div class="col mb-3">
 					Slice 3
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file3" value="<?php echo ($bidfurniture_data['file3'])?absint($bidfurniture_data['file3']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file3" value="<?php echo ($bidfurniture_data['file3'])?absint($bidfurniture_data['file3']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -794,19 +801,19 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file3'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 3
-					<input type="text" id="bidfurniture_url3" name="bidfurniture_url3" class="form-control" value="<?php echo ($bidfurniture_data['url3'])?esc_url($bidfurniture_data['url3']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url3" name="<?php echo $this->slug; ?>_url3" class="form-control" value="<?php echo ($bidfurniture_data['url3'])?esc_url($bidfurniture_data['url3']):''; ?>">
 				</div>
 			</div>
 			<div class="row">
 				<div class="col mb-3">
 					Slice 4
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file4" value="<?php echo ($bidfurniture_data['file4'])?absint($bidfurniture_data['file4']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file4" value="<?php echo ($bidfurniture_data['file4'])?absint($bidfurniture_data['file4']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -819,19 +826,19 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file4'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 4
-					<input type="text" id="bidfurniture_url4" name="bidfurniture_url4" class="form-control" value="<?php echo ($bidfurniture_data['url4'])?esc_url($bidfurniture_data['url4']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url4" name="<?php echo $this->slug; ?>_url4" class="form-control" value="<?php echo ($bidfurniture_data['url4'])?esc_url($bidfurniture_data['url4']):''; ?>">
 				</div>
 			</div>
 			<div class="row">
 				<div class="col mb-3">
 					Slice 5
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file5" value="<?php echo ($bidfurniture_data['file5'])?absint($bidfurniture_data['file5']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file5" value="<?php echo ($bidfurniture_data['file5'])?absint($bidfurniture_data['file5']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -844,19 +851,19 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file5'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 5
-					<input type="text" id="bidfurniture_url5" name="bidfurniture_url5" class="form-control" value="<?php echo ($bidfurniture_data['url5'])?esc_url($bidfurniture_data['url5']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url5" name="<?php echo $this->slug; ?>_url5" class="form-control" value="<?php echo ($bidfurniture_data['url5'])?esc_url($bidfurniture_data['url5']):''; ?>">
 				</div>
 			</div>
 			<div class="row">
 				<div class="col mb-3">
 					Slice 6
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file6" value="<?php echo ($bidfurniture_data['file6'])?absint($bidfurniture_data['file6']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file6" value="<?php echo ($bidfurniture_data['file6'])?absint($bidfurniture_data['file6']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -869,19 +876,19 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file6'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 6
-					<input type="text" id="bidfurniture_url6" name="bidfurniture_url6" class="form-control" value="<?php echo ($bidfurniture_data['url6'])?esc_url($bidfurniture_data['url6']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url6" name="<?php echo $this->slug; ?>_url6" class="form-control" value="<?php echo ($bidfurniture_data['url6'])?esc_url($bidfurniture_data['url6']):''; ?>">
 				</div>
 			</div>
 			<div class="row">
 				<div class="col mb-3">
 					Slice 7
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file7" value="<?php echo ($bidfurniture_data['file7'])?absint($bidfurniture_data['file7']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file7" value="<?php echo ($bidfurniture_data['file7'])?absint($bidfurniture_data['file7']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -894,19 +901,19 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file7'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 7
-					<input type="text" id="bidfurniture_url7" name="bidfurniture_url7" class="form-control" value="<?php echo ($bidfurniture_data['url7'])?esc_url($bidfurniture_data['url7']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url7" name="<?php echo $this->slug; ?>_url7" class="form-control" value="<?php echo ($bidfurniture_data['url7'])?esc_url($bidfurniture_data['url7']):''; ?>">
 				</div>
 			</div>
 			<div class="row">
 				<div class="col mb-3">
 					Slice 8
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file8" value="<?php echo ($bidfurniture_data['file8'])?absint($bidfurniture_data['file8']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file8" value="<?php echo ($bidfurniture_data['file8'])?absint($bidfurniture_data['file8']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -919,19 +926,19 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file8'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 8
-					<input type="text" id="bidfurniture_url8" name="bidfurniture_url8" class="form-control" value="<?php echo ($bidfurniture_data['url8'])?esc_url($bidfurniture_data['url8']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url8" name="<?php echo $this->slug; ?>_url8" class="form-control" value="<?php echo ($bidfurniture_data['url8'])?esc_url($bidfurniture_data['url8']):''; ?>">
 				</div>
 			</div>
 			<div class="row">
 				<div class="col mb-3">
 					Slice 9
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file9" value="<?php echo ($bidfurniture_data['file9'])?absint($bidfurniture_data['file9']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file9" value="<?php echo ($bidfurniture_data['file9'])?absint($bidfurniture_data['file9']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -944,19 +951,19 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file9'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 9
-					<input type="text" id="bidfurniture_url9" name="bidfurniture_url9" class="form-control" value="<?php echo ($bidfurniture_data['url9'])?esc_url($bidfurniture_data['url9']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url9" name="<?php echo $this->slug; ?>_url9" class="form-control" value="<?php echo ($bidfurniture_data['url9'])?esc_url($bidfurniture_data['url9']):''; ?>">
 				</div>
 			</div>
 			<div class="row">
 				<div class="col mb-3">
 					Slice 10
-					<div class="bidfurniture-file-upload-wrap d-flex border p-1">
-						<input type="hidden" class="bidfurniture_file" name="bidfurniture_file10" value="<?php echo ($bidfurniture_data['file10'])?absint($bidfurniture_data['file10']):''; ?>">
+					<div class="<?php echo $this->slug; ?>-file-upload-wrap d-flex border p-1">
+						<input type="hidden" class="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file10" value="<?php echo ($bidfurniture_data['file10'])?absint($bidfurniture_data['file10']):''; ?>">
 						<div class="flex-grow-1 file_preview">
 							<div class="d-flex align-items-start flex-wrap">
 								<span class="filename">
@@ -969,12 +976,12 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 								<a href="javascript:;" class="fileremove text-red ms-2<?php echo ($bidfurniture_data['file10'])?'':' hide'; ?>"><span class="dashicons dashicons-dismiss"></span></a>
 							</div>
 						</div>
-						<div class=""><button type="button" class="btn btn-sm btn-danger bidfurniture_file_upload_button text-nowrap">Tải lên</button></div>
+						<div class=""><button type="button" class="btn btn-sm btn-danger <?php echo $this->slug; ?>_file_upload_button text-nowrap">Tải lên</button></div>
 					</div>
 				</div>
 				<div class="col mb-3">
 					Link dự toán 10
-					<input type="text" id="bidfurniture_url10" name="bidfurniture_url10" class="form-control" value="<?php echo ($bidfurniture_data['url10'])?esc_url($bidfurniture_data['url10']):''; ?>">
+					<input type="text" id="<?php echo $this->slug; ?>_url10" name="<?php echo $this->slug; ?>_url10" class="form-control" value="<?php echo ($bidfurniture_data['url10'])?esc_url($bidfurniture_data['url10']):''; ?>">
 				</div>
 			</div>
 			<div class="mb-3">
@@ -982,7 +989,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 				<div class="row row-cols-2 g-0 p-2 border rounded-2">
 					<div class="col">
 						<div id="attachment-uploaded">
-							<input type="hidden" id="bidfurniture_file_id" name="bidfurniture_file_id" value="<?=esc_attr($bidfurniture_data['file_id'])?>">
+							<input type="hidden" id="<?php echo $this->slug; ?>_file_id" name="<?php echo $this->slug; ?>_file_id" value="<?=esc_attr($bidfurniture_data['file_id'])?>">
 							<div class="input-group input-group-sm">
 								<div class="form-control text-truncate">
 									<?php
@@ -991,7 +998,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 									}
 									?>	
 								</div>
-								<button class="btn btn-sm btn-warning" id="bidfurniture_remove_file" type="button" <?php disabled( '', $bidfurniture_data['file_id'], true ); ?>>Xóa file</button>
+								<button class="btn btn-sm btn-warning" id="<?php echo $this->slug; ?>_remove_file" type="button" <?php disabled( '', $bidfurniture_data['file_id'], true ); ?>>Xóa file</button>
 							</div>
 							
 						</div>
@@ -1004,20 +1011,20 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 							<button type="button" class="abort btn btn-sm btn-danger ms-2">Hủy</button>
 						</div>
 					</div>
-					<label class="col d-block ps-5" for="bidfurniture_file">
+					<label class="col d-block ps-5" for="<?php echo $this->slug; ?>_file">
 						<div class="input-group input-group-sm">
 							<div class="form-control text-nowrap text-truncate">Chọn file cần tải lên</div>
 							<span class="btn btn-primary">Bấm tải lên</span>
 						</div>
 						<div style="width: 0;height: 0;overflow: hidden;">
-							<input type="file" id="bidfurniture_file" name="bidfurniture_file" class="form-control">
+							<input type="file" id="<?php echo $this->slug; ?>_file" name="<?php echo $this->slug; ?>_file" class="form-control">
 						</div>
 					</label>
 				</div>
 			</div>
-			<div id="edit-bidfurniture-response" class="text-center"></div>
+			<div id="edit-<?php echo $this->slug; ?>-response" class="text-center"></div>
 			<div class="mb-3">
-				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-bidfurniture-submit">Lưu lại</button>
+				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-<?php echo $this->slug; ?>-submit">Lưu lại</button>
 			</div>
 		</form>
 		<?php
@@ -1031,7 +1038,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 	public function attachment_delete(\WP_REST_Request $request) {
 		$option = $request->has_param('option')?sanitize_key($request->get_param('option')):'';
 		$client = $request->has_param('client')?absint($request->get_param('client')):0;
-		$bidfurniture = $request->has_param('bidfurniture')?absint($request->get_param('bidfurniture')):0;
+		$bidfurniture = $request->has_param($this->slug)?absint($request->get_param($this->slug)):0;
 		$attachment_id = $request->has_param('attachment')?absint($request->get_param('attachment')):0;
 
 		if (!in_array($option, ['file1', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'file9', 'file10', 'file_id'])) {
@@ -1045,8 +1052,8 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 			return $this->error( 'rest_client_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$bidfurniture_post || $bidfurniture_post->post_type !== 'bidfurniture') {
-			return $this->error( 'rest_bidfurniture_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$bidfurniture_post || $bidfurniture_post->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$attachment_id) {
@@ -1070,13 +1077,13 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 		$id = ($request->has_param('id'))?absint($request->get_param('id')):0;
 
 		if (!$id) {
-			return $this->error( 'rest_bidfurniture_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$bidfurniture = get_post($id);
 
-		if (!$bidfurniture || $bidfurniture->post_type !== 'bidfurniture') {
-			return $this->error( 'rest_bidfurniture_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$bidfurniture || $bidfurniture->post_type !== $this->slug) {
+			return $this->error( ('rest_' . $this->slug . '_not_found'), 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$clients = get_terms([
@@ -1087,7 +1094,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 		$has_data = false;
 
 		ob_start();
-		echo '<table class="bidfurniture-data table table-striped table-hover table-bordered">';
+		echo ('<table class="' . $this->slug . '-data table table-striped table-hover table-bordered">');
 		foreach ($clients as $client) {
 			$bidfurniture_data = $this->get_bidfurniture_data($id, $client->term_id);
 
@@ -1162,7 +1169,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file1'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file1" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file1']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file1" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file1']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1179,7 +1186,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file2'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file2" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file2']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file2" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file2']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1196,7 +1203,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file3'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file3" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file3']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file3" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file3']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1213,7 +1220,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file4'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file4" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file4']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file4" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file4']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1230,7 +1237,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file5'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file5" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file5']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file5" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file5']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1247,7 +1254,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file6'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file6" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file6']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file6" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file6']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1264,7 +1271,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file7'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file7" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file7']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file7" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file7']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1281,7 +1288,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file8'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file8" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file8']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file8" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file8']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1298,7 +1305,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file9'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file9" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file9']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file9" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file9']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1315,7 +1322,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file10'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file10" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file10']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file10" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file10']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1372,7 +1379,7 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($bidfurniture_data['file_id'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-client="<?=$client->term_id?>" data-option="file_id" data-bidfurniture="<?=$id?>" data-attachment="<?=$bidfurniture_data['file_id']?>" data-basename="<?=esc_attr($basename)?>" class="bidfurniture-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-client="<?=$client->term_id?>" data-option="file_id" data-<?php echo $this->slug; ?>="<?=$id?>" data-attachment="<?=$bidfurniture_data['file_id']?>" data-basename="<?=esc_attr($basename)?>" class="<?php echo $this->slug; ?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -1398,28 +1405,28 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_default_data($bidfurniture) {
 		return [
-			'content' => fw_get_db_post_option($bidfurniture, 'bidfurniture_content'),
-			'content_voice' => fw_get_db_post_option($bidfurniture, 'bidfurniture_content_voice'),
-			'value' => fw_get_db_post_option($bidfurniture, 'bidfurniture_value'),
-			'unit' => fw_get_db_post_option($bidfurniture, 'bidfurniture_unit'),
-			'zalo' => fw_get_db_post_option($bidfurniture, 'bidfurniture_zalo'),
-			'url' => fw_get_db_post_option($bidfurniture, 'bidfurniture_url'),
-			'file' => fw_get_db_post_option($bidfurniture, 'bidfurniture_file'),
-			'profile' => fw_get_db_post_option($bidfurniture, 'bidfurniture_profile'),
-			'sample' => fw_get_db_post_option($bidfurniture, 'bidfurniture_sample'),
-			'contract' => fw_get_db_post_option($bidfurniture, 'bidfurniture_contract'),
-			'pcpath' => fw_get_db_post_option($bidfurniture, 'bidfurniture_pcpath'),
+			'content' => fw_get_db_post_option($bidfurniture, ($this->slug . '_content')),
+			'content_voice' => fw_get_db_post_option($bidfurniture, ($this->slug . '_content_voice')),
+			'value' => fw_get_db_post_option($bidfurniture, ($this->slug . '_value')),
+			'unit' => fw_get_db_post_option($bidfurniture, ($this->slug . '_unit')),
+			'zalo' => fw_get_db_post_option($bidfurniture, ($this->slug . '_zalo')),
+			'url' => fw_get_db_post_option($bidfurniture, ($this->slug . '_url')),
+			'file' => fw_get_db_post_option($bidfurniture, ($this->slug . '_file')),
+			'profile' => fw_get_db_post_option($bidfurniture, ($this->slug . '_profile')),
+			'sample' => fw_get_db_post_option($bidfurniture, ($this->slug . '_sample')),
+			'contract' => fw_get_db_post_option($bidfurniture, ($this->slug . '_contract')),
+			'pcpath' => fw_get_db_post_option($bidfurniture, ($this->slug . '_pcpath')),
 		];
 	}
 
 	public function get_data($client) {
-		$data = get_term_meta($client, 'bidfurniture', true);
+		$data = get_term_meta($client, $this->slug, true);
 		if(!is_array($data)) $data = [];
 		return $data;
 	}
 
 	public function set_data($client, $data) {
-		return update_term_meta( $client, 'bidfurniture', $data );
+		return update_term_meta( $client, $this->slug, $data );
 	}
 
 	public function get_bidfurniture_data($bidfurniture, $client) {
@@ -1428,8 +1435,8 @@ class HV_Bidfurniture_Module extends \HomeViet\Modules\Shortcode_Module
 	}
 
 	public function edit_modal() {
-		$this->modal( 'edit-bidfurniture', [ 'static' => true, 'dialog' => 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable' ] );
-		$this->modal( 'bidfurniture-data', [ 'body' => 'Đang tải...' ] );
+		$this->modal( ('edit-' . $this->slug), [ 'static' => true, 'dialog' => 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable' ] );
+		$this->modal( ($this->slug . '-data'), [ 'body' => 'Đang tải...' ] );
 	}
 
 }

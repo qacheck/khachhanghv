@@ -3,17 +3,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 	
 	jQuery(function($){
 
-		$(document).on('click', '.bidfurniture-attachment-delete', function(e){
+		$(document).on('click', '.__SLUG__-attachment-delete', function(e){
 			let $button = $(this),
 				option = $button.data('option'),
 				client = parseInt($button.data('client')),
-				bidfurniture = parseInt($button.data('bidfurniture')),
+				__SLUG__ = parseInt($button.data('__SLUG__')),
 				attachment = parseInt($button.data('attachment')),
 				basename = $button.data('basename');
 
 			if(confirm('Xóa file "'+basename+'"?')) {
 				$button.prop('disabled', true);
-				fetch(API.root+"/v1/bidfurniture/attachment-delete", {
+				fetch(API.root+"/v1/__SLUG__/attachment-delete", {
 					method: "DELETE",
 					headers: {
 						"Content-Type": "application/json",
@@ -22,13 +22,13 @@ document.addEventListener('DOMContentLoaded', function(e){
 					body: JSON.stringify({
 						option: option,
 						client: client,
-						bidfurniture: bidfurniture,
+						__SLUG__: __SLUG__,
 						attachment: attachment
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
-					get_bidfurniture_info(client, bidfurniture);
+					get___SLUG___info(client, __SLUG__);
 					$('.attachment-wrap-'+attachment).remove();
 					$button.remove();
 				})
@@ -43,19 +43,19 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('#bidfurniture-data').on('show.bs.modal', function (event) {
+		$('#__SLUG__-data').on('show.bs.modal', function (event) {
 			let $modal = $(this),
 				$button = $(event.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,bidfurniture = $button.data('bidfurniture')
-				,bidfurniture_title = $button.data('bidfurniture-title')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
-			$('#bidfurniture-data-label').text(bidfurniture_title);
+			$('#__SLUG__-data-label').text(__SLUG___title);
 			$button.prop('disabled', true);
 
-			const url = buildGetUrl(API.root+"/v1/bidfurniture/data", {
-				id: bidfurniture
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/data", {
+				id: __SLUG__
 			});
 
 			fetch(url, {
@@ -80,28 +80,28 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			$('#bidfurniture-data-label').text('');
+			$('#__SLUG__-data-label').text('');
 			$body.html('Đang tải...');
 		});
 
 		let uploadId = '';
 		let upload_controller = null;
 
-		$('#edit-bidfurniture').on('show.bs.modal', function (event) {
+		$('#edit-__SLUG__').on('show.bs.modal', function (event) {
 			let $modal = $(this),
 				$button = $(event.relatedTarget)
 				,$body = $modal.find('.modal-body')
 				,client = $button.data('client')
-				,bidfurniture = $button.data('bidfurniture')
-				,bidfurniture_title = $button.data('bidfurniture-title')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
 			$button.prop('disabled', true);
-			$('#edit-bidfurniture-label').text(bidfurniture_title);
+			$('#edit-__SLUG__-label').text(__SLUG___title);
 
-			const url = buildGetUrl(API.root+"/v1/bidfurniture/edit-form", {
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/edit-form", {
 				client:client,
-				bidfurniture:bidfurniture
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 
 			wp.editor.remove('required_content');
 
-			$('#edit-bidfurniture-label').text('');
+			$('#edit-__SLUG__-label').text('');
 			$body.html('');
 
 			if(upload_controller) {
@@ -138,10 +138,10 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		function get_bidfurniture_info(client, bidfurniture, save=true) {
-			const url = buildGetUrl(API.root+"/v1/bidfurniture/get-info", {
+		function get___SLUG___info(client, __SLUG__, save=true) {
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/get-info", {
 				client:client,
-				bidfurniture:bidfurniture
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -153,20 +153,20 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				$('.bidfurniture-'+bidfurniture+' .required-content').html(response.data['required_content']);
-				$('.bidfurniture-'+bidfurniture+' .bidfurniture-info').html(response.data['info']);
-				$('.bidfurniture-'+bidfurniture+' .zalo-link').html(response.data['zalo']);
-				$('.bidfurniture-'+bidfurniture+' .file-download').html(response.data['file']);
-				$('.bidfurniture-'+bidfurniture+' .bidfurniture-required').html(response.data['required']);
-				$('.bidfurniture-'+bidfurniture+' .bidfurniture-received').html(response.data['received']);
-				$('.bidfurniture-'+bidfurniture+' .bidfurniture-completed').html(response.data['completed']);
-				$('.bidfurniture-'+bidfurniture+' .bidfurniture-sent').html(response.data['sent']);
+				$('.__SLUG__-'+__SLUG__+' .required-content').html(response.data['required_content']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-info').html(response.data['info']);
+				$('.__SLUG__-'+__SLUG__+' .zalo-link').html(response.data['zalo']);
+				$('.__SLUG__-'+__SLUG__+' .file-download').html(response.data['file']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-required').html(response.data['required']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-received').html(response.data['received']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-completed').html(response.data['completed']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-sent').html(response.data['sent']);
 				if(save) {
-					$('#edit-bidfurniture .btn-close').trigger('click');
+					$('#edit-__SLUG__ .btn-close').trigger('click');
 				}
 				
 				// ✅ Sau khi nội dung được thêm vào DOM, khởi tạo popover mới
-				$('.bidfurniture-'+bidfurniture+' .required-content [data-bs-toggle="popover"]').each(function() {
+				$('.__SLUG__-'+__SLUG__+' .required-content [data-bs-toggle="popover"]').each(function() {
 					new bootstrap.Popover(this, {
 						html: true,
 						sanitize: false, // ⚠️ Bắt buộc tắt sanitize ở đây
@@ -179,17 +179,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		}
 
-		$(document).on('submit', '#frm-edit-bidfurniture', function(e){
+		$(document).on('submit', '#frm-edit-__SLUG__', function(e){
 			e.preventDefault();
 			let $form = $(this)
 				,formData = new FormData($form[0])
 				,$button = $form.find('[type="submit"]')
-				,$response = $('#edit-bidfurniture-response')
+				,$response = $('#edit-__SLUG__-response')
 				;
 			$button.prop('disabled', true);
 			$response.html('<p class="text-primary">Đang xử lý...</p>');
 
-			fetch(API.root+"/v1/bidfurniture/update", {
+			fetch(API.root+"/v1/__SLUG__/update", {
 				method: "POST",
 				headers: {
 					"X-WP-Nonce": API.nonce
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				get_bidfurniture_info(formData.get('client'), formData.get('bidfurniture'));
+				get___SLUG___info(formData.get('client'), formData.get('__SLUG__'));
 				$response.html(response.data.msg);
 			})
 			.catch(error => {
@@ -220,20 +220,20 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		});
 
-		$(document).on('click', '#bidfurniture_remove_file', function(e){
+		$(document).on('click', '#__SLUG___remove_file', function(e){
 			e.preventDefault();
 			let $this = $(this), $wrap = $this.closest('.input-group');
-			$('#bidfurniture_file_id').val('');
+			$('#__SLUG___file_id').val('');
 			$this.prop('disabled', true);
 			$wrap.find('.form-control').html('');
 		});
 
-		$(document).on('input', '#bidfurniture_file', function() {
+		$(document).on('input', '#__SLUG___file', function() {
 			let $input = $(this), $form = $input.closest('form'), files = $input.prop('files');
-			$input.closest('[for="bidfurniture_file"]').find('.form-control').text($input.val().split('\\').pop());
+			$input.closest('[for="__SLUG___file"]').find('.form-control').text($input.val().split('\\').pop());
 			
 			let client = $form.find('#client').val(),
-				bidfurniture = $form.find('#bidfurniture').val(),
+				__SLUG__ = $form.find('#__SLUG__').val(),
 				$uploaded = $form.find('#attachment-uploaded'),
 				$uploaded_error = $form.find('#attachment-uploaded-error'),
 				$upload_bar = $form.find('#attachment-upload-bar');
@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				$upload_bar.addClass('d-none').removeClass('d-flex');
 		
 				$input.prop('files', new DataTransfer().files);
-				$input.closest('[for="bidfurniture_file"]').find('.form-control').text('');
+				$input.closest('[for="__SLUG___file"]').find('.form-control').text('');
 
 			});
 
@@ -288,7 +288,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 					formData.append('chunkIndex', chunkIndex);
 					formData.append('totalChunks', totalChunks);
 					formData.append('client', client);
-					formData.append('bidfurniture', bidfurniture);
+					formData.append('__SLUG__', __SLUG__);
 
 					if(upload_controller) {
 						upload_controller.abort();
@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 
 					upload_controller = new AbortController();
 
-					fetch(API.root+"/v1/bidfurniture/chunk-upload", {
+					fetch(API.root+"/v1/__SLUG__/chunk-upload", {
 						method: "POST",
 						signal: upload_controller.signal,
 						headers: {
@@ -328,17 +328,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 						uploadNext(uploadedChunks);
 
 						if(response.data.completed) {
-							$uploaded.find('#bidfurniture_file_id').val(response.data.file_id);
-							$uploaded.find('#bidfurniture_remove_file').prop('disabled', false);
+							$uploaded.find('#__SLUG___file_id').val(response.data.file_id);
+							$uploaded.find('#__SLUG___remove_file').prop('disabled', false);
 							$uploaded.find('.form-control').text(response.data.filename);
 
-							get_bidfurniture_info(client, bidfurniture, false);
+							get___SLUG___info(client, __SLUG__, false);
 
 							setTimeout(function(){
 								$uploaded.removeClass('d-none');
 								$upload_bar.addClass('d-none').removeClass('d-flex');
 								$input.prop('files', new DataTransfer().files);
-								$input.closest('[for="bidfurniture_file"]').find('.form-control').text('');
+								$input.closest('[for="__SLUG___file"]').find('.form-control').text('');
 							},1000);
 
 						} else if (chunkIndex == totalChunks) {
@@ -352,7 +352,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 					});
 				}
 
-				const url = buildGetUrl(API.root+"/v1/bidfurniture/check-uploaded-chunks", {
+				const url = buildGetUrl(API.root+"/v1/__SLUG__/check-uploaded-chunks", {
 					uploadId:uploadId
 				});
 
@@ -389,16 +389,16 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.bidfurniture-hide').on('click', function(e){
+		$('.__SLUG__-hide').on('click', function(e){
 			let $this = $(this),
 				client = $this.data('client'),
-				bidfurniture = $this.data('bidfurniture'),
-				bidfurniture_title = $this.data('bidfurnitureTitle'),
-				$bidfurniture = $this.closest('.bidfurniture-item');
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $this.closest('.__SLUG__-item');
 
-			if(confirm('Ẩn/Hiện "'+bidfurniture_title+'" ?')) {
+			if(confirm('Ẩn/Hiện "'+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/bidfurniture/toggle-hide", {
+				fetch(API.root+"/v1/__SLUG__/toggle-hide", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
@@ -406,15 +406,15 @@ document.addEventListener('DOMContentLoaded', function(e){
 					},
 					body: JSON.stringify({
 						client: client,
-						bidfurniture: bidfurniture
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					if(response.data.status===1) {
-						$bidfurniture.addClass('active');
+						$__SLUG__.addClass('active');
 					} else if(response.data.status===-1) {
-						$bidfurniture.removeClass('active');
+						$__SLUG__.removeClass('active');
 					}
 				})
 				.catch(error => {
@@ -427,16 +427,16 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.bidfurniture-toggle').on('click', function(e){
+		$('.__SLUG__-toggle').on('click', function(e){
 			let $this = $(this),
 				client = $this.data('client'),
-				bidfurniture = $this.data('bidfurniture'),
-				bidfurniture_title = $this.data('bidfurnitureTitle'),
-				$bidfurniture = $this.closest('.bidfurniture-item');
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $this.closest('.__SLUG__-item');
 
-			if(confirm((($bidfurniture.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+bidfurniture_title+'" ?')) {
+			if(confirm((($__SLUG__.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/bidfurniture/toggle", {
+				fetch(API.root+"/v1/__SLUG__/toggle", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
@@ -444,15 +444,15 @@ document.addEventListener('DOMContentLoaded', function(e){
 					},
 					body: JSON.stringify({
 						client: client,
-						bidfurniture: bidfurniture
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					if(response.data.status===1) {
-						$bidfurniture.addClass('removed');
+						$__SLUG__.addClass('removed');
 					} else if(response.data.status===-1) {
-						$bidfurniture.removeClass('removed');
+						$__SLUG__.removeClass('removed');
 					}
 				})
 				.catch(error => {
@@ -465,12 +465,12 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$(document).on('click', '.bidfurniture_file_upload_button', function(e){
+		$(document).on('click', '.__SLUG___file_upload_button', function(e){
 			e.preventDefault();
-			let $wrap = $(this).closest('.bidfurniture-file-upload-wrap'),
-				$bidfurniture_file = $wrap.find('.bidfurniture_file'),
+			let $wrap = $(this).closest('.__SLUG__-file-upload-wrap'),
+				$__SLUG___file = $wrap.find('.__SLUG___file'),
 				$file_preview = $wrap.find('.file_preview'),
-				attachmentId = $bidfurniture_file.val();
+				attachmentId = $__SLUG___file.val();
 
 			let mediaUploader = wp.media({
 				title: 'Chọn hoặc upload file',
@@ -493,7 +493,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			mediaUploader.on('select', function () {
 				const attachment = mediaUploader.state().get('selection').first().toJSON();
 
-				$bidfurniture_file.val(attachment.id);
+				$__SLUG___file.val(attachment.id);
 
 				$file_preview.find('.filename').text(attachment.filename);
 				$file_preview.find('.fileremove').removeClass('hide');
@@ -502,32 +502,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			mediaUploader.open();
 		});
 
-		$(document).on('click', '.bidfurniture-file-upload-wrap .fileremove', function(e){
+		$(document).on('click', '.__SLUG__-file-upload-wrap .fileremove', function(e){
 			e.preventDefault();
-			let $wrap = $(this).closest('.bidfurniture-file-upload-wrap'),
-				$bidfurniture_file = $wrap.find('.bidfurniture_file'),
+			let $wrap = $(this).closest('.__SLUG__-file-upload-wrap'),
+				$__SLUG___file = $wrap.find('.__SLUG___file'),
 				$file_preview = $wrap.find('.file_preview');
-			$bidfurniture_file.val('');
+			$__SLUG___file.val('');
 			$file_preview.find('.filename').text('');
 			$file_preview.find('.fileremove').addClass('hide');
 		});
 
-		$(".bidfurniture-sortable").each(function(){
+		$(".__SLUG__-sortable").each(function(){
 			let $sortable = $(this);
-			if($sortable.find('.bidfurniture-item').length>1) {
+			if($sortable.find('.__SLUG__-item').length>1) {
 				$sortable.sortable({
 					zIndex: 1022,
-					handle: '.bidfurniture-thumbnail',
+					handle: '.__SLUG__-thumbnail',
 					placeholder: "col-lg-3 col-md-6 mb-4 bg-secondary",
 					update: function( event, ui ) {
 						let $list = $(event.target),
-							$items = $list.find('.bidfurniture-item'),
+							$items = $list.find('.__SLUG__-item'),
 							ids = [];
 						$.each($items, function(){
 							ids.push($(this).data('id'));
 						});
 
-						fetch(API.root+"/v1/bidfurniture/sort", {
+						fetch(API.root+"/v1/__SLUG__/sort", {
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json",
@@ -553,13 +553,13 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $button = $(this),
 				id = $button.data('id'),
 				direction = $button.data('direction'),
-				$bidfurniture_items = $('.bidfurniture-item-'+id);
+				$__SLUG___items = $('.__SLUG__-item-'+id);
 
-			$bidfurniture_items.each(function(item) {
+			$__SLUG___items.each(function(item) {
 				let $item = $(this),
 					$btns = $item.find('.arrange-item'),
 					$items_wrap = $item.closest('.items'),
-					$items = $items_wrap.find('.bidfurniture-item'),
+					$items = $items_wrap.find('.__SLUG__-item'),
 					ids = [];
 
 				$items.each(function(){
@@ -569,7 +569,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				$btns.prop('disabled', true);
 				$btns.removeClass('btn-warning').addClass('btn-secondary');
 				
-				fetch(API.root+"/v1/bidfurniture/arrange-item", {
+				fetch(API.root+"/v1/__SLUG__/arrange-item", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",

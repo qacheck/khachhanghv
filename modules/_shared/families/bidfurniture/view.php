@@ -9,19 +9,19 @@ $shortcode = $this; // module hiện tại (Shortcode_Module::render)
  */
 global $current_client;
 
-$bidfurniture_cats = get_terms(['taxonomy' => 'bidfurniture_cat','parent'=>0]);
+$bidfurniture_cats = get_terms(['taxonomy' => ($this->slug . '_cat'),'parent'=>0]);
 
 if($bidfurniture_cats && $current_client) {
 
-	$bidfurniture_hide = get_term_meta($current_client->term_id, 'bidfurniture_hide', true);
+	$bidfurniture_hide = get_term_meta($current_client->term_id, ($this->slug . '_hide'), true);
 	if(empty($bidfurniture_hide)) $bidfurniture_hide = [];
 
-	$bidfurniture_removed = get_term_meta($current_client->term_id, 'bidfurniture_removed', true);
+	$bidfurniture_removed = get_term_meta($current_client->term_id, ($this->slug . '_removed'), true);
 	if(empty($bidfurniture_removed)) $bidfurniture_removed = [];
 
 	$data = $shortcode->get_data($current_client->term_id);
 	?>
-	<div class="fw-shortcode-bidfurnitures">
+	<div class="fw-shortcode-<?php echo $this->slug; ?>s">
 		<div class="accordion">
 		<?php
 		foreach ($bidfurniture_cats as $key => $value) {
@@ -32,16 +32,16 @@ if($bidfurniture_cats && $current_client) {
 			</h2>
 			<div id="panels-<?=$value->term_id?>" class="accordion-collapse collapse show">
   				<div class="accordion-body">
-					<div class="row items justify-content-center<?php if(!wp_is_mobile()) { ?> bidfurniture-sortable<?php } ?>">
+					<div class="row items justify-content-center<?php if(!wp_is_mobile()) { ?> <?php echo $this->slug; ?>-sortable<?php } ?>">
 					<?php
 					$bidfurnitures = get_posts([
-						'post_type' => 'bidfurniture',
+						'post_type' => $this->slug,
 						'posts_per_page' => -1,
 						'post_status' => 'publish',
 						'fields' => 'ids',
 						'tax_query' => [
 							'cat' => [
-								'taxonomy' => 'bidfurniture_cat',
+								'taxonomy' => ($this->slug . '_cat'),
 								'field' => 'id',
 								'terms' => [$value->term_id]
 							]
@@ -68,10 +68,10 @@ if($bidfurniture_cats && $current_client) {
 								$item_class .= ' removed';
 							}
 							?>
-							<div class="col-lg-3 col-md-6 estimate-item bidfurniture-item bidfurniture-item-<?=$bidfurniture_id?> mb-4<?=$item_class?>" data-id="<?=$bidfurniture_id?>">
-								<div class="bidfurniture bidfurniture-<?=$bidfurniture_id?> border border-dark h-100 bg-black position-relative pb-5">
-									<div class="row g-0 progressing-bar bidfurniture-progress text-center text-yellow">
-										<div class="col estimate-required bidfurniture-required">
+							<div class="col-lg-3 col-md-6 estimate-item <?php echo $this->slug; ?>-item <?php echo $this->slug; ?>-item-<?=$bidfurniture_id?> mb-4<?=$item_class?>" data-id="<?=$bidfurniture_id?>">
+								<div class="<?php echo $this->slug; ?> <?php echo $this->slug; ?>-<?=$bidfurniture_id?> border border-dark h-100 bg-black position-relative pb-5">
+									<div class="row g-0 progressing-bar <?php echo $this->slug; ?>-progress text-center text-yellow">
+										<div class="col estimate-required <?php echo $this->slug; ?>-required">
 										<?php
 										if($bidfurniture_data['required']!='') {
 											?>
@@ -82,7 +82,7 @@ if($bidfurniture_cats && $current_client) {
 										}
 										?>
 										</div>
-										<div class="col estimate-received bidfurniture-received">
+										<div class="col estimate-received <?php echo $this->slug; ?>-received">
 											<?php
 											if($bidfurniture_data['received']!='') {
 												?>
@@ -93,7 +93,7 @@ if($bidfurniture_cats && $current_client) {
 											}
 											?>
 										</div>
-										<div class="col estimate-completed bidfurniture-completed">
+										<div class="col estimate-completed <?php echo $this->slug; ?>-completed">
 											<?php
 											if($bidfurniture_data['completed']!='') {
 												?>
@@ -104,7 +104,7 @@ if($bidfurniture_cats && $current_client) {
 											}
 											?>
 										</div>
-										<div class="col estimate-sent bidfurniture-sent">
+										<div class="col estimate-sent <?php echo $this->slug; ?>-sent">
 											<?php
 											if($bidfurniture_data['sent']!='') {
 												?>
@@ -116,9 +116,9 @@ if($bidfurniture_cats && $current_client) {
 											?>
 										</div>	
 									</div>
-									<div class="bidfurniture-thumbnail position-relative">
-										<div class="bidfurniture-control position-absolute top-0 start-0 p-1 z-3 d-flex flex-wrap">
-											<div class="bidfurniture-require-content">
+									<div class="<?php echo $this->slug; ?>-thumbnail position-relative">
+										<div class="<?php echo $this->slug; ?>-control position-absolute top-0 start-0 p-1 z-3 d-flex flex-wrap">
+											<div class="<?php echo $this->slug; ?>-require-content">
 											<?php
 											if($default_data['content']!='') {
 												$bidfurniture_content = '<div class="copy-text">'.wp_format_content($default_data['content']).'</div><div class="text-end mb-3">';
@@ -212,25 +212,25 @@ if($bidfurniture_cats && $current_client) {
 											?>
 										</div>
 
-										<div class="bidfurniture-control position-absolute bottom-0 end-0 m-1">
-											<?php if(current_user_can('edit_bidfurnitures')) { ?>
+										<div class="<?php echo $this->slug; ?>-control position-absolute bottom-0 end-0 m-1">
+											<?php if(current_user_can(('edit_' . $this->slug . 's'))) { ?>
 											<div class="d-flex mt-2 justify-content-end">
-												<button class="bidfurniture-data btn btn-sm btn-info ms-1 dashicons-before dashicons-info-outline" type="button" data-bs-toggle="modal" data-bs-target="#bidfurniture-data" data-bidfurniture="<?=$bidfurniture_id?>" data-bidfurniture-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>">
+												<button class="<?php echo $this->slug; ?>-data btn btn-sm btn-info ms-1 dashicons-before dashicons-info-outline" type="button" data-bs-toggle="modal" data-bs-target="#<?php echo $this->slug; ?>-data" data-<?php echo $this->slug; ?>="<?=$bidfurniture_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>">
 												</button>
 											</div>
 											<div class="d-flex mt-2 justify-content-end">
-												<button class="bidfurniture-toggle btn btn-sm btn-danger ms-1" type="button" data-client="<?=$current_client->term_id?>" data-bidfurniture="<?=$bidfurniture_id?>" data-bidfurniture-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>" title="<?php echo (in_array($bidfurniture_id, $bidfurniture_removed))?'Sử dụng':'Loại bỏ'; ?>"></button>
+												<button class="<?php echo $this->slug; ?>-toggle btn btn-sm btn-danger ms-1" type="button" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$bidfurniture_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>" title="<?php echo (in_array($bidfurniture_id, $bidfurniture_removed))?'Sử dụng':'Loại bỏ'; ?>"></button>
 
-												<button class="bidfurniture-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-client="<?=$current_client->term_id?>" data-bidfurniture="<?=$bidfurniture_id?>" data-bidfurniture-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>" title="Ẩn/Hiện"></button>
+												<button class="<?php echo $this->slug; ?>-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$bidfurniture_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>" title="Ẩn/Hiện"></button>
 
 												<a href="<?php echo get_edit_post_link( $bidfurniture_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 												
-												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-bidfurniture" data-client="<?=$current_client->term_id?>" data-bidfurniture="<?=$bidfurniture_id?>" data-bidfurniture-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
+												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?php echo $this->slug; ?>" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$bidfurniture_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											</div>
 											<?php } ?>
 										</div>
 										
-										<div class="bidfurniture-control zalo-link position-absolute top-0 end-0 p-1 d-flex">
+										<div class="<?php echo $this->slug; ?>-control zalo-link position-absolute top-0 end-0 p-1 d-flex">
 										<?php if($bidfurniture_data['zalo']) { ?>
 											<a class="btn btn-sm btn-danger btn-shadow fw-bold ms-1" href="<?=esc_url($bidfurniture_data['zalo'])?>" target="_blank">Zalo</a>
 										<?php } ?>
@@ -239,7 +239,7 @@ if($bidfurniture_cats && $current_client) {
 										<?php } ?>
 										</div>
 
-										<div class="bidfurniture-control position-absolute start-0 bottom-0 p-1 z-3 d-flex">
+										<div class="<?php echo $this->slug; ?>-control position-absolute start-0 bottom-0 p-1 z-3 d-flex">
 											<?php if($default_data['url']) { ?>
 											<a class="btn btn-sm btn-primary btn-shadow fw-bold me-1" href="<?=esc_url($default_data['url'])?>" target="_blank">Gốc</a>
 											<?php } ?>
@@ -248,8 +248,8 @@ if($bidfurniture_cats && $current_client) {
 											<?php } ?>
 										</div>
 									</div>
-									<div class="bidfurniture-info text-center px-1">
-										<div class="bidfurniture-title pt-3 mb-1 fs-5 text-green text-uppercase">
+									<div class="<?php echo $this->slug; ?>-info text-center px-1">
+										<div class="<?php echo $this->slug; ?>-title pt-3 mb-1 fs-5 text-green text-uppercase">
 											<?php echo esc_html(get_the_title( $bidfurniture_id )); ?>
 										</div>
 										
@@ -258,7 +258,7 @@ if($bidfurniture_cats && $current_client) {
 										if($bidfurniture_value!='') {
 											$phone_number_2 = sanitize_phone_number($bidfurniture_value);
 											?>
-											<div class="bidfurniture-value mb-1 d-flex justify-content-center align-items-center flex-wrap">
+											<div class="<?php echo $this->slug; ?>-value mb-1 d-flex justify-content-center align-items-center flex-wrap">
 												<span class="text-<?=(($bidfurniture_data['value']!='')?'red':'yellow')?> fw-bold"><?php echo esc_html($bidfurniture_value); ?></span>
 												<?php
 												if($phone_number_2!='') {
@@ -274,14 +274,14 @@ if($bidfurniture_cats && $current_client) {
 										$bidfurniture_unit = ($bidfurniture_data['unit']!='')?$bidfurniture_data['unit']:$default_data['unit'];
 										if($bidfurniture_unit) {
 										?>
-										<div class="bidfurniture-unit mb-1">
+										<div class="<?php echo $this->slug; ?>-unit mb-1">
 											<div class="text-<?=(($bidfurniture_data['unit']!='')?'red':'yellow')?> fw-bold"><?php echo esc_html($bidfurniture_unit); ?></div>
 										</div>
 										<?php
 										}
 										?>
 
-										<div class="d-flex flex-wrap justify-content-center bidfurniture-url mb-3">
+										<div class="d-flex flex-wrap justify-content-center <?php echo $this->slug; ?>-url mb-3">
 											<?php
 											if($bidfurniture_data['file1']) {
 												?>
