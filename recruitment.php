@@ -13,7 +13,7 @@ $caps = ['edit_recruitments'=>'Chỉnh sửa', 'read_recruitments'=>'Chỉ xem']
 if(current_user_can( 'read_recruitments' ) || current_user_can( 'edit_recruitments' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('recruitment');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

@@ -13,7 +13,7 @@ $caps = ['edit_cservices'=>'Chỉnh sửa', 'read_cservices'=>'Chỉ xem'];
 if(current_user_can( 'read_cservices' ) || current_user_can( 'edit_cservices' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('cservice');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

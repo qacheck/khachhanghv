@@ -18,7 +18,7 @@ if(current_user_can('read_adverts') || current_user_can('edit_adverts')) {
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_version);
+		\HomeViet\Modules\Registry::page_content('advert', $current_version);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

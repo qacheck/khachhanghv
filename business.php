@@ -13,7 +13,7 @@ $caps = ['edit_businesss'=>'Chỉnh sửa', 'read_businesss'=>'Chỉ xem'];
 if(current_user_can( 'read_businesss' ) || current_user_can( 'edit_businesss' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('business');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

@@ -15,7 +15,7 @@ if(current_user_can('read_connections') || current_user_can('edit_connections'))
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_ocontractor);
+		\HomeViet\Modules\Registry::page_content('connection', $current_ocontractor);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

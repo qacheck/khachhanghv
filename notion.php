@@ -13,7 +13,7 @@ $caps = ['edit_notions'=>'Chỉnh sửa', 'read_notions'=>'Chỉ xem'];
 if(current_user_can( 'read_notions' ) || current_user_can( 'edit_notions' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('notion');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

@@ -13,7 +13,7 @@ $caps = ['edit_tiktoks'=>'Chỉnh sửa', 'read_tiktoks'=>'Chỉ xem'];
 if(current_user_can( 'read_tiktoks' ) || current_user_can( 'edit_tiktoks' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('tiktok');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

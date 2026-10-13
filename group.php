@@ -13,7 +13,7 @@ $caps = ['edit_groups'=>'Chỉnh sửa', 'read_groups'=>'Chỉ xem'];
 if(current_user_can( 'read_groups' ) || current_user_can( 'edit_groups' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('group');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

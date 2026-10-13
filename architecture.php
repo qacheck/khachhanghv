@@ -17,7 +17,7 @@ if(current_user_can( 'read_architectures' ) || current_user_can( 'edit_architect
 	global $current_aproject;
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_aproject);
+		\HomeViet\Modules\Registry::page_content('architecture', $current_aproject);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

@@ -15,7 +15,7 @@ if(current_user_can('read_ispecs') || current_user_can('edit_ispecs')) {
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_istyle);
+		\HomeViet\Modules\Registry::page_content('ispec', $current_istyle);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

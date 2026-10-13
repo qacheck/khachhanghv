@@ -13,7 +13,7 @@ $caps = ['edit_facebooks'=>'Chỉnh sửa', 'read_facebooks'=>'Chỉ xem'];
 if(current_user_can( 'read_facebooks' ) || current_user_can( 'edit_facebooks' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('facebook');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

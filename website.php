@@ -13,7 +13,7 @@ $caps = ['edit_websites'=>'Chỉnh sửa', 'read_websites'=>'Chỉ xem'];
 if(current_user_can( 'read_websites' ) || current_user_can( 'edit_websites' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('website');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

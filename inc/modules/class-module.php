@@ -43,6 +43,9 @@ abstract class Module {
 			'cap_read'      => 'read_' . $plural,
 			'cap_edit'      => 'edit_' . $plural,
 			'template_file' => $this->slug . '.php',     // giữ nguyên tên cũ để các trang hiện có vẫn khớp
+			// true: Registry khai báo template "ảo" và dựng trang bằng render_page() (không cần file <slug>.php).
+			// false: module dùng file page template riêng ở thư mục gốc theme.
+			'virtual_template' => true,
 		];
 	}
 

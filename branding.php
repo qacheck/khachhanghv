@@ -13,7 +13,7 @@ $caps = ['edit_brandings'=>'Chỉnh sửa', 'read_brandings'=>'Chỉ xem'];
 if(current_user_can( 'read_brandings' ) || current_user_can( 'edit_brandings' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('branding');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

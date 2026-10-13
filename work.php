@@ -17,7 +17,7 @@ if(current_user_can('read_works') || current_user_can('edit_works')) {
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_employee);
+		\HomeViet\Modules\Registry::page_content('work', $current_employee);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

@@ -16,7 +16,7 @@ if((current_user_can('read_transandns') || current_user_can('edit_transandns')))
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_client);
+		\HomeViet\Modules\Registry::page_content('transandn', $current_client);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

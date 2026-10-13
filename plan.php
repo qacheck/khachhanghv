@@ -13,7 +13,7 @@ $caps = ['edit_plans'=>'Chỉnh sửa', 'read_plans'=>'Chỉ xem'];
 if(current_user_can( 'read_plans' ) || current_user_can( 'edit_plans' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('plan');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

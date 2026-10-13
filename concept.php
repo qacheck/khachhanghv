@@ -15,7 +15,7 @@ if(current_user_can('read_concepts') || current_user_can('edit_concepts')) {
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_cstyle);
+		\HomeViet\Modules\Registry::page_content('concept', $current_cstyle);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

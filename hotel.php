@@ -18,7 +18,7 @@ if(current_user_can('read_hotels') || current_user_can('edit_hotels')) {
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_hotel_project);
+		\HomeViet\Modules\Registry::page_content('hotel', $current_hotel_project);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

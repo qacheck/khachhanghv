@@ -67,6 +67,28 @@ final class Registry {
 		return isset( $this->modules[ $slug ] ) ? $this->modules[ $slug ] : null;
 	}
 
+	/**
+	 * Dùng trong file page template (vd task.php) thay cho Template_Tags::manage_page_content():
+	 * in tiêu đề + nội dung trang. Nội dung trang có shortcode [slug] (trang page builder cũ) thì
+	 * in the_content() như trước; không có thì module tự vẽ => trang mới không cần gắn shortcode.
+	 *
+	 * @param string             $slug     slug module
+	 * @param \WP_Term|null|false $sub_term mục con hiển thị trên tiêu đề (chủ đầu tư, phiên bản...)
+	 */
+	public static function page_content( $slug, $sub_term = null ) {
+		$module = self::instance()->get( $slug );
+		$post   = get_post();
+
+		if ( ! $module || ( $post && has_shortcode( $post->post_content, $slug ) ) ) {
+			\HomeViet\Template_Tags::manage_page_content( $sub_term );
+			return;
+		}
+
+		\HomeViet\Template_Tags::manage_page_content( $sub_term, function () use ( $module ) {
+			echo $module->render( apply_filters( 'hv_module_page_atts', [], $module ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		} );
+	}
+
 	/** @return Module[] */
 	public function all() {
 		return $this->modules;
@@ -87,7 +109,9 @@ final class Registry {
 	 */
 	public function page_templates( $templates ) {
 		foreach ( $this->modules as $module ) {
-			$templates[ $module->template_file() ] = $module->title();
+			if ( $module->arg( 'virtual_template' ) ) {
+				$templates[ $module->template_file() ] = $module->title();
+			}
 		}
 		return $templates;
 	}
@@ -101,8 +125,8 @@ final class Registry {
 		}
 
 		$module = $this->get_by_template( get_page_template_slug( get_queried_object_id() ) );
-		if ( ! $module ) {
-			return $template;
+		if ( ! $module || ! $module->arg( 'virtual_template' ) ) {
+			return $template; // module có file template riêng ở thư mục gốc theme
 		}
 
 		set_query_var( 'hv_module', $module );

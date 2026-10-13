@@ -1,0 +1,15 @@
+<?php
+/**
+ * Module "Ảnh kiến trúc" - chuyển từ shortcode Unyson, logic nằm trong class-mexterior-module.php.
+ * Trang: page template mexterior.php (file ở thư mục gốc theme).
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+require_once __DIR__ . '/class-mexterior-module.php';
+
+return new HV_Mexterior_Module( 'mexterior', [
+	'title'         => 'Ảnh kiến trúc',
+	'template_file' => 'mexterior.php',
+] );
