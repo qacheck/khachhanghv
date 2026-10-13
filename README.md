@@ -24,6 +24,34 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 | `*.php` ở thư mục gốc | Page template, mỗi template ứng với một trang nghiệp vụ |
 | `libs/` | Thư viện front-end (Bootstrap 5, Select2, PhotoSwipe, Isotope, Owl, mark.js) |
 
+### Unyson đóng gói trong theme
+`framework/` là Unyson 2.7.31 kèm extension builder, shortcodes, page-builder. `inc/unyson-loader.php` nạp nó khi plugin Unyson không bật,
+nên **không cần cài plugin Unyson** nữa. Option/settings/metabox Unyson và dữ liệu trong DB giữ nguyên.
+
+### Kiến trúc module (đang chuyển dần từ shortcode Unyson sang)
+
+```
+inc/modules/
+  class-module.php           Module (abstract) - khung chung: quyền, REST helper, dựng trang   [Template Method]
+  class-card-module.php      Card_Module - kiểu "lưới thẻ" (accordion theo danh mục + thẻ)    [kiểu module]
+  class-registry.php         Registry - tự nạp modules/*/module.php, page template ảo          [Registry + Front Controller]
+  class-shortcode-adapter.php  Shortcode Unyson cũ => gọi module (giữ page builder chạy được)   [Adapter]
+  page-template.php          Khung trang chung cho mọi module
+modules/
+  _card/                     View, JS, CSS dùng chung cho mọi Card_Module
+  <slug>/module.php          Cấu hình 1 module: return new Card_Module('<slug>', [...]);
+```
+
+**Thêm chức năng kiểu thẻ mới** (ví dụ `abc`):
+1. Đăng ký post type `abc` + taxonomy `abc_cat` (capability_type `['abc','abcs']`, `map_meta_cap => true`) trong `inc/class-custom-types.php`.
+2. Tạo `framework-customizations/theme/options/posts/abc.php` (option admin, khóa `abc_*`).
+3. Tạo `modules/abc/module.php`: `return new \HomeViet\Modules\Card_Module('abc', ['title' => 'Tên trang']);`
+4. Tạo trang, chọn template "Tên trang". **Không cần gắn shortcode**: module tự vẽ khi nội dung trang không có `[abc]`.
+
+Trang cũ dựng bằng page builder (có `[abc]` trong nội dung) vẫn hiển thị y như cũ: shortcode được chuyển cho module qua adapter.
+
+Module đã chuyển: cuong, exterior, filming, furniture, ngoc, regulation. Các chức năng khác vẫn chạy bằng shortcode Unyson như trước.
+
 ### Phân quyền
 - Role `manager` (Thành viên quản lý) chỉ có quyền cơ bản; quyền từng mảng được cấp theo **capability** `read_<type>s` / `edit_<type>s`
   qua giao diện phân quyền (chỉ người có `edit_users` thấy và gọi được API `users_can/*`).
