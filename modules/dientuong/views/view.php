@@ -57,7 +57,7 @@ if($dientuong_cats && $current_client) {
 							
 							$default_data = $shortcode->get_default_data($dientuong_id);
 							
-							$dientuong_data = $shortcode->get_dientuong_data_from_data($dientuong_id, $data );
+							$dientuong_data = $shortcode->item_data_from_data($dientuong_id, $data );
 							
 							$item_class = '';
 

@@ -58,7 +58,7 @@ if($concept_cats && $current_cstyle) {
 							
 							$default_data = $shortcode->get_default_data($concept_id);
 
-							$concept_data = $shortcode->get_concept_data_from_data($concept_id, $data);
+							$concept_data = $shortcode->item_data_from_data($concept_id, $data);
 
 							$item_class = '';
 

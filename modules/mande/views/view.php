@@ -57,7 +57,7 @@ if($mande_cats && $current_client) {
 							
 							$default_data = $shortcode->get_default_data($mande_id);
 							
-							$mande_data = $shortcode->get_mande_data_from_data($mande_id, $data );
+							$mande_data = $shortcode->item_data_from_data($mande_id, $data );
 							
 							$item_class = '';
 

@@ -58,7 +58,7 @@ if($work_cats && $current_employee) {
 							
 							$default_data = $shortcode->get_default_data($work_id);
 
-							$work_data = $shortcode->get_work_data_from_data($work_id, $data);
+							$work_data = $shortcode->item_data_from_data($work_id, $data);
 
 							$item_class = '';
 

@@ -57,7 +57,7 @@ if($transandn_cats && $current_client) {
 							
 							$default_data = $shortcode->get_default_data($transandn_id);
 							
-							$transandn_data = $shortcode->get_transandn_data_from_data($transandn_id, $data );
+							$transandn_data = $shortcode->item_data_from_data($transandn_id, $data );
 							
 							$item_class = '';
 

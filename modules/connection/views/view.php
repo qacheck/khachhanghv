@@ -66,7 +66,7 @@ if($connection_cats && $current_ocontractor) {
 							if($default_data['file4']) $default_files['file4'] = $default_data['file4'];
 							if($default_data['file5']) $default_files['file5'] = $default_data['file5'];
 
-							$connection_data = $shortcode->get_connection_data_from_data($connection_id, $data);
+							$connection_data = $shortcode->item_data_from_data($connection_id, $data);
 
 							$item_class = '';
 

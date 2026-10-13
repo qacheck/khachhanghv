@@ -57,7 +57,7 @@ if($advert_cats && $current_version) {
 						foreach($adverts as $advert_id) {
 							$default_data = $shortcode->get_default_data($advert_id);
 
-							$advert_data = $shortcode->get_advert_data_from_data($advert_id, $data);
+							$advert_data = $shortcode->item_data_from_data($advert_id, $data);
 
 							$item_class = '';
 

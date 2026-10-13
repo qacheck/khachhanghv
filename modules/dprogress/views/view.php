@@ -57,7 +57,7 @@ if($dprogress_cats && $current_client) {
 						foreach($dprogresss as $dprogress_id) {
 							$default_data = $shortcode->get_default_data($dprogress_id);
 
-							$dprogress_data = $shortcode->get_dprogress_data_from_data($dprogress_id, $data );
+							$dprogress_data = $shortcode->item_data_from_data($dprogress_id, $data );
 
 							$item_class = '';
 

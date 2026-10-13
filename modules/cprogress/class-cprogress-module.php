@@ -205,80 +205,7 @@ class HV_Cprogress_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function arrange_item( \WP_REST_Request $request ) {
-		$id = $request->get_param('id');
-		$ids = $request->get_param('ids');
-		$direction = $request->get_param('direction');
-
-		$cprogress = get_post( $id );
-
-		if(!($cprogress instanceof \WP_Post)) {
-			return new WP_Error(
-				'rest_cprogress_incorrect',
-				'Phần tử không hợp lệ.',
-				array('status' => 404)
-			);
-		}
-
-		unset($ids[array_search($id, $ids)]);
-
-		if($direction=='start') {
-			array_unshift($ids, $id);
-		} elseif ($direction=='end') {
-			array_push($ids, $id);
-		}
-
-		//debug_log($ids);
-
-		foreach($ids as $i => $ID) {
-			if ( current_user_can( 'edit_post', $ID ) ) wp_update_post( ['ID' => $ID, 'menu_order' => $i] );
-		} 
-
-		$response = [
-			'success' => true,
-			'message' => 'Đã sắp xếp',
-			'data'    => [
-				'ids' => $ids
-			],
-		];
-
-		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new WP_REST_Response(
-			$response,
-			200
-		);
-	}
 	
-	public function sort( \WP_REST_Request $request ) {
-		$ids = ($request->has_param('ids'))?$request->get_param('ids'):[];
-
-		if (empty($ids)) {
-			return new WP_Error(
-				'rest_items_is_empty',
-				'Không có danh sách cần sắp xếp.',
-				array('status' => 404)
-			);
-		}
-
-		foreach ($ids as $index => $id) {
-			if ( current_user_can( 'edit_post', $id ) ) wp_update_post( ['ID' => $id, 'menu_order' => $index] );
-		}
-
-		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [],
-			],
-			200
-		);
-	}
-
-	public function sanitize_ids($ids) {
-		return array_map('absint', $ids);
-	}
-
 	public function attachment_delete(\WP_REST_Request $request) {
 		$option = $request->has_param('option')?sanitize_key($request->get_param('option')):'';
 		$client = $request->has_param('client')?absint($request->get_param('client')):0;
@@ -331,7 +258,7 @@ class HV_Cprogress_Module extends \HomeViet\Modules\Shortcode_Module
 		}
 
 		$data = $this->get_data($cprogress);
-		$cprogress_data = $this->get_cprogress_data_from_data($client, $data);
+		$cprogress_data = $this->item_data_from_data($client, $data);
 
 		$cprogress_data[$option] = '';
 		$data[$client] = $cprogress_data;
@@ -391,7 +318,7 @@ class HV_Cprogress_Module extends \HomeViet\Modules\Shortcode_Module
 		ob_start();
 		echo '<table class="cprogress-data table table-striped table-hover table-bordered">';
 		foreach ($clients as $client) {
-			$cprogress_data = $this->get_cprogress_data_from_data($client->term_id, $data);
+			$cprogress_data = $this->item_data_from_data($client->term_id, $data);
 
 			if(
 				empty($cprogress_data['zalo']) && 
@@ -1381,21 +1308,6 @@ class HV_Cprogress_Module extends \HomeViet\Modules\Shortcode_Module
 		);
 	}
 
-	public function check_permission( \WP_REST_Request $request ) {
-		// 1. Kiểm tra đăng nhập trước
-		if (!is_user_logged_in()) {
-			return new WP_Error('rest_forbidden', 'Bạn phải đăng nhập trước.', array('status' => 401));
-		}
-
-		// 4. Quyền đặc cách: Nếu là Admin thì cho qua luôn
-		if (current_user_can('manage_options') || current_user_can('edit_cprogresss')) {
-			return true;
-		}
-
-		// 6. Trả về mã lỗi 403 chuẩn RESTful
-		return new WP_Error('rest_cannot_edit', 'Không có quyền!', array('status' => 403));
-	}
-
 	public function get_default_data($cprogress) {
 		return [
 			'content' => fw_get_db_post_option($cprogress, 'cprogress_content'),
@@ -1421,15 +1333,9 @@ class HV_Cprogress_Module extends \HomeViet\Modules\Shortcode_Module
 		return $data;
 	}
 
-	public function get_cprogress_data_from_data($client, $data) {
-		$cprogress_data = isset($data[$client])?$data[$client]:$this->default;
-		$cprogress_data += $this->default;
-		return $cprogress_data;
-	}
-
 	public function get_cprogress_data($cprogress, $client) {
 		$data = $this->get_data($cprogress);
-		return $this->get_cprogress_data_from_data($client, $data);
+		return $this->item_data_from_data($client, $data);
 	}
 
 	public function edit_modal() {

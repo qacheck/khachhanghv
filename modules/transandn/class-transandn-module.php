@@ -193,80 +193,6 @@ class HV_Transandn_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function arrange_item( \WP_REST_Request $request ) {
-		$id = $request->get_param('id');
-		$ids = $request->get_param('ids');
-		$direction = $request->get_param('direction');
-
-		$transandn = get_post( $id );
-
-		if(!($transandn instanceof \WP_Post)) {
-			return new WP_Error(
-				'rest_transandn_incorrect',
-				'Phần tử không hợp lệ.',
-				array('status' => 404)
-			);
-		}
-
-		unset($ids[array_search($id, $ids)]);
-
-		if($direction=='start') {
-			array_unshift($ids, $id);
-		} elseif ($direction=='end') {
-			array_push($ids, $id);
-		}
-
-		//debug_log($ids);
-
-		foreach($ids as $i => $ID) {
-			if ( current_user_can( 'edit_post', $ID ) ) wp_update_post( ['ID' => $ID, 'menu_order' => $i] );
-		} 
-
-		$response = [
-			'success' => true,
-			'message' => 'Đã sắp xếp',
-			'data'    => [
-				'ids' => $ids
-			],
-		];
-
-		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new WP_REST_Response(
-			$response,
-			200
-		);
-	}
-
-	public function sort( \WP_REST_Request $request ) {
-		$ids = ($request->has_param('ids'))?$request->get_param('ids'):[];
-
-		if (empty($ids)) {
-			return new WP_Error(
-				'rest_items_is_empty',
-				'Không có danh sách cần sắp xếp.',
-				array('status' => 404)
-			);
-		}
-
-		foreach ($ids as $index => $id) {
-			if ( current_user_can( 'edit_post', $id ) ) wp_update_post( ['ID' => $id, 'menu_order' => $index] );
-		}
-
-		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [],
-			],
-			200
-		);
-	}
-
-	public function sanitize_ids($ids) {
-		return array_map('absint', $ids);
-	}
-
 	public function transandn_toggle(\WP_REST_Request $request) {
 		$client = $request->get_param('client');
 		$transandn = $request->get_param('transandn');
@@ -421,7 +347,7 @@ class HV_Transandn_Module extends \HomeViet\Modules\Shortcode_Module
 
 
 		$data = $this->get_data($client);
-		//$transandn_data = $this->get_transandn_data_from_data($transandn, $data);
+		//$transandn_data = $this->item_data_from_data($transandn, $data);
 
 		$new_transandn_data = [
 			'required_content' => $required_content,
@@ -998,21 +924,6 @@ class HV_Transandn_Module extends \HomeViet\Modules\Shortcode_Module
 		);
 	}
 
-	public function check_permission(\WP_REST_Request $request) {
-		// 1. Kiểm tra đăng nhập trước
-		if (!is_user_logged_in()) {
-			return new WP_Error('rest_forbidden', 'Bạn phải đăng nhập trước.', array('status' => 401));
-		}
-
-		// 4. Quyền đặc cách: Nếu là Admin thì cho qua luôn
-		if (current_user_can('manage_options') || current_user_can('edit_transandns')) {
-			return true;
-		}
-
-		// 6. Trả về mã lỗi 403 chuẩn RESTful
-		return new WP_Error('rest_cannot_edit', 'Không có quyền!', array('status' => 403));
-	}
-
 	public function get_default_data($transandn_id) {
 		return [
 			'stage_options' => fw_get_db_post_option($transandn_id, 'transandn_stage_options'),
@@ -1031,13 +942,7 @@ class HV_Transandn_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_transandn_data($transandn, $client) {
 		$data = $this->get_data($client);
-		return $this->get_transandn_data_from_data($transandn, $data);
-	}
-
-	public function get_transandn_data_from_data($transandn, $data) {
-		$transandn_data = isset($data[$transandn]) ? $data[$transandn] : $this->default;
-		$transandn_data += $this->default;
-		return $transandn_data;
+		return $this->item_data_from_data($transandn, $data);
 	}
 
 	public function get_data($client) {

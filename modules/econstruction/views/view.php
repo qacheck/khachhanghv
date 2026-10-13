@@ -56,7 +56,7 @@ if($econstruction_cats && $current_client) {
 
 							$default_data = $shortcode->get_default_data($econstruction_id);
 
-							$econstruction_data = $shortcode->get_econstruction_data_from_data($econstruction_id, $data);
+							$econstruction_data = $shortcode->item_data_from_data($econstruction_id, $data);
 
 							$item_class = '';
 

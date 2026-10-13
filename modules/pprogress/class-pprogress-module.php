@@ -223,80 +223,6 @@ class HV_Pprogress_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function arrange_item( \WP_REST_Request $request ) {
-		$id = $request->get_param('id');
-		$ids = $request->get_param('ids');
-		$direction = $request->get_param('direction');
-
-		$pprogress = get_post( $id );
-
-		if(!($pprogress instanceof \WP_Post)) {
-			return new WP_Error(
-				'rest_pprogress_incorrect',
-				'Phần tử không hợp lệ.',
-				array('status' => 404)
-			);
-		}
-
-		unset($ids[array_search($id, $ids)]);
-
-		if($direction=='start') {
-			array_unshift($ids, $id);
-		} elseif ($direction=='end') {
-			array_push($ids, $id);
-		}
-
-		//debug_log($ids);
-
-		foreach($ids as $i => $ID) {
-			if ( current_user_can( 'edit_post', $ID ) ) wp_update_post( ['ID' => $ID, 'menu_order' => $i] );
-		} 
-
-		$response = [
-			'success' => true,
-			'message' => 'Đã sắp xếp',
-			'data'    => [
-				'ids' => $ids
-			],
-		];
-
-		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new WP_REST_Response(
-			$response,
-			200
-		);
-	}
-
-	public function sort( \WP_REST_Request $request ) {
-		$ids = ($request->has_param('ids'))?$request->get_param('ids'):[];
-
-		if (empty($ids)) {
-			return new WP_Error(
-				'rest_items_is_empty',
-				'Không có danh sách cần sắp xếp.',
-				array('status' => 404)
-			);
-		}
-
-		foreach ($ids as $index => $id) {
-			if ( current_user_can( 'edit_post', $id ) ) wp_update_post( ['ID' => $id, 'menu_order' => $index] );
-		}
-
-		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [],
-			],
-			200
-		);
-	}
-
-	public function sanitize_ids($ids) {
-		return array_map('absint', $ids);
-	}
-
 	public function pprogress_toggle(\WP_REST_Request $request) {
 		$ppcustomer = $request->get_param('ppcustomer');
 		$pprogress = $request->get_param('pprogress');
@@ -476,7 +402,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\Shortcode_Module
 
 			if(!($attach_id instanceof \WP_Error)) {
 				$data = $this->get_data($ppcustomer);
-				$pprogress_data = $this->get_pprogress_data_from_data($pprogress, $data);
+				$pprogress_data = $this->item_data_from_data($pprogress, $data);
 
 				if($pprogress_data['file_id']) wp_delete_attachment($pprogress_data['file_id'], true);
 
@@ -502,29 +428,6 @@ class HV_Pprogress_Module extends \HomeViet\Modules\Shortcode_Module
 				'success' => true,
 				'message' => 'Kết quả đã sẵn sàng',
 				'data'    => $response,
-			],
-			200
-		);
-	}
-
-	public function check_uploaded_chunks(\WP_REST_Request $request) {
-		$uploadId = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('uploadId'));
-		$pattern = CHUNK_TEMP_DIR . $uploadId . '.part*';
-
-		$chunks = [];
-		foreach (glob($pattern) as $file) {
-			if (preg_match('/\.part(\d+)$/', $file, $m)) {
-				$chunks[] = intval($m[1]);
-			}
-		}
-
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'chunks' => $chunks
-				],
 			],
 			200
 		);
@@ -586,7 +489,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\Shortcode_Module
 		if(!empty($pprogress_images)) $pprogress_images = array_map('absint', $pprogress_images);
 			
 		$data = $this->get_data($ppcustomer);
-		$pprogress_data = $this->get_pprogress_data_from_data($pprogress, $data);
+		$pprogress_data = $this->item_data_from_data($pprogress, $data);
 
 		$new_pprogress_data = [
 			'content' => $pprogress_content,
@@ -1144,7 +1047,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\Shortcode_Module
 		$deleted = wp_delete_attachment( $attachment_id, true );
 
 		$data = $this->get_data($ppcustomer);
-		$pprogress_data = $this->get_pprogress_data_from_data($pprogress, $data);
+		$pprogress_data = $this->item_data_from_data($pprogress, $data);
 		if($option=='file_id') {
 			$pprogress_data[$option] = '';
 		}elseif($option=='images') {
@@ -1363,21 +1266,6 @@ class HV_Pprogress_Module extends \HomeViet\Modules\Shortcode_Module
 		);
 	}
 
-	public function check_permission(\WP_REST_Request $request) {
-		// 1. Kiểm tra đăng nhập trước
-		if (!is_user_logged_in()) {
-			return new WP_Error('rest_forbidden', 'Bạn phải đăng nhập trước.', array('status' => 401));
-		}
-
-		// 4. Quyền đặc cách: Nếu là Admin thì cho qua luôn
-		if (current_user_can('manage_options') || current_user_can('edit_pprogresss')) {
-			return true;
-		}
-
-		// 6. Trả về mã lỗi 403 chuẩn RESTful
-		return new WP_Error('rest_cannot_edit', 'Không có quyền!', array('status' => 403));
-	}
-
 	public function get_default_data($pprogress) {
 		return [
 			'content' => fw_get_db_post_option($pprogress, 'required_content'),
@@ -1404,13 +1292,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_pprogress_data($pprogress, $ppcustomer) {
 		$data = $this->get_data($ppcustomer);
-		return $this->get_pprogress_data_from_data($pprogress, $data);
-	}
-
-	public function get_pprogress_data_from_data($pprogress, $data) {
-		$pprogress_data = isset($data[$pprogress]) ? $data[$pprogress] : $this->default;
-		$pprogress_data += $this->default;
-		return $pprogress_data;
+		return $this->item_data_from_data($pprogress, $data);
 	}
 
 	public function edit_modal() {

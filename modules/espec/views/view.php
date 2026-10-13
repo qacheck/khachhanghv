@@ -57,7 +57,7 @@ if($espec_cats && $current_estyle) {
 						foreach($especs as $espec_id) {
 							$default_data = $shortcode->get_default_data($espec_id);
 
-							$espec_data = $shortcode->get_espec_data_from_data($espec_id, $data);
+							$espec_data = $shortcode->item_data_from_data($espec_id, $data);
 
 							$item_class = '';
 

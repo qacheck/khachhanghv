@@ -58,7 +58,7 @@ if($billboard_cats && $current_construct) {
 							
 							$default_data = $shortcode->get_default_data($billboard_id);
 
-							$billboard_data = $shortcode->get_billboard_data_from_data($billboard_id, $data);
+							$billboard_data = $shortcode->item_data_from_data($billboard_id, $data);
 
 							$item_class = '';
 

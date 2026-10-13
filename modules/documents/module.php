@@ -12,4 +12,7 @@ require_once __DIR__ . '/class-documents-module.php';
 return new HV_Documents_Module( 'documents', [
 	'title'         => 'Hồ sơ thiết kế',
 	'template_file' => 'document.php',
+	'post_type'     => 'document',
+	'cap_read'      => 'read_documents',
+	'cap_edit'      => 'edit_documents',
 ] );

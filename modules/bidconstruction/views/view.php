@@ -58,7 +58,7 @@ if($bidconstruction_cats && $current_client) {
 
 							$default_data = $shortcode->get_default_data($bidconstruction_id);
 
-							$bidconstruction_data = $shortcode->get_bidconstruction_data_from_data($bidconstruction_id, $data);
+							$bidconstruction_data = $shortcode->item_data_from_data($bidconstruction_id, $data);
 
 							$item_class = '';
 

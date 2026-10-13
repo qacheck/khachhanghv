@@ -69,7 +69,7 @@ if($current_aproject && $architecture_cats) {
 								if($default['file9']) $default_files['file9'] = $default['file9'];
 								if($default['file10']) $default_files['file10'] = $default['file10'];
 
-								$architecture_data = $shortcode->get_architecture_data_from_data($architecture_id, $data);
+								$architecture_data = $shortcode->item_data_from_data($architecture_id, $data);
 
 								$item_class = '';
 

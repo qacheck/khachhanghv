@@ -56,7 +56,7 @@ if($efurniture_cats && $current_client) {
 						foreach($efurnitures as $efurniture_id) {
 							$default_data = $shortcode->get_default_data($efurniture_id);
 
-							$efurniture_data = $shortcode->get_efurniture_data_from_data($efurniture_id, $data);
+							$efurniture_data = $shortcode->item_data_from_data($efurniture_id, $data);
 
 							$item_class = '';
 

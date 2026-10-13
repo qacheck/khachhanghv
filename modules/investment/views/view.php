@@ -58,7 +58,7 @@ if($investment_cats && $current_investor) {
 							
 							$default_data = $shortcode->get_default_data($investment_id);
 
-							$investment_data = $shortcode->get_investment_data_from_data($investment_id, $data);
+							$investment_data = $shortcode->item_data_from_data($investment_id, $data);
 
 							$item_class = '';
 

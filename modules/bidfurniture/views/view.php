@@ -56,7 +56,7 @@ if($bidfurniture_cats && $current_client) {
 						foreach($bidfurnitures as $bidfurniture_id) {
 							$default_data = $shortcode->get_default_data($bidfurniture_id);
 							
-							$bidfurniture_data = $shortcode->get_bidfurniture_data_from_data($bidfurniture_id, $data);
+							$bidfurniture_data = $shortcode->item_data_from_data($bidfurniture_id, $data);
 
 							$item_class = '';
 

@@ -58,7 +58,7 @@ if($advisory_cats && $current_avproject) {
 							
 							$default_data = $shortcode->get_default_data($advisory_id);
 
-							$advisory_data = $shortcode->get_advisory_data_from_data($advisory_id, $data);
+							$advisory_data = $shortcode->item_data_from_data($advisory_id, $data);
 
 							$item_class = '';
 

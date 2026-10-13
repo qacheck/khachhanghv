@@ -58,7 +58,7 @@ if($hotel_cats && $current_hotel_project) {
 							
 							$default_data = $shortcode->get_default_data($hotel_id);
 
-							$hotel_data = $shortcode->get_hotel_data_from_data($hotel_id, $data);
+							$hotel_data = $shortcode->item_data_from_data($hotel_id, $data);
 
 							$item_class = '';
 

@@ -69,7 +69,7 @@ if($current_iproject && $interior_cats) {
 								if($default['file9']) $default_files['file9'] = $default['file9'];
 								if($default['file10']) $default_files['file10'] = $default['file10'];
 
-								$interior_data = $shortcode->get_interior_data_from_data($interior_id, $data);
+								$interior_data = $shortcode->item_data_from_data($interior_id, $data);
 								
 								$item_class = '';
 

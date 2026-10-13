@@ -57,7 +57,7 @@ if($cpricing_cats && $current_client) {
 						foreach($cprovinces as $cprovince_id) {
 							$default_data = $shortcode->get_default_data($cprovince_id);
 
-							$cprovince_data = $shortcode->get_cprovince_data_from_data($cprovince_id, $data);
+							$cprovince_data = $shortcode->item_data_from_data($cprovince_id, $data);
 
 							$item_class = '';
 

@@ -211,80 +211,6 @@ class HV_Econstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		]);
 	}
 
-	public function arrange_item( \WP_REST_Request $request ) {
-		$id = $request->get_param('id');
-		$ids = $request->get_param('ids');
-		$direction = $request->get_param('direction');
-
-		$econstruction = get_post( $id );
-
-		if(!($econstruction instanceof \WP_Post)) {
-			return new WP_Error(
-				'rest_econstruction_incorrect',
-				'Phần tử không hợp lệ.',
-				array('status' => 404)
-			);
-		}
-
-		unset($ids[array_search($id, $ids)]);
-
-		if($direction=='start') {
-			array_unshift($ids, $id);
-		} elseif ($direction=='end') {
-			array_push($ids, $id);
-		}
-
-		//debug_log($ids);
-
-		foreach($ids as $i => $ID) {
-			if ( current_user_can( 'edit_post', $ID ) ) wp_update_post( ['ID' => $ID, 'menu_order' => $i] );
-		} 
-
-		$response = [
-			'success' => true,
-			'message' => 'Đã sắp xếp',
-			'data'    => [
-				'ids' => $ids
-			],
-		];
-
-		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new WP_REST_Response(
-			$response,
-			200
-		);
-	}
-
-	public function sort( \WP_REST_Request $request ) {
-		$ids = ($request->has_param('ids'))?$request->get_param('ids'):[];
-
-		if (empty($ids)) {
-			return new WP_Error(
-				'rest_items_is_empty',
-				'Không có danh sách cần sắp xếp.',
-				array('status' => 404)
-			);
-		}
-
-		foreach ($ids as $index => $id) {
-			if ( current_user_can( 'edit_post', $id ) ) wp_update_post( ['ID' => $id, 'menu_order' => $index] );
-		}
-
-		// 4. Trả về kết quả thành công chuẩn RESTful JSON
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [],
-			],
-			200
-		);
-	}
-
-	public function sanitize_ids($ids) {
-		return array_map('absint', $ids);
-	}
-
 	public function attachment_delete(\WP_REST_Request $request) {
 		$option = $request->has_param('option')?sanitize_key($request->get_param('option')):'';
 		$client = $request->has_param('client')?absint($request->get_param('client')):0;
@@ -329,7 +255,7 @@ class HV_Econstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		$deleted = wp_delete_attachment( $attachment_id, true );
 
 		$data = $this->get_data($client);
-		$econstruction_data = $this->get_econstruction_data_from_data($econstruction, $data);
+		$econstruction_data = $this->item_data_from_data($econstruction, $data);
 		$econstruction_data[$option] = '';
 		$data[$econstruction] = $econstruction_data;
 		$this->set_data($client, $data);
@@ -444,29 +370,6 @@ class HV_Econstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		);
 	}
 
-	public function check_uploaded_chunks( \WP_REST_Request $request ) {
-		$uploadId = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('uploadId'));
-		$pattern = CHUNK_TEMP_DIR . $uploadId . '.part*';
-
-		$chunks = [];
-		foreach (glob($pattern) as $file) {
-			if (preg_match('/\.part(\d+)$/', $file, $m)) {
-				$chunks[] = intval($m[1]);
-			}
-		}
-
-		return new WP_REST_Response(
-			[
-				'success' => true,
-				'message' => 'Kết quả đã sẵn sàng',
-				'data'    => [
-					'chunks' => $chunks
-				],
-			],
-			200
-		);
-	}
-
 	public function chunk_upload( \WP_REST_Request $request ) {
 		$option_id = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('option_id'));
 
@@ -548,7 +451,7 @@ class HV_Econstruction_Module extends \HomeViet\Modules\Shortcode_Module
 
 			if(!($attach_id instanceof \WP_Error)) {
 				$data = $this->get_data($client);
-				$econstruction_data = $this->get_econstruction_data_from_data($econstruction, $data);
+				$econstruction_data = $this->item_data_from_data($econstruction, $data);
 
 				if($econstruction_data[$option_id]) wp_delete_attachment($econstruction_data[$option_id], true);
 
@@ -622,7 +525,7 @@ class HV_Econstruction_Module extends \HomeViet\Modules\Shortcode_Module
 		$econstruction_sent = $request->has_param('econstruction_sent')?sanitize_text_field($request->get_param('econstruction_sent')):'';
 		
 		$data = $this->get_data($client);
-		$econstruction_data = $this->get_econstruction_data_from_data($econstruction, $data);
+		$econstruction_data = $this->item_data_from_data($econstruction, $data);
 
 		$new_econstruction_data = [
 			'required_content' => $required_content,
@@ -1113,28 +1016,7 @@ class HV_Econstruction_Module extends \HomeViet\Modules\Shortcode_Module
 
 	public function get_econstruction_data($econstruction, $client) {
 		$data = $this->get_data($client);
-		return $this->get_econstruction_data_from_data($econstruction, $data);
-	}
-
-	public function get_econstruction_data_from_data($econstruction, $data) {
-		$econstruction_data = isset($data[$econstruction]) ? $data[$econstruction] : $this->default;
-		$econstruction_data += $this->default;
-		return $econstruction_data;
-	}
-
-	public function check_permission(\WP_REST_Request $request) {
-		// 1. Kiểm tra đăng nhập trước
-		if (!is_user_logged_in()) {
-			return new WP_Error('rest_forbidden', 'Bạn phải đăng nhập trước.', array('status' => 401));
-		}
-
-		// 4. Quyền đặc cách: Nếu là Admin thì cho qua luôn
-		if (current_user_can('manage_options') || current_user_can('edit_econstructions')) {
-			return true;
-		}
-
-		// 6. Trả về mã lỗi 403 chuẩn RESTful
-		return new WP_Error('rest_cannot_edit', 'Không có quyền!', array('status' => 403));
+		return $this->item_data_from_data($econstruction, $data);
 	}
 
 	public function edit_modal() {

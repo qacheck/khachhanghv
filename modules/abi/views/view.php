@@ -58,7 +58,7 @@ if($abi_cats && $current_abi_type) {
 							
 							$default_data = $shortcode->get_default_data($abi_id);
 
-							$abi_data = $shortcode->get_abi_data_from_data($abi_id, $data);
+							$abi_data = $shortcode->item_data_from_data($abi_id, $data);
 
 							$item_class = '';
 

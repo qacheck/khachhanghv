@@ -57,7 +57,7 @@ if($branch_cats && $current_company) {
 						foreach($branchs as $branch_id) {
 							$default_data = $shortcode->get_default_data($branch_id);
 
-							$branch_data = $shortcode->get_branch_data_from_data($branch_id, $data);
+							$branch_data = $shortcode->item_data_from_data($branch_id, $data);
 
 							$item_class = '';
 

@@ -58,7 +58,7 @@ if($pprogress_cats && $current_ppcustomer) {
 							
 							$default = $shortcode->get_default_data($pprogress_id);
 
-							$pprogress_data = $shortcode->get_pprogress_data_from_data($pprogress_id, $data);
+							$pprogress_data = $shortcode->item_data_from_data($pprogress_id, $data);
 
 							$item_class = '';
 

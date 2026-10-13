@@ -58,7 +58,7 @@ if($event_cats && $current_customer) {
 							
 							$default_data = $shortcode->get_default_data($event_id);
 
-							$event_data = $shortcode->get_event_data_from_data($event_id, $data);
+							$event_data = $shortcode->item_data_from_data($event_id, $data);
 
 							$item_class = '';
 

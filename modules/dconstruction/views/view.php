@@ -57,7 +57,7 @@ if($dconstruction_cats && $current_client) {
 							
 							$default_data = $shortcode->get_default_data($dconstruction_id);
 							
-							$dconstruction_data = $shortcode->get_dconstruction_data_from_data($dconstruction_id, $data );
+							$dconstruction_data = $shortcode->item_data_from_data($dconstruction_id, $data );
 							
 							$item_class = '';
 

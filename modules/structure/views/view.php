@@ -57,7 +57,7 @@ if($structure_cats && $current_client) {
 							
 							$default_data = $shortcode->get_default_data($structure_id);
 							
-							$structure_data = $shortcode->get_structure_data_from_data($structure_id, $data );
+							$structure_data = $shortcode->item_data_from_data($structure_id, $data );
 							
 							$item_class = '';
 

@@ -108,4 +108,81 @@ abstract class Shortcode_Module extends Module {
 	public function sanitize_ids( $ids ) {
 		return array_map( 'absint', (array) $ids );
 	}
+
+	/**
+	 * REST <slug>/sort: kéo-thả sắp xếp, lưu menu_order theo thứ tự ids.
+	 * (Trước đây chép giống hệt trong 58 module.)
+	 */
+	public function sort( \WP_REST_Request $request ) {
+		$ids = ( $request->has_param( 'ids' ) ) ? $request->get_param( 'ids' ) : [];
+
+		if ( empty( $ids ) ) {
+			return new \WP_Error( 'rest_items_is_empty', 'Không có danh sách cần sắp xếp.', [ 'status' => 404 ] );
+		}
+
+		foreach ( $ids as $index => $id ) {
+			if ( current_user_can( 'edit_post', $id ) ) {
+				wp_update_post( [ 'ID' => $id, 'menu_order' => $index ] );
+			}
+		}
+
+		return $this->ok( [] );
+	}
+
+	/**
+	 * REST <slug>/arrange-item: đẩy 1 phần tử lên đầu (direction=start) / xuống cuối (end) nhóm.
+	 * (Trước đây chép giống hệt trong 58 module.)
+	 */
+	public function arrange_item( \WP_REST_Request $request ) {
+		$id        = $request->get_param( 'id' );
+		$ids       = $request->get_param( 'ids' );
+		$direction = $request->get_param( 'direction' );
+
+		if ( ! ( get_post( $id ) instanceof \WP_Post ) ) {
+			return new \WP_Error( 'rest_' . $this->post_type() . '_incorrect', 'Phần tử không hợp lệ.', [ 'status' => 404 ] );
+		}
+
+		unset( $ids[ array_search( $id, $ids ) ] );
+
+		if ( 'start' === $direction ) {
+			array_unshift( $ids, $id );
+		} elseif ( 'end' === $direction ) {
+			array_push( $ids, $id );
+		}
+
+		foreach ( $ids as $i => $post_id ) {
+			if ( current_user_can( 'edit_post', $post_id ) ) {
+				wp_update_post( [ 'ID' => $post_id, 'menu_order' => $i ] );
+			}
+		}
+
+		return $this->ok( [ 'ids' => $ids ], 'Đã sắp xếp' );
+	}
+
+	/**
+	 * REST <slug>/check-uploaded-chunks: các mảnh (chunk) của 1 lần upload đã có trên server,
+	 * để trình duyệt tải tiếp phần còn thiếu khi upload bị gián đoạn.
+	 */
+	public function check_uploaded_chunks( \WP_REST_Request $request ) {
+		$upload_id = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $request->get_param( 'uploadId' ) );
+		$chunks    = [];
+
+		foreach ( (array) glob( CHUNK_TEMP_DIR . $upload_id . '.part*' ) as $file ) {
+			if ( preg_match( '/\.part(\d+)$/', $file, $m ) ) {
+				$chunks[] = intval( $m[1] );
+			}
+		}
+
+		return $this->ok( [ 'chunks' => $chunks ] );
+	}
+
+	/**
+	 * Dữ liệu áp dụng của 1 phần tử trong mảng dữ liệu theo ngữ cảnh (chủ đầu tư, phiên bản...),
+	 * luôn đủ khóa của $this->default. (Trước đây: get_<slug>_data_from_data() ở 32 module.)
+	 */
+	public function item_data_from_data( $id, $data ) {
+		$item = isset( $data[ $id ] ) ? $data[ $id ] : $this->default;
+		$item += $this->default;
+		return $item;
+	}
 }
