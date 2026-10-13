@@ -656,7 +656,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				})
 				.catch(error => {
 					// Phân phối xử lý dựa trên mã lỗi HTTP
-					HV.showError(error, function (msg) { $this.text(msg); });
+					HV.showError(error, function (msg) { alert(msg); });
 				})
 				.finally(() => {
 					$btns.prop('disabled', false);
