@@ -671,13 +671,29 @@ jQuery(function($){
 		}
 	});
 
-	// Thu/mở cột "nhảy tới mục" bên trái (desktop). Hiệu ứng nằm ở CSS (class ancho-collapsed trên body).
-	$('.toggle-ancho').on('click', function(e){
-		const $body = $('body');
-		const collapse = !$body.hasClass('ancho-collapsed');
+	// Thu/mở cột "nhảy tới mục" bên trái (desktop). Hiệu ứng nằm ở CSS (class ancho-collapsed trên <html>).
+	// Trạng thái lưu ở localStorage (khóa hv_ancho_collapsed); script trong <head> (inc/class-head.php)
+	// gắn lại class khi tải trang.
+	const $html = $(document.documentElement);
+	const $toggleAncho = $('.toggle-ancho');
 
-		$body.toggleClass('ancho-collapsed', collapse);
+	// Đồng bộ aria-expanded với trạng thái đã khôi phục từ localStorage
+	$toggleAncho.attr('aria-expanded', $html.hasClass('ancho-collapsed') ? 'false' : 'true');
+
+	$toggleAncho.on('click', function(e){
+		const collapse = !$html.hasClass('ancho-collapsed');
+
+		$html.toggleClass('ancho-collapsed', collapse);
 		$(this).attr('aria-expanded', collapse ? 'false' : 'true');
+
+		// localStorage có thể bị chặn (chế độ riêng tư, chặn dữ liệu trang) => bỏ qua, chỉ không nhớ được
+		try {
+			if(collapse) {
+				localStorage.setItem('hv_ancho_collapsed', '1');
+			} else {
+				localStorage.removeItem('hv_ancho_collapsed');
+			}
+		} catch(err) {}
 
 		// Vùng nội dung đổi chiều rộng: phát sự kiện resize khi chuyển động xong để
 		// các lưới tự tính lại bố cục (Isotope, Owl...) và vị trí sub menu.
