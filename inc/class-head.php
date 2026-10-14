@@ -26,6 +26,14 @@ class Head {
 			}
 		</style>
 		<script type="text/javascript">
+			// Khôi phục trạng thái thu gọn cột "nhảy tới mục" bên trái (xem .toggle-ancho trong main.js).
+			// Chạy ngay trong <head> để gắn class trước khi trang hiển thị, tránh cột hiện ra rồi mới thu lại.
+			try {
+				if(localStorage.getItem('hv_ancho_collapsed') === '1') {
+					document.documentElement.classList.add('ancho-collapsed');
+				}
+			} catch(e) {}
+
 			window.addEventListener('DOMContentLoaded', function(){
 				const root = document.documentElement;
 				const site_header = document.getElementById('site-header');

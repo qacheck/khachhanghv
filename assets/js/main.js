@@ -670,6 +670,41 @@ jQuery(function($){
 			root.style.setProperty('--site-header--height', '0px');
 		}
 	});
+
+	// Thu/mở cột "nhảy tới mục" bên trái (desktop). Hiệu ứng nằm ở CSS (class ancho-collapsed trên <html>).
+	// Trạng thái lưu ở localStorage (khóa hv_ancho_collapsed); script trong <head> (inc/class-head.php)
+	// gắn lại class khi tải trang.
+	const $html = $(document.documentElement);
+	const $toggleAncho = $('.toggle-ancho');
+
+	// Đồng bộ aria-expanded với trạng thái đã khôi phục từ localStorage
+	$toggleAncho.attr('aria-expanded', $html.hasClass('ancho-collapsed') ? 'false' : 'true');
+
+	$toggleAncho.on('click', function(e){
+		const collapse = !$html.hasClass('ancho-collapsed');
+
+		$html.toggleClass('ancho-collapsed', collapse);
+		$(this).attr('aria-expanded', collapse ? 'false' : 'true');
+
+		// localStorage có thể bị chặn (chế độ riêng tư, chặn dữ liệu trang) => bỏ qua, chỉ không nhớ được
+		try {
+			if(collapse) {
+				localStorage.setItem('hv_ancho_collapsed', '1');
+			} else {
+				localStorage.removeItem('hv_ancho_collapsed');
+			}
+		} catch(err) {}
+
+		// Vùng nội dung đổi chiều rộng: phát sự kiện resize khi chuyển động xong để
+		// các lưới tự tính lại bố cục (Isotope, Owl...) và vị trí sub menu.
+		// (Bỏ qua transitionend nổi bọt từ phần tử con; chỉ bắt đúng padding-left của #site-body.)
+		$('#site-body').off('transitionend.ancho').on('transitionend.ancho', function(ev){
+			if(ev.target === this && ev.originalEvent && ev.originalEvent.propertyName === 'padding-left') {
+				$(this).off('transitionend.ancho');
+				window.dispatchEvent(new Event('resize'));
+			}
+		});
+	});
 });// jQuery
 
 

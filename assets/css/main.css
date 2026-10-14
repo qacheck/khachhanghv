@@ -291,11 +291,11 @@ a.toggle-sub-menu:after {
 	height: calc(100vh - (var(--site-header--height) + var(--wp-admin--admin-bar--height)));
 	top: calc(var(--site-header--height) + var(--wp-admin--admin-bar--height));
 	left: 0;
-	transition: top 0.3s ease-in-out, height 0.3s ease-in-out;
+	transition: top 0.3s ease-in-out, height 0.3s ease-in-out, transform 0.3s ease-in-out;
 	overflow-x: hidden;
 	overflow-y: auto;
 	padding-top: 12px;
-	padding-bottom: 12px;
+	padding-bottom: 52px; /* chừa chỗ cho nút .toggle-ancho ở góc dưới, mục cuối không bị che */
 	font-size: 16px;
 	text-transform: lowercase;
 	font-weight: 400;
@@ -305,6 +305,42 @@ a.toggle-sub-menu:after {
 }
 #ancho-fixed ul li a span:last-child::first-letter {
 	text-transform: uppercase;
+}
+/*
+ * Thu/mở cột "nhảy tới mục" bên trái (desktop).
+ * Class "ancho-collapsed" gắn trên <html> (không phải <body>) để script trong <head>
+ * gắn được ngay theo trạng thái đã lưu, trước khi trang hiển thị => không bị nháy.
+ * Nút nằm cố định ở góc trái dưới màn hình, không di chuyển khi thu/mở.
+ */
+.toggle-ancho {
+	border: 0;
+	background: #303030;
+	color: #fff;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	left: 0;
+	bottom: 0;
+	z-index: 10; /* nổi trên #ancho-fixed (z-index 9) */
+	text-align: center;
+	border-top-right-radius: 6px;
+}
+.toggle-ancho .dashicons {
+	display: block;
+	margin: 0 auto;
+}
+.toggle-ancho .dashicons-arrow-right-alt2,
+html.ancho-collapsed .toggle-ancho .dashicons-arrow-left-alt2 {
+	display: none;
+}
+html.ancho-collapsed .toggle-ancho .dashicons-arrow-right-alt2 {
+	display: block;
+}
+html.ancho-collapsed #ancho-fixed {
+	transform: translateX(-100%);
+	/* Ẩn hẳn sau khi trượt xong để các link bên trong không còn nhận Tab/focus */
+	visibility: hidden;
+	transition: top 0.3s ease-in-out, height 0.3s ease-in-out, transform 0.3s ease-in-out, visibility 0s linear 0.3s;
 }
 
 .toggle-menu {
@@ -1188,6 +1224,10 @@ input#searchInput::placeholder {
 	}
 	#site-body {
 		padding-left: 261px;
+		transition: padding-left 0.3s ease-in-out;
+	}
+	html.ancho-collapsed #site-body {
+		padding-left: 32px; /* chừa đúng bề rộng nút .toggle-ancho */
 	}
 }
 @media (min-width: 1200px) {/*xl*/
