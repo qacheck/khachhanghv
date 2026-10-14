@@ -83,6 +83,11 @@ final class Template_Tags {
 		<div id="ancho-fixed" class="d-none d-lg-block position-fixed">
 			<ul id="ancho-list-fixed" class="list-unstyled m-0 p-0"></ul>
 		</div>
+		<?php /* Nút thu/mở cột trái. Đặt ngoài #ancho-fixed vì cột có overflow, nút nằm trong sẽ bị cắt khi cột trượt sang trái. */ ?>
+		<button class="toggle-ancho d-none d-lg-block position-fixed" type="button" aria-controls="ancho-fixed" aria-expanded="true" title="<?php esc_attr_e( 'Thu gọn / mở rộng mục lục', 'khhv' ); ?>">
+			<span class="dashicons dashicons-arrow-left-alt2"></span>
+			<span class="dashicons dashicons-arrow-right-alt2"></span>
+		</button>
 		<?php
 	}
 

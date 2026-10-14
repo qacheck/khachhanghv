@@ -670,6 +670,25 @@ jQuery(function($){
 			root.style.setProperty('--site-header--height', '0px');
 		}
 	});
+
+	// Thu/mở cột "nhảy tới mục" bên trái (desktop). Hiệu ứng nằm ở CSS (class ancho-collapsed trên body).
+	$('.toggle-ancho').on('click', function(e){
+		const $body = $('body');
+		const collapse = !$body.hasClass('ancho-collapsed');
+
+		$body.toggleClass('ancho-collapsed', collapse);
+		$(this).attr('aria-expanded', collapse ? 'false' : 'true');
+
+		// Vùng nội dung đổi chiều rộng: phát sự kiện resize khi chuyển động xong để
+		// các lưới tự tính lại bố cục (Isotope, Owl...) và vị trí sub menu.
+		// (Bỏ qua transitionend nổi bọt từ phần tử con; chỉ bắt đúng padding-left của #site-body.)
+		$('#site-body').off('transitionend.ancho').on('transitionend.ancho', function(ev){
+			if(ev.target === this && ev.originalEvent && ev.originalEvent.propertyName === 'padding-left') {
+				$(this).off('transitionend.ancho');
+				window.dispatchEvent(new Event('resize'));
+			}
+		});
+	});
 });// jQuery
 
 

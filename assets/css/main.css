@@ -291,7 +291,7 @@ a.toggle-sub-menu:after {
 	height: calc(100vh - (var(--site-header--height) + var(--wp-admin--admin-bar--height)));
 	top: calc(var(--site-header--height) + var(--wp-admin--admin-bar--height));
 	left: 0;
-	transition: top 0.3s ease-in-out, height 0.3s ease-in-out;
+	transition: top 0.3s ease-in-out, height 0.3s ease-in-out, transform 0.3s ease-in-out;
 	overflow-x: hidden;
 	overflow-y: auto;
 	padding-top: 12px;
@@ -305,6 +305,47 @@ a.toggle-sub-menu:after {
 }
 #ancho-fixed ul li a span:last-child::first-letter {
 	text-transform: uppercase;
+}
+/*
+ * Thu/mở cột "nhảy tới mục" bên trái (desktop). Cách làm giống nút .toggle-menu của menu ngang:
+ * JS chỉ bật/tắt class "ancho-collapsed" trên <body>, mọi hiệu ứng nằm ở CSS.
+ */
+.toggle-ancho {
+	border: 0;
+	background: #303030;
+	color: #fff;
+	/* Tab hẹp ở giữa mép phải của cột: không che tiêu đề/tên khách ở đầu nội dung */
+	width: 20px;
+	height: 48px;
+	padding: 0;
+	left: 260px;
+	top: calc(50vh + (var(--site-header--height) + var(--wp-admin--admin-bar--height)) / 2 - 24px);
+	z-index: 9;
+	text-align: center;
+	border-top-right-radius: 6px;
+	border-bottom-right-radius: 6px;
+	transition: top 0.3s ease-in-out, left 0.3s ease-in-out;
+}
+.toggle-ancho .dashicons {
+	display: block;
+	width: 20px;
+	margin: 0 auto;
+}
+.toggle-ancho .dashicons-arrow-right-alt2,
+body.ancho-collapsed .toggle-ancho .dashicons-arrow-left-alt2 {
+	display: none;
+}
+body.ancho-collapsed .toggle-ancho .dashicons-arrow-right-alt2 {
+	display: block;
+}
+body.ancho-collapsed .toggle-ancho {
+	left: 0;
+}
+body.ancho-collapsed #ancho-fixed {
+	transform: translateX(-100%);
+	/* Ẩn hẳn sau khi trượt xong để các link bên trong không còn nhận Tab/focus */
+	visibility: hidden;
+	transition: top 0.3s ease-in-out, height 0.3s ease-in-out, transform 0.3s ease-in-out, visibility 0s linear 0.3s;
 }
 
 .toggle-menu {
@@ -1188,6 +1229,10 @@ input#searchInput::placeholder {
 	}
 	#site-body {
 		padding-left: 261px;
+		transition: padding-left 0.3s ease-in-out;
+	}
+	body.ancho-collapsed #site-body {
+		padding-left: 20px; /* chừa đúng bề rộng nút .toggle-ancho */
 	}
 }
 @media (min-width: 1200px) {/*xl*/
