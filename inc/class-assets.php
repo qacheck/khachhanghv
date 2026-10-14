@@ -47,15 +47,6 @@ class Assets {
 			$deps[] = 'wp-mediaelement';
 		}
 
-		if(is_singular('contractor_page')) {
-			$shortcodes_extension = fw_ext( 'shortcodes' );
-			wp_enqueue_style(
-				'fw-shortcode-contractors',
-				$shortcodes_extension->locate_URI( '/shortcodes/contractors/static/css/styles.css' ),
-				['dashicons', 'bootstrap', 'select2'],
-				date('YmdHis', filemtime($shortcodes_extension->locate_path('/shortcodes/contractors/static/css/styles.css'))),
-			);
-		}
 
 		wp_enqueue_style( 'khhv', THEME_URI.'/assets/css/main.css', $deps, date('YmdHis', filemtime(THEME_DIR . '/assets/css/main.css')) );
 	}
@@ -87,16 +78,6 @@ class Assets {
 		wp_register_script( 'photoswipe', THEME_URI.'/libs/PhotoSwipe/photoswipe.umd.min.js', ['jquery'], '5.4.3', true);
 		wp_register_script( 'photoswipe-lightbox', THEME_URI.'/libs/PhotoSwipe/photoswipe-lightbox.umd.min.js', ['photoswipe'], '5.4.3', true);
 
-		if(is_singular('contractor_page')) {
-			$shortcodes_extension = fw_ext( 'shortcodes' );
-			wp_enqueue_script(
-				'fw-shortcode-contractors',
-				$shortcodes_extension->locate_URI( '/shortcodes/contractors/static/js/scripts.js' ),
-				['jquery', 'bootstrap', 'imagesloaded', 'masonry', 'select2'],
-				date('YmdHis', filemtime($shortcodes_extension->locate_path('/shortcodes/contractors/static/js/scripts.js'))),
-				true
-			);
-		}
 
 		wp_register_script( 'khhv-markjs', THEME_URI.'/libs/markjs/dist/jquery.mark.min.js', ['jquery'], date('YmdHis', filemtime(THEME_DIR . '/libs/markjs/dist/jquery.mark.min.js')), true);
 		wp_register_script( 'khhv-browser-search', THEME_URI.'/assets/js/browser-search.js', ['khhv-markjs'], date('YmdHis', filemtime(THEME_DIR . '/assets/js/browser-search.js')), true);

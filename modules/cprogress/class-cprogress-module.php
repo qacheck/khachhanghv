@@ -1,7 +1,7 @@
 <?php
 /**
  * Module "cprogress" (chuyển từ shortcode Unyson [cprogress]). Khai báo trong modules/cprogress/module.php.
- * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
+ * Hook, nạp view/asset, in modal: xem inc/modules/class-view-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use \FileBird\Classes\Tree as FolderTree;
 use \FileBird\Model\Folder as FolderModel;
 
-class HV_Cprogress_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Cprogress_Module extends \HomeViet\Modules\View_Module
 {
 	public $default = [
 		'required_content' => '',

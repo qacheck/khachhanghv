@@ -3,15 +3,15 @@
  * Lớp dùng chung cho nhóm module: mconstruction, media, mexterior (Ảnh thi công, Ảnh nội thất, Ảnh kiến trúc).
  * Trước đây mỗi module 1 bản chép (class + view), chỉ khác slug; nay slug lấy từ $this->slug.
  * Mỗi module chỉ còn modules/<slug>/module.php: return new HV_Mconstruction_Family_Module( '<slug>', [...] ).
- * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
+ * Hook, nạp view/asset, in modal: xem inc/modules/class-view-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class HV_Mconstruction_Family_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Mconstruction_Family_Module extends \HomeViet\Modules\View_Module
 {
-	/** View chung của nhóm (Shortcode_Module::render). */
+	/** View chung của nhóm (View_Module::render). */
 	protected function view_file() {
 		return __DIR__ . '/view.php';
 	}

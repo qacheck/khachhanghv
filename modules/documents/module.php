@@ -1,7 +1,7 @@
 <?php
 /**
  * Module "Hồ sơ thiết kế" - chuyển từ shortcode Unyson, logic nằm trong class-documents-module.php.
- * Trang: page template document.php (file ở thư mục gốc theme).
+ * Trang: chọn page template "Hồ sơ thiết kế" (document.php, template ảo do Registry khai báo).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -15,8 +15,10 @@ return new HV_Documents_Module( 'documents', [
 	'post_type'     => 'document',
 	'cap_read'      => 'read_documents',
 	'cap_edit'      => 'edit_documents',
-	'assets'        => [ // CSS/JS, xem Shortcode_Module::enqueue_assets()
+	'assets'        => [ // CSS/JS, xem View_Module::enqueue_assets()
 		'version'      => '1.2',
 		'js_version'   => '1.3',
 	],
+	'sub_term_global' => 'current_client', // mục con hiện trên tiêu đề trang
+	'cap_read'        => 'read_documents', // tên quyền đang dùng trong DB (template cũ)
 ] );

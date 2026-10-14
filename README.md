@@ -21,8 +21,7 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 | `inc/class-api.php` | REST `theme-api/v1/*` dùng chung: phân quyền user, Google Drive, đếm media |
 | `inc/admin/` | Màn hình admin cho từng CPT/taxonomy |
 | `modules/` | Mỗi chức năng nghiệp vụ 1 thư mục (xem *Kiến trúc module*); REST riêng `theme-api/v1/<slug>/*` |
-| `framework-customizations/extensions/shortcodes/shortcodes/<slug>/` | Shortcode Unyson cũ, chỉ còn làm cầu nối cho page builder (Adapter) |
-| `*.php` ở thư mục gốc | Page template của các module chưa dùng template ảo |
+| `framework-customizations/extensions/shortcodes/shortcodes/` | Chỉ còn shortcode bố cục của page builder (section, column, text-block...) |
 | `libs/` | Thư viện front-end (Bootstrap 5, Select2, PhotoSwipe, Isotope, Owl, mark.js) |
 
 ### Unyson đóng gói trong theme
@@ -31,20 +30,20 @@ nên **không cần cài plugin Unyson** nữa. Option/settings/metabox Unyson v
 
 ### Kiến trúc module
 
-Mỗi chức năng nghiệp vụ là 1 thư mục trong `modules/`. Shortcode Unyson chỉ còn làm cầu nối cho page builder.
+Mỗi chức năng nghiệp vụ là 1 thư mục trong `modules/`. Không còn shortcode Unyson hay file page template ở thư mục gốc cho chức năng:
+mọi trang chức năng dùng page template ảo do Registry khai báo, nội dung trang (post_content) không được dùng.
 
 ```
 inc/modules/
   class-module.php             Module (abstract) - quyền, REST helper, dựng trang                [Template Method]
   class-card-module.php        Card_Module - kiểu "lưới thẻ" viết lại hoàn toàn theo cấu hình     [kiểu module]
-  class-shortcode-module.php   Shortcode_Module - lớp cha của các module chuyển từ shortcode:
+  class-view-module.php   View_Module - lớp cha của module vẽ bằng views/view.php:
                                vẽ view, nạp CSS/JS theo khóa 'assets', in modal, + hàm dùng chung (Pull Up Method):
                                sort, arrange_item, check_uploaded_chunks, item_data_from_data,
                                rest_toggle_post_meta, rest_toggle_term_list, modal
                                (Module có route()/arg_id()/arg_ids()/arg_direction() để khai báo REST ngắn gọn)
   class-registry.php           Registry - tự nạp modules/*/module.php, page template ảo,
-                               Registry::page_content() cho file template                         [Registry + Front Controller]
-  class-shortcode-adapter.php  Shortcode Unyson cũ => gọi module (page builder vẫn chạy)          [Adapter]
+                               dựng trang qua Module::render_page()                               [Registry + Front Controller]
 modules/
   _card/                       View, JS, CSS dùng chung cho mọi Card_Module
   _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug, in inline)
@@ -65,7 +64,7 @@ modules/
 - `HV_<Nhóm>_Family_Module` → sửa `modules/_shared/families/<nhóm>/` (ảnh hưởng cả nhóm). Nếu chỉ 1 module trong nhóm cần khác,
   tách module đó ra: chép lớp + view về `modules/<slug>/` rồi sửa riêng.
 - Còn lại → `class-<slug>-module.php`, `views/view.php`, `static/`.
-Các thao tác chung (sắp xếp, đẩy đầu/cuối, bật/tắt, modal) sửa 1 lần ở `class-shortcode-module.php`.
+Các thao tác chung (sắp xếp, đẩy đầu/cuối, bật/tắt, modal) sửa 1 lần ở `class-view-module.php`.
 
 **Thêm chức năng kiểu thẻ mới** (ví dụ `abc`):
 1. Đăng ký post type `abc` + taxonomy `abc_cat` (capability_type `['abc','abcs']`, `map_meta_cap => true`) trong `inc/class-custom-types.php`.
@@ -73,8 +72,9 @@ Các thao tác chung (sắp xếp, đẩy đầu/cuối, bật/tắt, modal) s�
 3. Tạo `modules/abc/module.php`: `return new \HomeViet\Modules\Card_Module('abc', ['title' => 'Tên trang']);`
 4. Tạo trang, chọn template "Tên trang". **Không cần gắn shortcode**.
 
-**Trang không cần gắn shortcode:** file template gọi `Registry::page_content('<slug>', $mục_con)`. Nếu nội dung trang
-có shortcode `[<slug>]` (trang cũ dựng bằng page builder) thì giữ nguyên bố cục page builder; nếu không có thì module tự vẽ.
+**Trang của module:** chọn page template "<Tên>" (template ảo `<slug>.php`). `Module::render_page()` in phân quyền, tiêu đề
+(kèm mục con theo cấu hình `sub_term_global`, vd `current_client`) và nội dung module. Cấu hình liên quan trong `module.php`:
+`sub_term_global`, `caps_read_first`, `cap_read`/`cap_edit`, `page_atts` (vd `['per' => 64]`).
 
 ### Migration dữ liệu
 `inc/class-migrations.php` chạy các bước chuyển đổi dữ liệu **một lần** (hook `init`), đánh dấu bằng option `hv_db_version`.
@@ -114,7 +114,8 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 ## Lịch sử thay đổi
 
 ### 4.0.0 – Tái cấu trúc theo module
-- Unyson đóng gói trong theme; mỗi chức năng là 1 module (`modules/`), trang không cần gắn shortcode.
+- Unyson đóng gói trong theme; mỗi chức năng là 1 module (`modules/`), trang chỉ cần chọn template.
+- Bỏ 49 file page template ở thư mục gốc và 64 shortcode Unyson của chức năng; Shortcode_Module đổi tên View_Module.
 - Gộp code chép lặp: 15 module kiểu thẻ dùng Card_Module, 14 module dùng 5 lớp nhóm, CSS/JS mẫu chung,
   helper REST (`route()`, `arg_id()`...), helper JS `HV.parseResponse/showError` (`assets/js/hv-api.js`).
 - Sửa tiền tố option chép nhầm (migration v1), connection đọc file1..5, các lỗi biến chưa khai báo,

@@ -1,13 +1,13 @@
 <?php
 /**
  * Module "cservice" (chuyển từ shortcode Unyson [cservice]). Khai báo trong modules/cservice/module.php.
- * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
+ * Hook, nạp view/asset, in modal: xem inc/modules/class-view-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class HV_Cservice_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Cservice_Module extends \HomeViet\Modules\View_Module
 {
 	public $default = [
 		'content'=>'',
