@@ -2,7 +2,7 @@
 	die( 'Forbidden' );
 }
 
-$shortcode = $this; // module hiện tại (Shortcode_Module::render)
+$shortcode = $this; // module hiện tại (View_Module::render)
 
 $per = isset($atts['per'])?absint($atts['per']):0;
 if($per==0) $per = 12;

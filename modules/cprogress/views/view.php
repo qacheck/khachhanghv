@@ -1,7 +1,7 @@
 <?php if ( ! defined( 'FW' ) ) {
 	die( 'Forbidden' );
 }
-$shortcode = $this; // module hiện tại (Shortcode_Module::render)
+$shortcode = $this; // module hiện tại (View_Module::render)
 /**
  * @var array $atts
  */

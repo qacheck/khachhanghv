@@ -45,7 +45,7 @@ class Theme {
 
 			include_once THEME_DIR.'/inc/modules/class-module.php';
 			include_once THEME_DIR.'/inc/modules/class-card-module.php';
-			include_once THEME_DIR.'/inc/modules/class-shortcode-module.php';
+			include_once THEME_DIR.'/inc/modules/class-view-module.php';
 			include_once THEME_DIR.'/inc/modules/class-registry.php';
 			\HomeViet\Modules\Registry::instance();
 

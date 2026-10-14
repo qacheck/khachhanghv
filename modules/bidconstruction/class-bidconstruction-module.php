@@ -1,13 +1,13 @@
 <?php
 /**
  * Module "bidconstruction" (chuyển từ shortcode Unyson [bidconstruction]). Khai báo trong modules/bidconstruction/module.php.
- * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
+ * Hook, nạp view/asset, in modal: xem inc/modules/class-view-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class HV_Bidconstruction_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Bidconstruction_Module extends \HomeViet\Modules\View_Module
 {
 	public $default = [
 		'required_content'=>'',

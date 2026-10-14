@@ -1,13 +1,13 @@
 <?php
 /**
  * Module "advisory" (chuyển từ shortcode Unyson [advisory]). Khai báo trong modules/advisory/module.php.
- * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
+ * Hook, nạp view/asset, in modal: xem inc/modules/class-view-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class HV_Advisory_Module extends \HomeViet\Modules\Shortcode_Module
+class HV_Advisory_Module extends \HomeViet\Modules\View_Module
 {
 	public $default = [
 		'content'=>'',

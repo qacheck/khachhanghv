@@ -42,10 +42,14 @@ abstract class Module {
 			'taxonomy'      => $this->slug . '_cat',
 			'cap_read'      => 'read_' . $plural,
 			'cap_edit'      => 'edit_' . $plural,
-			'template_file' => $this->slug . '.php',     // giữ nguyên tên cũ để các trang hiện có vẫn khớp
-			// true: Registry khai báo template "ảo" và dựng trang bằng render_page() (không cần file <slug>.php).
-			// false: module dùng file page template riêng ở thư mục gốc theme.
-			'virtual_template' => true,
+			// Tên page template "ảo" (Registry khai báo, không có file thật). Giữ tên file cũ để các trang hiện có vẫn khớp.
+			'template_file' => $this->slug . '.php',
+			// Tên biến toàn cục chứa mục con đang xem (vd 'current_client' = chủ đầu tư), hiện trên tiêu đề trang.
+			'sub_term_global' => '',
+			// Thứ tự ô phân quyền ở đầu trang: false = Chỉnh sửa trước, true = Chỉ xem trước (giữ như template cũ).
+			'caps_read_first' => false,
+			// Tham số truyền cho render() khi dựng trang (thay cho tùy chọn shortcode page builder trước đây, vd 'per').
+			'page_atts'     => [],
 		];
 	}
 
@@ -134,46 +138,41 @@ abstract class Module {
 		if ( ! is_page() ) {
 			return false;
 		}
-		if ( is_page_template( $this->template_file() ) ) {
-			return true;
-		}
-		$post = get_queried_object();
-		return ( $post instanceof \WP_Post ) && has_shortcode( $post->post_content, $this->slug );
+		return is_page_template( $this->template_file() );
 	}
 
 	/* ------------------------------------------------------------------ *
-	 * Trang (thay cho file page template <slug>.php)
+	 * Trang (page template ảo <slug>.php, xem Registry::template_include)
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * Dựng toàn bộ trang của module. Giữ nguyên trình tự của các file template cũ:
-	 * header -> phân quyền người dùng -> ghi chú quyền -> (có quyền ? nội dung : thông báo) -> footer.
-	 *
-	 * Nội dung: nếu trang vẫn còn shortcode [slug] trong nội dung (trang tạo bằng page builder trước đây)
-	 * thì in the_content() để giữ nguyên bố cục page builder; shortcode đó giờ do module vẽ (xem Shortcode_Adapter).
-	 * Nếu trang KHÔNG có shortcode thì module tự vẽ => tạo trang mới chỉ cần chọn template, không cần gắn shortcode.
+	 * Dựng toàn bộ trang của module (giữ trình tự của các file template cũ ở thư mục gốc theme):
+	 * header -> phân quyền người dùng -> ghi chú quyền -> (có quyền ? tiêu đề + module : thông báo) -> footer.
+	 * Nội dung soạn trong trang (post_content, page builder) không còn dùng: trang chỉ cần chọn template.
 	 */
 	public function render_page() {
 		get_header();
 
-		\HomeViet\Template_Tags::edit_users_can( [
+		$caps = [
 			$this->cap_edit() => 'Chỉnh sửa',
 			$this->cap_read() => 'Chỉ xem',
-		] );
+		];
+		if ( $this->arg( 'caps_read_first' ) ) {
+			$caps = array_reverse( $caps, true );
+		}
+		\HomeViet\Template_Tags::edit_users_can( $caps );
 
 		\HomeViet\Template_Tags::permission_note();
 
 		if ( $this->can_read() ) {
+			$global   = $this->arg( 'sub_term_global' );
+			$sub_term = ( $global && isset( $GLOBALS[ $global ] ) ) ? $GLOBALS[ $global ] : null;
+
 			while ( have_posts() ) {
 				the_post();
-				$post = get_post();
-				if ( $post && has_shortcode( $post->post_content, $this->slug ) ) {
-					\HomeViet\Template_Tags::manage_page_content();
-				} else {
-					\HomeViet\Template_Tags::manage_page_content( null, function () {
-						echo $this->render( $this->page_atts() ); // phpcs:ignore WordPress.Security.EscapeOutput
-					} );
-				}
+				\HomeViet\Template_Tags::manage_page_content( $sub_term, function () {
+					echo $this->render( $this->page_atts() ); // phpcs:ignore WordPress.Security.EscapeOutput
+				} );
 			}
 		} else {
 			\HomeViet\Template_Tags::require_capability_message();
@@ -183,10 +182,10 @@ abstract class Module {
 	}
 
 	/**
-	 * Tham số khi module tự vẽ (trang không có shortcode). Có thể chỉnh qua filter.
+	 * Tham số truyền cho render() khi dựng trang: cấu hình 'page_atts', có thể chỉnh qua filter.
 	 */
 	protected function page_atts() {
-		return apply_filters( 'hv_module_page_atts', [], $this );
+		return apply_filters( 'hv_module_page_atts', (array) $this->arg( 'page_atts', [] ), $this );
 	}
 
 	/* ------------------------------------------------------------------ *

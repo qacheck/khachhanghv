@@ -2,30 +2,25 @@
 namespace HomeViet\Modules;
 
 /**
- * Lớp cơ sở cho các module được chuyển từ shortcode Unyson sang (giữ nguyên logic nghiệp vụ).
+ * Lớp cơ sở cho module vẽ bằng views/view.php (các chức năng trước đây là shortcode Unyson, giữ nguyên logic nghiệp vụ).
+ * Trang của module là page template ảo (Registry), không còn shortcode hay file template ở thư mục gốc theme.
  *
  * Mỗi module nằm trong modules/<slug>/:
  *   module.php               cấu hình (tên, template, CSS/JS...) + return new HV_<Slug>_Module('<slug>', [...])
- *   class-<slug>-module.php   lớp nghiệp vụ (trước là FW_Shortcode_<Slug>)
+ *   class-<slug>-module.php   lớp nghiệp vụ
  *   views/view.php            giao diện chính
  *   (Nhóm module giống hệt nhau chỉ khác slug dùng chung 1 lớp + view trong modules/_shared/families/<nhóm>/,
  *    khi đó thư mục module chỉ còn module.php.)
  *   static/                   CSS/JS riêng (module giống hệt nhau dùng file mẫu trong modules/_shared/)
  *
- * Lớp này thay vai trò của FW_Shortcode (Unyson): vẽ view, nạp CSS/JS, in modal, đăng ký REST.
+ * Lớp này lo: vẽ view, nạp CSS/JS, in modal, đăng ký REST.
  * Các phương thức trùng lặp giữa các module (sort, arrange_item, sanitize_ids...) được kéo lên đây
  * (refactoring "Pull Up Method") để mỗi module chỉ còn phần riêng của nó.
  */
-abstract class Shortcode_Module extends Module {
+abstract class View_Module extends Module {
 
 	/** Giá trị mặc định của dữ liệu "áp dụng" (mỗi module tự khai báo, giữ tên thuộc tính cũ). */
 	public $default = [];
-
-	protected function defaults() {
-		return array_merge( parent::defaults(), [
-			'virtual_template' => false, // các module này vẫn dùng file page template ở thư mục gốc theme
-		] );
-	}
 
 	public function dir( $rel = '' ) {
 		return THEME_DIR . '/modules/' . $this->slug . ( $rel ? '/' . ltrim( $rel, '/' ) : '' );
@@ -33,22 +28,6 @@ abstract class Shortcode_Module extends Module {
 
 	public function uri( $rel = '' ) {
 		return THEME_URI . '/modules/' . $this->slug . ( $rel ? '/' . ltrim( $rel, '/' ) : '' );
-	}
-
-	/**
-	 * Tương thích code cũ trong static.php: $shortcodes_extension->locate_URI('/shortcodes/<slug>/static/...')
-	 */
-	public function locate_URI( $rel_path ) {
-		return $this->uri( $this->strip_shortcode_prefix( $rel_path ) );
-	}
-
-	public function locate_path( $rel_path ) {
-		return $this->dir( $this->strip_shortcode_prefix( $rel_path ) );
-	}
-
-	private function strip_shortcode_prefix( $rel_path ) {
-		$prefix = '/shortcodes/' . $this->slug;
-		return ( strpos( $rel_path, $prefix ) === 0 ) ? substr( $rel_path, strlen( $prefix ) ) : $rel_path;
 	}
 
 	/* ------------------------------------------------------------------ *
