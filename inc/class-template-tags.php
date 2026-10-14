@@ -3,7 +3,12 @@ namespace HomeViet;
 
 final class Template_Tags {
 
-	public static function manage_page_content($sub_term = null) {
+	/**
+	 * @param \WP_Term|null|false $sub_term  Mục con hiển thị trên tiêu đề (null: chỉ tên trang).
+	 * @param callable|null       $render_cb Hàm in nội dung. null => the_content() như trước;
+	 *                                        module (inc/modules) truyền hàm tự vẽ khi trang không có shortcode.
+	 */
+	public static function manage_page_content($sub_term = null, $render_cb = null) {
 		$queried = get_queried_object();
 		?>
 		<div id="client-heading-sticky-sentinel"></div>
@@ -37,7 +42,7 @@ final class Template_Tags {
 			</div> <!-- container-fluid -->
 		</div> <!-- client-heading -->
 		<div id="site-content">
-			<?php the_content(); ?>
+			<?php if ( is_callable( $render_cb ) ) { call_user_func( $render_cb ); } else { the_content(); } ?>
 		</div>
 		<?php
 	}

@@ -39,6 +39,16 @@ class Theme {
 			include_once THEME_DIR.'/inc/class-header.php';
 			include_once THEME_DIR.'/inc/class-footer.php';
 
+			// Hệ thống module nghiệp vụ (mỗi chức năng = 1 thư mục trong modules/). Xem inc/modules/class-registry.php
+			// Chuyển đổi dữ liệu một lần khi cập nhật theme (xem inc/class-migrations.php)
+			include_once THEME_DIR.'/inc/class-migrations.php';
+
+			include_once THEME_DIR.'/inc/modules/class-module.php';
+			include_once THEME_DIR.'/inc/modules/class-card-module.php';
+			include_once THEME_DIR.'/inc/modules/class-shortcode-module.php';
+			include_once THEME_DIR.'/inc/modules/class-registry.php';
+			\HomeViet\Modules\Registry::instance();
+
 		}
 
 		add_action('after_switch_theme', [$this, 'theme_activation']);

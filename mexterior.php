@@ -13,7 +13,7 @@ $caps = ['edit_mexteriors'=>'Chỉnh sửa', 'read_mexteriors'=>'Chỉ xem'];
 if(current_user_can( 'read_mexteriors' ) || current_user_can( 'edit_mexteriors' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('mexterior');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

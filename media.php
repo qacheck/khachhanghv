@@ -13,7 +13,7 @@ $caps = ['edit_medias'=>'Chỉnh sửa', 'read_medias'=>'Chỉ xem'];
 if(current_user_can( 'read_medias' ) || current_user_can( 'edit_medias' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('media');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

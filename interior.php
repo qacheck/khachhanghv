@@ -15,7 +15,7 @@ if(current_user_can( 'read_interiors' ) || current_user_can( 'edit_interiors' ))
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_iproject);
+		\HomeViet\Modules\Registry::page_content('interior', $current_iproject);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

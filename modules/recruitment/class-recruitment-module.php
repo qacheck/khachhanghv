@@ -1,0 +1,312 @@
+<?php
+/**
+ * Module "recruitment" (chuyển từ shortcode Unyson [recruitment]). Khai báo trong modules/recruitment/module.php.
+ * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class HV_Recruitment_Module extends \HomeViet\Modules\Shortcode_Module
+{
+	public $default = [
+		'content'=>'',
+		'proc1_label'=>'',
+		'proc1'=>'',
+		'proc2_label'=>'',
+		'proc2'=>'',
+		'proc3_label'=>'',
+		'proc3'=>'',
+		'proc4_label'=>'',
+		'proc4'=>'',
+		'phone'=>'',
+		'zalo'=>'',
+		'url'=>'',
+	];
+
+
+	public function rest_api_init() {
+		$this->route( 'edit-form', WP_REST_Server::READABLE, [ $this, 'get_edit_form' ], [ 'recruitment' => $this->arg_id() ] );
+
+		$this->route( 'get-info', WP_REST_Server::READABLE, [ $this, 'get_info' ], [ 'recruitment' => $this->arg_id() ] );
+
+		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_recruitment' ] );
+
+		$this->route( 'toggle-hide', WP_REST_Server::CREATABLE, [ $this, 'recruitment_toggle_hide' ], [ 'recruitment' => $this->arg_id() ] );
+
+		$this->route( 'toggle', WP_REST_Server::CREATABLE, [ $this, 'recruitment_toggle' ], [ 'recruitment' => $this->arg_id() ] );
+
+		$this->route( 'sort', WP_REST_Server::CREATABLE, [ $this, 'sort' ], [ 'ids' => $this->arg_ids() ] );
+
+		$this->route( 'arrange-item', 'POST', [ $this, 'arrange_item' ], [
+			'id' => $this->arg_id(),
+			'ids' => $this->arg_ids(),
+			'direction' => $this->arg_direction(),
+		] );
+	}
+
+	public function recruitment_toggle( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'removed' );
+	}
+
+	public function recruitment_toggle_hide( \WP_REST_Request $request ) {
+		return $this->rest_toggle_post_meta( $request, 'hide' );
+	}
+
+	public function update_recruitment(\WP_REST_Request $request) {
+		$recruitment = $request->has_param('recruitment')?absint($request->get_param('recruitment')):0;
+
+		$recruitment_post = get_post($recruitment);
+
+		if (!$recruitment_post || $recruitment_post->post_type !== 'recruitment') {
+			return $this->error( 'rest_recruitment_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$recruitment_content = $request->has_param('recruitment_content')?wp_kses_post($request->get_param('recruitment_content')):'';
+		$recruitment_proc1_label = $request->has_param('recruitment_proc1_label')?sanitize_text_field($request->get_param('recruitment_proc1_label')):'';
+		$recruitment_proc1 = $request->has_param('recruitment_proc1')?sanitize_text_field($request->get_param('recruitment_proc1')):'';
+		$recruitment_proc2_label = $request->has_param('recruitment_proc2_label')?sanitize_text_field($request->get_param('recruitment_proc2_label')):'';
+		$recruitment_proc2 = $request->has_param('recruitment_proc2')?sanitize_text_field($request->get_param('recruitment_proc2')):'';
+		$recruitment_proc3_label = $request->has_param('recruitment_proc3_label')?sanitize_text_field($request->get_param('recruitment_proc3_label')):'';
+		$recruitment_proc3 = $request->has_param('recruitment_proc3')?sanitize_text_field($request->get_param('recruitment_proc3')):'';
+		$recruitment_proc4_label = $request->has_param('recruitment_proc4_label')?sanitize_text_field($request->get_param('recruitment_proc4_label')):'';
+		$recruitment_proc4 = $request->has_param('recruitment_proc4')?sanitize_text_field($request->get_param('recruitment_proc4')):'';
+		$recruitment_zalo = $request->has_param('recruitment_zalo')?sanitize_text_field($request->get_param('recruitment_zalo')):'';
+		$recruitment_phone = $request->has_param('recruitment_phone')?sanitize_text_field($request->get_param('recruitment_phone')):'';
+		$recruitment_url = $request->has_param('recruitment_url')?sanitize_text_field($request->get_param('recruitment_url')):'';
+
+		$new_recruitment_data = [
+			'content' => $recruitment_content,
+			'proc1_label' => $recruitment_proc1_label,
+			'proc1' => $recruitment_proc1,
+			'proc2_label' => $recruitment_proc2_label,
+			'proc2' => $recruitment_proc2,
+			'proc3_label' => $recruitment_proc3_label,
+			'proc3' => $recruitment_proc3,
+			'proc4_label' => $recruitment_proc4_label,
+			'proc4' => $recruitment_proc4,
+			'phone' => $recruitment_phone,
+			'zalo' => $recruitment_zalo,
+			'url' => $recruitment_url,
+		];
+
+		$this->set_data($recruitment, $new_recruitment_data);
+
+		return $this->ok( [
+					'msg' => '<p class="text-success">Đã lưu</p>'
+				] );
+	}
+
+	public function get_info(\WP_REST_Request $request) {
+		$recruitment = $request->get_param('recruitment');
+
+		$recruitment_post = get_post($recruitment);
+
+		if (!$recruitment_post || $recruitment_post->post_type !== 'recruitment') {
+			return $this->error( 'rest_recruitment_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$response = [
+			'content' => '',
+			'info' => '',
+			'zalo' => '',
+			'proc1' => '',
+			'proc2' => '',
+			'proc3' => '',
+			'proc4' => '',
+			'url' => '',
+		];
+		
+		$default = $this->get_default_data($recruitment);
+
+		$recruitment_data = $this->get_data($recruitment);
+
+		$response['zalo'] = ($recruitment_data['zalo'])?'<a class="btn btn-sm btn-danger btn-shadow fw-bold ms-1" href="'.esc_url($recruitment_data['zalo']).'" target="_blank">Zalo</a>':'';
+		$response['zalo'] .= ($default['zalo'])?'<a class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" href="'.esc_url($default['zalo']).'" target="_blank">Zalo</a>':'';
+		
+		$response['proc1'] = (isset($recruitment_data['proc1']) && $recruitment_data['proc1']!='')?'<div class="bg-danger" title="'.esc_attr($recruitment_data['proc1_label']).'">'.esc_html(date('d/m', strtotime($recruitment_data['proc1']))).'</div>':'';
+		$response['proc2'] = (isset($recruitment_data['proc2']) && $recruitment_data['proc2']!='')?'<div class="bg-danger" title="'.esc_attr($recruitment_data['proc2_label']).'">'.esc_html(date('d/m', strtotime($recruitment_data['proc2']))).'</div>':'';
+		$response['proc3'] = (isset($recruitment_data['proc3']) && $recruitment_data['proc3']!='')?'<div class="bg-danger" title="'.esc_attr($recruitment_data['proc3_label']).'">'.esc_html(date('d/m', strtotime($recruitment_data['proc3']))).'</div>':'';
+		$response['proc4'] = (isset($recruitment_data['proc4']) && $recruitment_data['proc4']!='')?'<div class="bg-danger" title="'.esc_attr($recruitment_data['proc4_label']).'">'.esc_html(date('d/m', strtotime($recruitment_data['proc4']))).'</div>':'';
+
+		ob_start();
+		
+		if($recruitment_data['content']!='') {
+			$content = '<div class="copy-text">'.wp_format_content($recruitment_data['content']).'</div><div class="text-end mb-3"><a class="zalo-copy btn btn-sm btn-primary" href="#">Copy</a></div>';
+			?>
+			<button type="button" class="btn-shadow btn btn-sm btn-danger fw-bold me-1" data-bs-toggle="popover" data-bs-title="Nội dung áp dụng" data-bs-content="<?=esc_attr($content)?>" data-bs-html="true" data-bs-sanitize="false">ÁP DỤNG</button>
+			<?php
+		}
+
+		$response['content'] = ob_get_clean();
+
+		ob_start();
+		?>
+		<div class="recruitment-title pt-3 mb-2 fs-5 text-green text-uppercase">
+			<?php echo esc_html(get_the_title( $recruitment )); ?>
+		</div>
+		
+		<?php
+		if($default['note']) {
+		?>
+		<div class="recruitment-note mt-2 d-flex justify-content-center">
+		<?php
+			$phone_number = sanitize_phone_number($default['note']);
+			if($phone_number!='') { ?>
+			<div class="btn-group btn-group-sm m-1">
+				<span class="btn btn-primary user-select active"><?php echo esc_html($default['note']); ?></span>
+				<a class="btn btn-warning d-flex align-items-center" href="<?=esc_url(zalo_chat_url($phone_number))?>" target="_blank">Zalo</a>
+			</div>
+			<?php } ?>
+		</div>
+		<?php } ?>
+
+		<?php
+		if($recruitment_data['phone']) {
+		?>
+		<div class="recruitment-phone mt-2 d-flex justify-content-center">
+		<?php
+			$phone_number = sanitize_phone_number($recruitment_data['phone']);
+			if($phone_number!='') { ?>
+			<div class="btn-group btn-group-sm m-1">
+				<span class="btn btn-danger user-select active"><?php echo esc_html($recruitment_data['phone']); ?></span>
+				<a class="btn btn-warning d-flex align-items-center" href="<?=esc_url(zalo_chat_url($phone_number))?>" target="_blank">Zalo</a>
+			</div>
+			<?php } ?>
+		</div>
+		<?php
+		}
+		?>
+
+		<div class="d-flex flex-wrap justify-content-center recruitment-urls mt-2">
+			<?php
+			if($recruitment_data['url']) {
+				?>
+				<a class="btn btn-sm btn-danger my-1 mx-1" href="<?=esc_url($recruitment_data['url'])?>" target="_blank">Link dữ liệu</a>
+				<?php
+			}
+			?>
+		</div>
+		<?php
+		$response['info'] = ob_get_clean();
+
+		return $this->ok( $response );
+	}
+
+	public function get_edit_form(\WP_REST_Request $request) {
+
+		$recruitment = $request->get_param('recruitment');
+
+		$recruitment_post = get_post($recruitment);
+
+		if (!$recruitment_post || $recruitment_post->post_type !== 'recruitment') {
+			return $this->error( 'rest_recruitment_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$recruitment_data = $this->get_data($recruitment);
+		
+		ob_start();
+		?>
+		<form id="frm-edit-recruitment" method="POST" action="">
+			<input type="hidden" id="recruitment" name="recruitment" value="<?=$recruitment?>">
+			<div class="row mb-3">
+				<div class="col-lg-7">
+					<div class="h-100">
+						<div class="sticky-top">
+							<div class="mb-3">
+								Nội dung áp dụng
+								<?php
+								$settings = [
+									'media_buttons' => false,
+									'teeny'         => false,
+									'quicktags'     => false,
+									'editor_height' => '560',
+									'tinymce'       => [
+										'toolbar1' => 'bold,italic,underline,alignleft,aligncenter,alignright,alignjustify,link,unlink,bullist,numlist,undo,redo,fullscreen',
+										'toolbar2' => 'fontsizeselect,forecolor,pastetext,removeformat,charmap',
+										'content_style' => 'body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; }',
+										'fontsize_formats' => "8px 10px 12px 14px 16px 18px 20px 22px 24px 26px 28px 30px 32px 34px 36px 38px 40px 48px"
+									]
+								];
+								wp_editor( $recruitment_data['content'], 'recruitment_content', $settings);
+								?>
+								<input type="hidden" id="recruitment_content_settings" value="<?=esc_attr(json_encode($settings))?>">
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-5">
+					<div class="h-100">
+						<div class="sticky-top">
+							<div class="mb-3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($recruitment_data['proc1_label']!='')?esc_html($recruitment_data['proc1_label']):''; ?>" name="recruitment_proc1_label" id="recruitment_proc1_label" placeholder="Ghi chú ngày 1">
+								<input class="form-control" type="date" value="<?php echo ($recruitment_data['proc1']!='')?esc_html(date('Y-m-d', strtotime($recruitment_data['proc1']))):''; ?>" name="recruitment_proc1" id="recruitment_proc1">
+							</div>
+							<div class="mb-3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($recruitment_data['proc2_label']!='')?esc_html($recruitment_data['proc2_label']):''; ?>" name="recruitment_proc2_label" id="recruitment_proc2_label" placeholder="Ghi chú ngày 2">
+								<input class="form-control" type="date" value="<?php echo ($recruitment_data['proc2']!='')?esc_html(date('Y-m-d', strtotime($recruitment_data['proc2']))):''; ?>" name="recruitment_proc2" id="recruitment_proc2">
+							</div>
+							<div class="mb-3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($recruitment_data['proc3_label']!='')?esc_html($recruitment_data['proc3_label']):''; ?>" name="recruitment_proc3_label" id="recruitment_proc3_label" placeholder="Ghi chú ngày 3">
+								<input class="form-control" type="date" value="<?php echo ($recruitment_data['proc3']!='')?esc_html(date('Y-m-d', strtotime($recruitment_data['proc3']))):''; ?>" name="recruitment_proc3" id="recruitment_proc3">
+							</div>
+							<div class="mb-3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($recruitment_data['proc4_label']!='')?esc_html($recruitment_data['proc4_label']):''; ?>" name="recruitment_proc4_label" id="recruitment_proc4_label" placeholder="Ghi chú ngày 4">
+								<input class="form-control" type="date" value="<?php echo ($recruitment_data['proc4']!='')?esc_html(date('Y-m-d', strtotime($recruitment_data['proc4']))):''; ?>" name="recruitment_proc4" id="recruitment_proc4">
+							</div>
+							<div class="mb-3">
+								Số điện thoại
+								<input type="text" id="recruitment_phone" name="recruitment_phone" class="form-control" value="<?php echo esc_attr($recruitment_data['phone']); ?>">
+							</div>
+							<div class="mb-3">
+								Link nhóm zalo
+								<input type="text" id="recruitment_zalo" name="recruitment_zalo" class="form-control" value="<?php echo esc_attr($recruitment_data['zalo']); ?>">
+							</div>
+							<div class="mb-3">
+								Link dữ liệu
+								<input type="text" id="recruitment_url" name="recruitment_url" class="form-control" value="<?php echo esc_attr($recruitment_data['url']); ?>">
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="edit-recruitment-response" class="text-center"></div>
+			<div class="mb-3">
+				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-recruitment-submit">Lưu lại</button>
+			</div>
+		</form>
+		<?php
+		$form = ob_get_clean();
+
+		return $this->ok( [
+					'form' => $form
+				] );
+	}
+
+	public function get_default_data($recruitment) {
+		return [
+			'content' => fw_get_db_post_option($recruitment, 'recruitment_content', ''),
+			'content_voice' => fw_get_db_post_option($recruitment, 'recruitment_content_voice', ''),
+			'note' => fw_get_db_post_option($recruitment, 'recruitment_note', ''),
+			'zalo' => fw_get_db_post_option($recruitment, 'recruitment_zalo', ''),
+			'url' => fw_get_db_post_option($recruitment, 'recruitment_url', ''),
+			'pcpath' => fw_get_db_post_option($recruitment, 'recruitment_pcpath', ''),
+		];
+	}
+
+	public function set_data($recruitment, $data) {
+		return update_post_meta($recruitment, '_data', $data);
+	}
+
+	public function get_data($recruitment) {
+		$recruitment_data = get_post_meta($recruitment, '_data', true);
+		if(empty($recruitment_data)) $recruitment_data = [];
+		$recruitment_data += $this->default;
+		return $recruitment_data;
+	}
+
+	public function edit_modal() {
+		$this->modal( 'edit-recruitments', [ 'static' => true, 'dialog' => 'modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable' ] );
+	}
+
+}

@@ -67,6 +67,10 @@ class Assets {
 
 		wp_enqueue_media();
 
+		// Helper fetch/xử lý lỗi dùng chung cho JS của mọi module (HV.parseResponse, HV.showError).
+		// Nạp ở <head> để luôn sẵn sàng trước script của module (in ở footer).
+		wp_enqueue_script( 'hv-api', THEME_URI.'/assets/js/hv-api.js', [], filemtime(THEME_DIR . '/assets/js/hv-api.js'), false );
+
 		wp_dequeue_style( 'wp-block-library' );
 	    wp_dequeue_style( 'wp-block-library-theme' );
 	    wp_dequeue_style( 'wc-block-style' ); // Remove WooCommerce block CSS

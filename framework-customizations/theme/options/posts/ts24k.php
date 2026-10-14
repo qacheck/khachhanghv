@@ -8,71 +8,71 @@
  */
 
 $options = array(
-	'notion' => array(
+	'ts24k' => array(
 		'context' => 'advanced',
 		'title'   => 'Thông mặc định',
 		'type'    => 'box',
         'options' => array(
-        	'notion_phone' => array(
+        	'ts24k_phone' => array(
 				'label' => 'Số điện thoại',
 				'type' => 'text'
 			),
-			'notion_note' => array(
+			'ts24k_note' => array(
 				'label' => 'Ghi chú',
 				'type' => 'text'
 			),
-			'notion_zalo' => array(
+			'ts24k_zalo' => array(
 				'label' => 'Link nhóm zalo',
 				'type' => 'text'
 			),
-			'notion_url' => array(
+			'ts24k_url' => array(
 				'label' => 'Link gốc',
 				'type' => 'text'
 			),
-			'notion_pcpath' => array(
+			'ts24k_pcpath' => array(
 				'label' => 'Thư mục',
 				'type' => 'text',
 			),
 		),
 	),
-	'notion_files' => array(
+	'ts24k_files' => array(
 		'context' => 'advanced',
 		'title'   => 'Các file',
 		'type'    => 'box',
         'options' => array(
-			'notion_file1' => array(
+			'ts24k_file1' => array(
 				'label' => 'File 1',
 				'type' => 'upload',
 				'images_only' => false,
 			),
-			'notion_file2' => array(
+			'ts24k_file2' => array(
 				'label' => 'File 2',
 				'type' => 'upload',
 				'images_only' => false,
 			),
-			'notion_file3' => array(
+			'ts24k_file3' => array(
 				'label' => 'File 3',
 				'type' => 'upload',
 				'images_only' => false,
 			),
-			'notion_file4' => array(
+			'ts24k_file4' => array(
 				'label' => 'File 4',
 				'type' => 'upload',
 				'images_only' => false,
 			),
-			'notion_file5' => array(
+			'ts24k_file5' => array(
 				'label' => 'File 5',
 				'type' => 'upload',
 				'images_only' => false,
 			),
 		),
 	),
-	'notion_content' => array(
+	'ts24k_content' => array(
 		'context' => 'advanced',
 		'title'   => 'Đề bài',
 		'type'    => 'box',
         'options' => array(
-        	'notion_content' => array(
+        	'ts24k_content' => array(
 				'label' => '',
 				'desc'  => '',
 				'type'  => 'wp-editor',
@@ -81,7 +81,7 @@ $options = array(
 				'editor_height' => '400',
 				'media_buttons' => false
 			),
-			'notion_content_voice' => array(
+			'ts24k_content_voice' => array(
 				'label' => 'File voice',
 				'type' => 'upload',
 				'images_only' => false,

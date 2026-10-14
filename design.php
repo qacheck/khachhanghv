@@ -13,7 +13,7 @@ $caps = ['edit_designs'=>'Chỉnh sửa', 'read_designs'=>'Chỉ xem'];
 if(current_user_can('read_designs') || current_user_can('edit_designs')) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('design');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

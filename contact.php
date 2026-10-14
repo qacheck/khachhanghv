@@ -13,7 +13,7 @@ $caps = ['edit_contacts'=>'Chỉnh sửa', 'read_contacts'=>'Chỉ xem'];
 if(current_user_can( 'read_contacts' ) || current_user_can( 'edit_contacts' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('contact');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

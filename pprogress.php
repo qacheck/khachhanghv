@@ -15,7 +15,7 @@ if(current_user_can('read_pprogresss') || current_user_can('edit_pprogresss')) {
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_ppcustomer);
+		\HomeViet\Modules\Registry::page_content('pprogress', $current_ppcustomer);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

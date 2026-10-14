@@ -15,7 +15,7 @@ if(current_user_can('read_events') || current_user_can('edit_events')) {
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_customer);
+		\HomeViet\Modules\Registry::page_content('event', $current_customer);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

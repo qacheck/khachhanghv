@@ -1,0 +1,175 @@
+<?php
+/**
+ * Module "gzalo" (chuyển từ shortcode Unyson [gzalo]). Khai báo trong modules/gzalo/module.php.
+ * Hook, nạp view/asset, in modal: xem inc/modules/class-shortcode-module.php
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class HV_Gzalo_Module extends \HomeViet\Modules\Shortcode_Module
+{
+	public $default = [
+		'required_content' => '',
+		'zalo' => '',
+	];
+
+
+	public function rest_api_init() {
+		$this->route( 'edit-form', WP_REST_Server::READABLE, [ $this, 'get_edit_form' ], [ 'gzalo' => $this->arg_id() ] );
+
+		$this->route( 'get-info', WP_REST_Server::READABLE, [ $this, 'get_info' ], [ 'gzalo' => $this->arg_id() ] );
+
+		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_gzalo' ] );
+
+		$this->route( 'sort', WP_REST_Server::CREATABLE, [ $this, 'sort' ], [ 'ids' => $this->arg_ids() ] );
+
+		$this->route( 'arrange-item', 'POST', [ $this, 'arrange_item' ], [
+			'id' => $this->arg_id(),
+			'ids' => $this->arg_ids(),
+			'direction' => $this->arg_direction(),
+		] );
+	}
+
+	public function update_gzalo(\WP_REST_Request $request) {
+		$gzalo = $request->get_param('gzalo');
+
+		$gzalo_post = get_post($gzalo);
+
+		if (!$gzalo_post || $gzalo_post->post_type !== 'gzalo') {
+			return $this->error( 'rest_gzalo_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$required_content = $request->has_param('required_content')?wp_kses_post($request->get_param('required_content')):'';
+		$gzalo_zalo = $request->has_param('gzalo_zalo')?sanitize_text_field($request->get_param('gzalo_zalo')):'';
+
+		$gzalo_data = $this->get_data($gzalo);
+
+		$new_gzalo_data = [
+			'required_content' => $required_content,
+			'zalo' => $gzalo_zalo,
+		];
+
+		$this->set_data( $gzalo, $new_gzalo_data );
+
+		return $this->ok( [
+					'msg' => '<p class="text-success">Đã lưu</p>'
+				] );
+	}
+
+	public function get_info(\WP_REST_Request $request) {
+		$gzalo = $request->get_param('gzalo');
+
+		$gzalo_post = get_post($gzalo);
+
+		if (!$gzalo_post || $gzalo_post->post_type !== 'gzalo') {
+			return $this->error( 'rest_gzalo_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$response = [
+			'required_content' => '',
+			'zalo' => ''
+		];
+		
+		
+		$default_data = $this->get_default_data($gzalo);
+
+		$gzalo_data = $this->get_data($gzalo);
+
+		$response['zalo'] = ($gzalo_data['zalo'])?'<a class="btn btn-sm btn-danger btn-shadow fw-bold ms-1" href="'.esc_url($gzalo_data['zalo']).'" target="_blank">Zalo</a>':'';
+		$response['zalo'] .= ($default_data['zalo'])?'<a class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" href="'.esc_url($default_data['zalo']).'" target="_blank">Zalo</a>':'';
+
+		ob_start();
+		
+		if($gzalo_data['required_content']!='') {
+			$required_content = '<div class="copy-text">'.wp_format_content($gzalo_data['required_content']).'</div><div class="text-end mb-3"><a class="zalo-copy btn btn-sm btn-primary" href="#">Copy</a></div>';
+			?>
+			<button type="button" class="btn-shadow btn btn-sm btn-danger fw-bold me-1" data-bs-toggle="popover" data-bs-title="Nội dung áp dụng" data-bs-content="<?=esc_attr($required_content)?>" data-bs-html="true" data-bs-sanitize="false">ÁP DỤNG</button>
+			<?php
+		}
+
+		$response['required_content'] = ob_get_clean();
+		
+		return $this->ok( $response );
+	}
+
+	public function get_edit_form(\WP_REST_Request $request) {
+		$gzalo = $request->get_param('gzalo');
+
+		$gzalo_post = get_post($gzalo);
+
+		if (!$gzalo_post || $gzalo_post->post_type !== 'gzalo') {
+			return $this->error( 'rest_gzalo_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$gzalo_data = $this->get_data($gzalo);
+
+		ob_start();
+		?>
+		<form id="frm-edit-gzalo" method="POST" action="" enctype="multipart/form-data">
+			<input type="hidden" id="gzalo" name="gzalo" value="<?=$gzalo?>">
+			<div class="mb-3">
+				Nội dung áp dụng
+				<?php
+				$settings = [
+					'media_buttons' => false,
+					'teeny'         => false,
+					'quicktags'     => false,
+					'editor_height' => '560',
+					'tinymce'       => [
+						'toolbar1' => 'bold,italic,underline,alignleft,aligncenter,alignright,alignjustify,link,unlink,bullist,numlist,fullscreen',
+						'toolbar2' => 'fontsizeselect,forecolor,pastetext,removeformat,charmap',
+						'content_style' => 'body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; }',
+						'fontsize_formats' => "8px 10px 12px 14px 16px 18px 20px 22px 24px 26px 28px 30px 32px 34px 36px 38px 40px 48px"
+					]
+				];
+				wp_editor( $gzalo_data['required_content'], 'required_content', $settings);
+				?>
+				<input type="hidden" id="required_content_settings" value="<?=esc_attr(json_encode($settings))?>">
+			</div>
+			
+			<div class="mb-3">
+				Nhóm zalo riêng
+				<input type="text" id="gzalo_zalo" name="gzalo_zalo" class="form-control" value="<?php echo esc_attr($gzalo_data['zalo']); ?>">
+			</div>
+			<div id="edit-gzalo-response" class="text-center"></div>
+			<div class="mb-3">
+				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-gzalo-submit">Lưu lại</button>
+			</div>
+			
+		</form>
+		<?php
+		$form = ob_get_clean();
+
+		return $this->ok( [
+					'form' => $form
+				] );
+	}
+
+	public function get_default_data($gzalo) {
+		return [
+			'content' => fw_get_db_post_option($gzalo, 'gzalo_content'),
+			'content_voice' => fw_get_db_post_option($gzalo, 'gzalo_content_voice'),
+			'phone_number' => fw_get_db_post_option($gzalo, 'gzalo_phone_number'),
+			'zalo' => fw_get_db_post_option($gzalo, 'gzalo_zalo'),
+			'url' => fw_get_db_post_option($gzalo, 'gzalo_url'),
+			'pcpath' => fw_get_db_post_option($gzalo, 'gzalo_pcpath'),
+		];
+	}
+
+	public function set_data($gzalo, $data) {
+		return update_post_meta($gzalo, '_data', $data);
+	}
+
+	public function get_data($gzalo) {
+		$gzalo_data = get_post_meta($gzalo, '_data', true);
+		if(empty($gzalo_data)) $gzalo_data = [];
+		$gzalo_data += $this->default;
+		return $gzalo_data;
+	}
+
+	public function edit_modal() {
+		$this->modal( 'edit-gzalo', [ 'static' => true, 'dialog' => 'modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable' ] );
+	}
+
+}

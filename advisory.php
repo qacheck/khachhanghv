@@ -18,7 +18,7 @@ if(current_user_can('read_advisorys') || current_user_can('edit_advisorys')) {
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_avproject);
+		\HomeViet\Modules\Registry::page_content('advisory', $current_avproject);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

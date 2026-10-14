@@ -8,98 +8,98 @@
  */
 
 $options = array(
-	'regulation' => array(
+	'ngoc' => array(
 		'context' => 'advanced',
 		'title'   => 'Thông mặc định',
 		'type'    => 'box',
         'options' => array(
-        	'regulation_phone' => array(
+        	'ngoc_phone' => array(
 				'label' => 'Số điện thoại',
 				'type' => 'text',
 			),
-			'regulation_note' => array(
+			'ngoc_note' => array(
 				'label' => 'Ghi chú',
 				'type' => 'text',
 			),
-			'regulation_zalo' => array(
+			'ngoc_zalo' => array(
 				'label' => 'Link nhóm zalo',
 				'type' => 'text'
 			),
-			'regulation_url' => array(
+			'ngoc_url' => array(
 				'label' => 'Link gốc',
 				'type' => 'text'
 			),
-			'regulation_pcpath' => array(
+			'ngoc_pcpath' => array(
 				'label' => 'Thư mục',
 				'type' => 'text',
 			),
 		),
 	),
-	'regulation_urls' => array(
+	'ngoc_urls' => array(
 		'context' => 'advanced',
 		'title'   => 'Các link',
 		'type'    => 'box',
         'options' => array(
-			'regulation_url1' => array(
+			'ngoc_url1' => array(
 				'label' => 'Link 1',
 				'type' => 'text'
 			),
-			'regulation_url2' => array(
+			'ngoc_url2' => array(
 				'label' => 'Link 2',
 				'type' => 'text'
 			),
-			'regulation_url3' => array(
+			'ngoc_url3' => array(
 				'label' => 'Link 3',
 				'type' => 'text'
 			),
-			'regulation_url4' => array(
+			'ngoc_url4' => array(
 				'label' => 'Link 4',
 				'type' => 'text'
 			),
-			'regulation_url5' => array(
+			'ngoc_url5' => array(
 				'label' => 'Link 5',
 				'type' => 'text'
 			),
 		),
 	),
-	'regulation_files' => array(
+	'ngoc_files' => array(
 		'context' => 'advanced',
 		'title'   => 'Các file',
 		'type'    => 'box',
         'options' => array(
-			'regulation_file1' => array(
+			'ngoc_file1' => array(
 				'label' => 'File 1',
 				'type' => 'upload',
 				'images_only' => false,
 			),
-			'regulation_file2' => array(
+			'ngoc_file2' => array(
 				'label' => 'File 2',
 				'type' => 'upload',
 				'images_only' => false,
 			),
-			'regulation_file3' => array(
+			'ngoc_file3' => array(
 				'label' => 'File 3',
 				'type' => 'upload',
 				'images_only' => false,
 			),
-			'regulation_file4' => array(
+			'ngoc_file4' => array(
 				'label' => 'File 4',
 				'type' => 'upload',
 				'images_only' => false,
 			),
-			'regulation_file5' => array(
+			'ngoc_file5' => array(
 				'label' => 'File 5',
 				'type' => 'upload',
 				'images_only' => false,
 			),
 		),
 	),
-	'regulation_content' => array(
+	'ngoc_content' => array(
 		'context' => 'advanced',
 		'title'   => 'Đề bài',
 		'type'    => 'box',
         'options' => array(
-        	'regulation_content' => array(
+        	'ngoc_content' => array(
 				'label' => '',
 				'desc'  => '',
 				'type'  => 'wp-editor',
@@ -108,7 +108,7 @@ $options = array(
 				'editor_height' => '400',
 				'media_buttons' => false
 			),
-			'regulation_content_voice' => array(
+			'ngoc_content_voice' => array(
 				'label' => 'File voice',
 				'type' => 'upload',
 				'images_only' => false,

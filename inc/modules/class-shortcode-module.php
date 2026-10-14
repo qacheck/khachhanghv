@@ -1,0 +1,360 @@
+<?php
+namespace HomeViet\Modules;
+
+/**
+ * Lớp cơ sở cho các module được chuyển từ shortcode Unyson sang (giữ nguyên logic nghiệp vụ).
+ *
+ * Mỗi module nằm trong modules/<slug>/:
+ *   module.php               cấu hình (tên, template, CSS/JS...) + return new HV_<Slug>_Module('<slug>', [...])
+ *   class-<slug>-module.php   lớp nghiệp vụ (trước là FW_Shortcode_<Slug>)
+ *   views/view.php            giao diện chính
+ *   (Nhóm module giống hệt nhau chỉ khác slug dùng chung 1 lớp + view trong modules/_shared/families/<nhóm>/,
+ *    khi đó thư mục module chỉ còn module.php.)
+ *   static/                   CSS/JS riêng (module giống hệt nhau dùng file mẫu trong modules/_shared/)
+ *
+ * Lớp này thay vai trò của FW_Shortcode (Unyson): vẽ view, nạp CSS/JS, in modal, đăng ký REST.
+ * Các phương thức trùng lặp giữa các module (sort, arrange_item, sanitize_ids...) được kéo lên đây
+ * (refactoring "Pull Up Method") để mỗi module chỉ còn phần riêng của nó.
+ */
+abstract class Shortcode_Module extends Module {
+
+	/** Giá trị mặc định của dữ liệu "áp dụng" (mỗi module tự khai báo, giữ tên thuộc tính cũ). */
+	public $default = [];
+
+	protected function defaults() {
+		return array_merge( parent::defaults(), [
+			'virtual_template' => false, // các module này vẫn dùng file page template ở thư mục gốc theme
+		] );
+	}
+
+	public function dir( $rel = '' ) {
+		return THEME_DIR . '/modules/' . $this->slug . ( $rel ? '/' . ltrim( $rel, '/' ) : '' );
+	}
+
+	public function uri( $rel = '' ) {
+		return THEME_URI . '/modules/' . $this->slug . ( $rel ? '/' . ltrim( $rel, '/' ) : '' );
+	}
+
+	/**
+	 * Tương thích code cũ trong static.php: $shortcodes_extension->locate_URI('/shortcodes/<slug>/static/...')
+	 */
+	public function locate_URI( $rel_path ) {
+		return $this->uri( $this->strip_shortcode_prefix( $rel_path ) );
+	}
+
+	public function locate_path( $rel_path ) {
+		return $this->dir( $this->strip_shortcode_prefix( $rel_path ) );
+	}
+
+	private function strip_shortcode_prefix( $rel_path ) {
+		$prefix = '/shortcodes/' . $this->slug;
+		return ( strpos( $rel_path, $prefix ) === 0 ) ? substr( $rel_path, strlen( $prefix ) ) : $rel_path;
+	}
+
+	/* ------------------------------------------------------------------ *
+	 * Vòng đời
+	 * ------------------------------------------------------------------ */
+
+	public function render( array $atts = [] ) {
+		$this->rendered = true;
+
+		$view = $this->view_file();
+		if ( ! file_exists( $view ) ) {
+			return '';
+		}
+
+		// Biến dùng trong view cũ: $atts, $content, $tag, $shortcode
+		$content   = null;
+		$tag       = $this->slug;
+		$shortcode = $this;
+
+		ob_start();
+		include $view;
+		return ob_get_clean();
+	}
+
+	/**
+	 * File view chính. Module dùng chung code của cả nhóm (modules/_shared/families/) ghi đè để trỏ về view chung.
+	 */
+	protected function view_file() {
+		return $this->dir( 'views/view.php' );
+	}
+
+	/**
+	 * Hook rest_api_init. Các module cũ khai báo route trong phương thức rest_api_init() của mình.
+	 */
+	public function register_routes() {
+		if ( method_exists( $this, 'rest_api_init' ) ) {
+			$this->rest_api_init();
+		}
+	}
+
+	/**
+	 * Nạp CSS/JS của module (thay cho static.php của shortcode Unyson).
+	 *
+	 * Cấu hình trong module.php, khóa 'assets' (mọi khóa đều có mặc định):
+	 *   version      phiên bản (?ver=) của file CSS/JS
+	 *   js_version   phiên bản riêng cho JS nếu khác CSS
+	 *   style_deps   phụ thuộc CSS          (mặc định ['jquery-ui-theme'])
+	 *   script_deps  phụ thuộc JS           (mặc định ['jquery', 'jquery-ui-sortable'])
+	 *   css, js      đường dẫn file trong thư mục module (mặc định static/css/styles.css, static/js/scripts.js)
+	 *   css_template, js_template
+	 *                tên file dùng chung trong modules/_shared/{css,js}/ cho các module giống hệt nhau
+	 *                (chỉ khác slug). Chuỗi __SLUG__ trong file được thay bằng slug rồi in inline.
+	 *
+	 * Handle giữ tên cũ 'fw-shortcode-<slug>'.
+	 */
+	protected function enqueue_assets() {
+		$a = array_merge( [
+			'version'      => null,
+			'js_version'   => null,
+			'style_deps'   => [ 'jquery-ui-theme' ],
+			'script_deps'  => [ 'jquery', 'jquery-ui-sortable' ],
+			'css'          => 'static/css/styles.css',
+			'js'           => 'static/js/scripts.js',
+			'css_template' => '',
+			'js_template'  => '',
+		], (array) $this->arg( 'assets', [] ) );
+
+		$handle = 'fw-shortcode-' . $this->slug;
+		$js_ver = null !== $a['js_version'] ? $a['js_version'] : $a['version'];
+
+		if ( $a['css_template'] ) {
+			wp_register_style( $handle, false, $a['style_deps'], $a['version'] );
+			wp_enqueue_style( $handle );
+			wp_add_inline_style( $handle, $this->shared_template( 'css/' . $a['css_template'] ) );
+		} elseif ( file_exists( $this->dir( $a['css'] ) ) ) {
+			wp_enqueue_style( $handle, $this->uri( $a['css'] ), $a['style_deps'], $a['version'] );
+		}
+
+		if ( $a['js_template'] ) {
+			wp_register_script( $handle, false, $a['script_deps'], $js_ver, true );
+			wp_enqueue_script( $handle );
+			wp_add_inline_script( $handle, $this->shared_template( 'js/' . $a['js_template'] ) );
+		} elseif ( file_exists( $this->dir( $a['js'] ) ) ) {
+			wp_enqueue_script( $handle, $this->uri( $a['js'] ), $a['script_deps'], $js_ver, true );
+		}
+	}
+
+	/**
+	 * Nội dung file mẫu dùng chung (modules/_shared/...) với __SLUG__ đã thay bằng slug module.
+	 */
+	protected function shared_template( $rel ) {
+		$file = THEME_DIR . '/modules/_shared/' . $rel;
+		if ( ! file_exists( $file ) ) {
+			return '';
+		}
+		return str_replace( '__SLUG__', $this->slug, file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	}
+
+	/**
+	 * HTML cuối trang: modal sửa nhanh (edit_modal) và modal khác (modals) nếu module có.
+	 */
+	protected function footer_html() {
+		ob_start();
+		foreach ( [ 'edit_modal', 'modals', 'modal_template' ] as $method ) {
+			if ( method_exists( $this, $method ) ) {
+				$this->$method();
+			}
+		}
+		return ob_get_clean();
+	}
+
+	/**
+	 * In 1 modal Bootstrap rỗng (nội dung được JS nạp qua REST khi mở).
+	 * Dùng trong edit_modal() của các module thay cho khối HTML chép lặp lại.
+	 *
+	 * @param string $id   id modal; tiêu đề có id "<id>-label"
+	 * @param array  $args static   : true => không đóng khi bấm ra ngoài / phím Esc (modal sửa có form)
+	 *                     dialog   : class của .modal-dialog
+	 *                     body     : nội dung ban đầu của .modal-body
+	 */
+	protected function modal( $id, array $args = [] ) {
+		$args = array_merge( [
+			'static' => false,
+			'dialog' => 'modal-dialog modal-xl modal-dialog-scrollable',
+			'body'   => '',
+		], $args );
+		?>
+		<div class="modal fade" id="<?php echo esc_attr( $id ); ?>"<?php if ( $args['static'] ) { ?> data-bs-backdrop="static" data-bs-focus="false" data-bs-keyboard="false"<?php } ?> tabindex="-1" role="dialog" aria-labelledby="<?php echo esc_attr( $id ); ?>-label">
+			<div class="<?php echo esc_attr( $args['dialog'] ); ?>">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="<?php echo esc_attr( $id ); ?>-label"></h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body"><?php echo esc_html( $args['body'] ); ?></div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/* ------------------------------------------------------------------ *
+	 * Phương thức dùng chung (Pull Up Method)
+	 * ------------------------------------------------------------------ */
+
+	public function sanitize_ids( $ids ) {
+		return array_map( 'absint', (array) $ids );
+	}
+
+	/**
+	 * REST <slug>/sort: kéo-thả sắp xếp, lưu menu_order theo thứ tự ids.
+	 * (Trước đây chép giống hệt trong 58 module.)
+	 */
+	public function sort( \WP_REST_Request $request ) {
+		$ids = ( $request->has_param( 'ids' ) ) ? $request->get_param( 'ids' ) : [];
+
+		if ( empty( $ids ) ) {
+			return new \WP_Error( 'rest_items_is_empty', 'Không có danh sách cần sắp xếp.', [ 'status' => 404 ] );
+		}
+
+		foreach ( $ids as $index => $id ) {
+			if ( current_user_can( 'edit_post', $id ) ) {
+				wp_update_post( [ 'ID' => $id, 'menu_order' => $index ] );
+			}
+		}
+
+		return $this->ok( [] );
+	}
+
+	/**
+	 * REST <slug>/arrange-item: đẩy 1 phần tử lên đầu (direction=start) / xuống cuối (end) nhóm.
+	 * (Trước đây chép giống hệt trong 58 module.)
+	 */
+	public function arrange_item( \WP_REST_Request $request ) {
+		$id        = $request->get_param( 'id' );
+		$ids       = $request->get_param( 'ids' );
+		$direction = $request->get_param( 'direction' );
+
+		if ( ! ( get_post( $id ) instanceof \WP_Post ) ) {
+			return new \WP_Error( 'rest_' . $this->post_type() . '_incorrect', 'Phần tử không hợp lệ.', [ 'status' => 404 ] );
+		}
+
+		unset( $ids[ array_search( $id, $ids ) ] );
+
+		if ( 'start' === $direction ) {
+			array_unshift( $ids, $id );
+		} elseif ( 'end' === $direction ) {
+			array_push( $ids, $id );
+		}
+
+		foreach ( $ids as $i => $post_id ) {
+			if ( current_user_can( 'edit_post', $post_id ) ) {
+				wp_update_post( [ 'ID' => $post_id, 'menu_order' => $i ] );
+			}
+		}
+
+		return $this->ok( [ 'ids' => $ids ], 'Đã sắp xếp' );
+	}
+
+	/**
+	 * REST <slug>/check-uploaded-chunks: các mảnh (chunk) của 1 lần upload đã có trên server,
+	 * để trình duyệt tải tiếp phần còn thiếu khi upload bị gián đoạn.
+	 */
+	public function check_uploaded_chunks( \WP_REST_Request $request ) {
+		$upload_id = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $request->get_param( 'uploadId' ) );
+		$chunks    = [];
+
+		foreach ( (array) glob( CHUNK_TEMP_DIR . $upload_id . '.part*' ) as $file ) {
+			if ( preg_match( '/\.part(\d+)$/', $file, $m ) ) {
+				$chunks[] = intval( $m[1] );
+			}
+		}
+
+		return $this->ok( [ 'chunks' => $chunks ] );
+	}
+
+	/**
+	 * Bật/tắt cờ 'yes'/'no' của 1 phần tử lưu ở post meta (vd _idea_removed, _idea_hide).
+	 * Dùng cho các route <slug>/toggle, <slug>/toggle-hide của module có dữ liệu gắn với bài.
+	 *
+	 * Quy ước trạng thái trả về giữ như cũ (JS dựa vào đó để đổi giao diện):
+	 *  - 'removed' : đang 'yes' => đặt 'no', trả -1 ; còn lại => đặt 'yes', trả 1
+	 *  - 'hide'    : đang 'no'  => đặt 'yes', trả 1  ; còn lại => đặt 'no', trả -1
+	 *  - 'show'    : đang 'no' hoặc rỗng => đặt 'yes', trả 1 ; còn lại => đặt 'no', trả -1
+	 *
+	 * @param string $flag     removed | hide | show
+	 * @param string $meta_key mặc định "_<post_type>_<flag>"
+	 */
+	protected function rest_toggle_post_meta( \WP_REST_Request $request, $flag, $meta_key = '' ) {
+		$param = $this->post_type();
+		$id    = $request->get_param( $param );
+		$post  = get_post( $id );
+
+		if ( ! $post || $post->post_type !== $this->post_type() ) {
+			return new \WP_Error( 'rest_' . $this->post_type() . '_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', [ 'status' => 404 ] );
+		}
+
+		$meta_key = $meta_key ? $meta_key : '_' . $this->post_type() . '_' . $flag;
+		$value    = get_post_meta( $id, $meta_key, true );
+
+		if ( 'removed' === $flag ) {
+			$on = ( 'yes' === $value );
+			list( $new, $status ) = $on ? [ 'no', -1 ] : [ 'yes', 1 ];
+		} else {
+			$off = ( 'hide' === $flag ) ? ( 'no' === $value ) : ( 'no' === $value || '' === $value );
+			list( $new, $status ) = $off ? [ 'yes', 1 ] : [ 'no', -1 ];
+		}
+
+		update_post_meta( $id, $meta_key, $new );
+
+		return $this->ok( [ 'status' => $status ] );
+	}
+
+	/**
+	 * Thêm/bớt 1 phần tử khỏi danh sách ID lưu ở term meta của ngữ cảnh (chủ đầu tư, phiên bản...),
+	 * vd term meta 'task_removed' của chủ đầu tư. Có trong danh sách => bỏ ra, trả -1; chưa có => thêm, trả 1.
+	 *
+	 * @param string $meta_key tên term meta, vd 'task_removed', 'task_hide', 'advert_show'
+	 * @param array  $ctx      ngữ cảnh: param (tên tham số), taxonomy, error (mã lỗi), message (thông báo).
+	 *                         Mặc định: chủ đầu tư (param client, taxonomy passwords).
+	 */
+	protected function rest_toggle_term_list( \WP_REST_Request $request, $meta_key, array $ctx = [] ) {
+		$ctx = array_merge( [
+			'param'    => 'client',
+			'taxonomy' => 'passwords',
+			'error'    => 'rest_client_not_found',
+			'message'  => 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.',
+		], $ctx );
+
+		$term_id = $request->get_param( $ctx['param'] );
+		$id      = $request->get_param( $this->post_type() );
+		$post    = get_post( $id );
+
+		if ( false === get_term_by( 'term_id', $term_id, $ctx['taxonomy'] ) ) {
+			return new \WP_Error( $ctx['error'], $ctx['message'], [ 'status' => 404 ] );
+		}
+
+		if ( ! $post || $post->post_type !== $this->post_type() ) {
+			return new \WP_Error( 'rest_' . $this->post_type() . '_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', [ 'status' => 404 ] );
+		}
+
+		$list = get_term_meta( $term_id, $meta_key, true );
+		if ( empty( $list ) ) {
+			$list = [];
+		}
+
+		if ( in_array( $id, $list ) ) { // phpcs:ignore WordPress.PHP.StrictInArray -- ID có thể là chuỗi hoặc số
+			unset( $list[ array_search( $id, $list ) ] ); // phpcs:ignore WordPress.PHP.StrictInArray
+			$status = -1;
+		} else {
+			$list[] = $id;
+			$status = 1;
+		}
+
+		update_term_meta( $term_id, $meta_key, $list );
+
+		return $this->ok( [ 'status' => $status ] );
+	}
+
+	/**
+	 * Dữ liệu áp dụng của 1 phần tử trong mảng dữ liệu theo ngữ cảnh (chủ đầu tư, phiên bản...),
+	 * luôn đủ khóa của $this->default. (Trước đây: get_<slug>_data_from_data() ở 32 module.)
+	 */
+	public function item_data_from_data( $id, $data ) {
+		$item = isset( $data[ $id ] ) ? $data[ $id ] : $this->default;
+		$item += $this->default;
+		return $item;
+	}
+}

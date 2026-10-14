@@ -13,7 +13,7 @@ $caps = ['edit_videos'=>'Chỉnh sửa', 'read_videos'=>'Chỉ xem'];
 if(current_user_can( 'read_videos' ) || current_user_can( 'edit_videos' )) {
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content();
+		\HomeViet\Modules\Registry::page_content('video');
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();

@@ -18,7 +18,7 @@ if(current_user_can('read_abis') || current_user_can('edit_abis')) {
 
 	while (have_posts()) {
 		the_post();
-		\HomeViet\Template_Tags::manage_page_content($current_abi_type);
+		\HomeViet\Modules\Registry::page_content('abi', $current_abi_type);
 	}
 } else {
 	\HomeViet\Template_Tags::require_capability_message();
