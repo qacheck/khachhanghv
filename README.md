@@ -50,7 +50,8 @@ modules/
   _shared/families/<nhóm>/     Lớp + view dùng chung cho nhóm module chép y nhau (chỉ khác slug):
                                dconstruction (dconstruction, dientuong, mande, structure, transandn),
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
-                               business (business, plan), bidfurniture (bidfurniture, efurniture)
+                               business (business, plan), bidfurniture (bidfurniture, efurniture),
+                               design (design, expert)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (15 module kiểu thẻ)
@@ -112,6 +113,12 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.1.0 – Module Chuyên gia
+- Thêm module **Chuyên gia** (`expert`): post type `expert`, taxonomy `expert_cat`, quyền `read_experts`/`edit_experts`,
+  option admin `expert_*`, menu header "CHUYÊN GIA", template trang "Chuyên gia".
+- `design` (Quy cách hồ sơ) chuyển thành nhóm `modules/_shared/families/design/` dùng chung với `expert`;
+  JS thành mẫu `modules/_shared/js/design-family.js`. Giao diện và REST của `design` giữ nguyên.
 
 ### 4.0.0 – Tái cấu trúc theo module
 - Unyson đóng gói trong theme; mỗi chức năng là 1 module (`modules/`), trang chỉ cần chọn template.
