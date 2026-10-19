@@ -42,6 +42,9 @@ class Admin {
 		require_once THEME_DIR.'/inc/admin/class-admin-design.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-design_cat.php';
 
+		require_once THEME_DIR.'/inc/admin/class-admin-expert.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-expert_cat.php';
+
 		require_once THEME_DIR.'/inc/admin/class-admin-work.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-work_cat.php';
 

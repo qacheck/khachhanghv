@@ -22,6 +22,7 @@ $menus = [
 	'document'  => 'THIẾT KẾ',
 	'dprogress'  => 'TIẾN ĐỘ THIẾT KẾ',
 	'design'  => 'QUY CÁCH HỒ SƠ',
+	'expert'  => 'CHUYÊN GIA',
 	'dconstruction'  => 'KỸ THUẬT',
 	'structure'  => 'KẾT CẤU',
 	'mande'  => 'ME',

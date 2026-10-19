@@ -99,6 +99,11 @@ final class Custome_Taxonomy_Order_Ne {
 			return $cap;
 		});
 
+		add_filter('customtaxorder_custom_cap_expert_cat', function($cap){
+			$cap = 'edit_experts';
+			return $cap;
+		});
+
 		add_filter('customtaxorder_custom_cap_contract_cat', function($cap){
 			$cap = 'edit_contracts';
 			return $cap;

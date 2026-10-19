@@ -802,6 +802,44 @@ class Custom_Types {
 			),
 		]);
 
+		// CHUYÊN GIA (cùng nhóm module với design)
+		register_post_type('expert', [
+			'labels'              => [
+				'name'               => 'Chuyên gia',
+				'singular_name'      => 'Chuyên gia',
+				'add_new'            => 'Thêm mới Chuyên gia',
+				'add_new_item'       => 'Thêm mới Chuyên gia',
+				'edit_item'          => 'Sửa Chuyên gia',
+				'new_item'           => 'Chuyên gia mới',
+				'view_item'          => 'Xem Chuyên gia',
+				'search_items'       => 'Tìm Chuyên gia',
+				'not_found'          => 'Không có Chuyên gia nào',
+				'not_found_in_trash' => 'Không có Chuyên gia nào trong Thùng rác',
+				'parent_item_colon'  => 'Chuyên gia cấp trên:',
+				'menu_name'          => 'Chuyên gia',
+			],
+			'hierarchical'        => false,
+			'public'              => true,
+			'show_ui'             => true,
+			'show_in_menu'        => true,
+			'show_in_admin_bar'   => true,
+			'menu_position'       => 2,
+			'menu_icon'           => 'dashicons-businessperson',
+			'show_in_nav_menus'   => false,
+			'publicly_queryable'  => false, // ẩn bài viết ở front-end
+			'exclude_from_search' => true, // loại khỏi kết quả tìm kiếm
+			'has_archive'         => false,
+			'query_var'           => true,
+			'can_export'          => true,
+			'rewrite'             => false,
+			'capability_type'     => ['expert', 'experts'],
+			'map_meta_cap'     => true,
+			'supports'            => array(
+				'title',
+				'thumbnail',
+			),
+		]);
+
 		register_post_type('dconstruction', [
 			'labels'              => [
 				'name'               => 'Kỹ thuật',
@@ -3339,6 +3377,34 @@ class Custom_Types {
 				'edit_terms'   => 'edit_designs',
 				'delete_terms' => 'edit_designs',
 				'assign_terms' => 'edit_designs',
+			],
+			'public' => false,
+			'show_in_nav_menus' => false,
+			'show_tagcloud' => false,
+		]); // our new 'format' taxonomy
+
+		register_taxonomy('expert_cat', 'expert', [
+			'hierarchical'      => true,
+			'labels'            => [
+				'name'              => 'Nhóm Chuyên gia',
+				'singular_name'     => 'Nhóm Chuyên gia',
+				'search_items'      => 'Tìm Nhóm Chuyên gia',
+				'all_items'         => 'Tất cả Nhóm Chuyên gia',
+				'edit_item'         => 'Sửa Nhóm Chuyên gia',
+				'update_item'       => 'Cập nhật Nhóm Chuyên gia',
+				'add_new_item'      => 'Thêm Nhóm Chuyên gia mới',
+				'new_item_name'     => 'Nhóm Chuyên gia mới',
+				'menu_name'         => 'Nhóm Chuyên gia',
+			],
+			'show_ui'           => true,
+			'show_admin_column' => true,
+			'query_var'         => false,
+			'rewrite'           => false,
+			'capabilities'      => [
+				'manage_terms' => 'edit_experts',
+				'edit_terms'   => 'edit_experts',
+				'delete_terms' => 'edit_experts',
+				'assign_terms' => 'edit_experts',
 			],
 			'public' => false,
 			'show_in_nav_menus' => false,

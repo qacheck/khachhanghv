@@ -781,6 +781,23 @@ class Header {
 		return $menu_html;
 	}
 
+	private function expert_menu() {
+		$menu_html = '';
+		$expert_page = Common::get_custom_page('expert.php');
+		if( $expert_page && (current_user_can('read_experts') || current_user_can('edit_experts')) ) {
+			$expert_page_url = get_permalink($expert_page);
+			$this_template = is_page_template('expert.php') ? true : false;
+			$menu_html .= '<li class="menu-item d-flex position-relative align-items-center';
+			if($this_template) {
+				$menu_html .= ' current-menu-item';
+			}
+			$menu_html .= '">';
+			$menu_html .= '<a href="'.esc_url($expert_page_url).'">'.esc_html($expert_page->post_title).'</a>';
+			$menu_html .= '</li>';
+		}
+		return $menu_html;
+	}
+
 	private function contract_menu() {
 		global $current_client;
 		$menu_html = '';
