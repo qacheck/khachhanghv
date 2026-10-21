@@ -1669,6 +1669,44 @@ class Custom_Types {
 			),
 		]);
 
+		// BỘ SƯU TẬP (giống Concept - idea)
+		register_post_type('collection', [
+			'labels' => [
+				'name'               => 'Bộ sưu tập',
+				'singular_name'      => 'Bộ sưu tập',
+				'add_new'            => 'Thêm mới Bộ sưu tập',
+				'add_new_item'       => 'Thêm mới Bộ sưu tập',
+				'edit_item'          => 'Sửa Bộ sưu tập',
+				'new_item'           => 'Bộ sưu tập mới',
+				'view_item'          => 'Xem Bộ sưu tập',
+				'search_items'       => 'Tìm Bộ sưu tập',
+				'not_found'          => 'Không có Bộ sưu tập nào',
+				'not_found_in_trash' => 'Không có Bộ sưu tập nào trong Thùng rác',
+				'parent_item_colon'  => 'Bộ sưu tập cấp trên:',
+				'menu_name'          => 'Bộ sưu tập',
+			],
+			'hierarchical'        => false,
+			'public'              => true,
+			'show_ui'             => true,
+			'show_in_menu'        => true,
+			'show_in_admin_bar'   => true,
+			'menu_position'       => 3,
+			'menu_icon'           => 'dashicons-images-alt2',
+			'show_in_nav_menus'   => false,
+			'publicly_queryable'  => false, // ẩn bài viết ở front-end
+			'exclude_from_search' => true, // loại khỏi kết quả tìm kiếm
+			'has_archive'         => false,
+			'query_var'           => true,
+			'can_export'          => true,
+			'rewrite'             => false,
+			'capability_type'     => ['collection','collections'],
+			'map_meta_cap'     => true,
+			'supports'            => array(
+				'title',
+				'thumbnail',
+			),
+		]);
+
 		// KINH DOANH 3
 		register_post_type('advert', [
 			'labels' => [
@@ -4071,6 +4109,35 @@ class Custom_Types {
 				'edit_terms'   => 'edit_ideas',
 				'delete_terms' => 'edit_ideas',
 				'assign_terms' => 'edit_ideas',
+			],
+			'public' => false,
+			'show_in_menu' => true,
+			'show_in_nav_menus' => false,
+			'show_tagcloud' => false,
+		]);
+
+		register_taxonomy('collection_cat', 'collection', [
+			'hierarchical'      => true,
+			'labels'            => [
+				'name'              => 'Nhóm Bộ sưu tập',
+				'singular_name'     => 'Nhóm Bộ sưu tập',
+				'search_items'      => 'Tìm Nhóm Bộ sưu tập',
+				'all_items'         => 'Tất cả Nhóm Bộ sưu tập',
+				'edit_item'         => 'Sửa Nhóm Bộ sưu tập',
+				'update_item'       => 'Cập nhật Nhóm Bộ sưu tập',
+				'add_new_item'      => 'Thêm Nhóm Bộ sưu tập mới',
+				'new_item_name'     => 'Nhóm Bộ sưu tập mới',
+				'menu_name'         => 'Nhóm Bộ sưu tập',
+			],
+			'show_ui'           => true,
+			'show_admin_column' => false,
+			'query_var'         => false,
+			'rewrite'           => false,
+			'capabilities'      => [
+				'manage_terms' => 'edit_collections',
+				'edit_terms'   => 'edit_collections',
+				'delete_terms' => 'edit_collections',
+				'assign_terms' => 'edit_collections',
 			],
 			'public' => false,
 			'show_in_menu' => true,

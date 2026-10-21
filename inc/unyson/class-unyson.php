@@ -63,6 +63,8 @@ final class Unyson {
 		$meta_blacklist[] = "_knowledge_hide";
 		$meta_blacklist[] = "_idea_removed";
 		$meta_blacklist[] = "_idea_hide";
+		$meta_blacklist[] = "_collection_removed";
+		$meta_blacklist[] = "_collection_hide";
 		$meta_blacklist[] = "_supervision_removed";
 		$meta_blacklist[] = "_supervision_hide";
 		$meta_blacklist[] = "_design_removed";

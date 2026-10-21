@@ -1,6 +1,6 @@
 <?php
 /**
- * Phần thông tin dưới ảnh thẻ - kiểu "brief" (nhóm facebook, google, tiktok, website, zalo, idea, notion, supervision, ts24k):
+ * Phần thông tin dưới ảnh thẻ - kiểu "brief" (nhóm facebook, google, tiktok, website, zalo, idea, collection, notion, supervision, ts24k):
  * tiêu đề, số điện thoại (chữ + nút Zalo), ghi chú, file, "Link dữ liệu".
  * Dùng cho cả lần vẽ trang đầu và REST get-info nên 2 nơi luôn khớp nhau (bản cũ chép 2 lần, lệch nhau mt-2/mb-2).
  * Quy ước màu: vàng/xanh = mặc định do admin nhập, đỏ = dữ liệu áp dụng.

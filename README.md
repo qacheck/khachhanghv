@@ -53,15 +53,15 @@ modules/
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
                                design (design, expert)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
-  facebook/ google/ tiktok/ website/ zalo/ idea/ notion/ supervision/ ts24k/
-                               module.php: return new Card_Module('<slug>', [...]);   (15 module kiểu thẻ)
+  facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ notion/ supervision/ ts24k/
+                               module.php: return new Card_Module('<slug>', [...]);   (16 module kiểu thẻ)
   <module thuộc nhóm>/         chỉ có module.php: return new HV_<Nhóm>_Family_Module('<slug>', [...]);
   <các module còn lại>/        module.php (cấu hình), class-<slug>-module.php (nghiệp vụ),
                                views/view.php, static/css, static/js (nếu không dùng mẫu chung)
 ```
 
 **Sửa một chức năng:** mở `modules/<slug>/module.php` để biết module thuộc kiểu nào:
-- `Card_Module` → sửa `inc/modules/class-card-module.php` + `modules/_card/` (ảnh hưởng cả 15 module thẻ; khác biệt riêng khai báo bằng cấu hình).
+- `Card_Module` → sửa `inc/modules/class-card-module.php` + `modules/_card/` (ảnh hưởng cả 16 module thẻ; khác biệt riêng khai báo bằng cấu hình).
 - `HV_<Nhóm>_Family_Module` → sửa `modules/_shared/families/<nhóm>/` (ảnh hưởng cả nhóm). Nếu chỉ 1 module trong nhóm cần khác,
   tách module đó ra: chép lớp + view về `modules/<slug>/` rồi sửa riêng.
 - Còn lại → `class-<slug>-module.php`, `views/view.php`, `static/`.
@@ -113,6 +113,11 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.2.0 – Module Bộ sưu tập
+- Thêm module **Bộ sưu tập** (`collection`) kiểu thẻ, cấu hình giống Concept (`idea`): post type `collection`,
+  taxonomy `collection_cat`, quyền `read_collections`/`edit_collections`, option admin `collection_*`,
+  menu header "BỘ SƯU TẬP", template trang "Bộ sưu tập".
 
 ### 4.1.0 – Module Chuyên gia
 - Thêm module **Chuyên gia** (`expert`): post type `expert`, taxonomy `expert_cat`, quyền `read_experts`/`edit_experts`,
