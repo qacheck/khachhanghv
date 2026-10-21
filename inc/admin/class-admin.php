@@ -176,6 +176,9 @@ class Admin {
 		require_once THEME_DIR.'/inc/admin/class-admin-idea.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-idea_cat.php';
 
+		require_once THEME_DIR.'/inc/admin/class-admin-collection.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-collection_cat.php';
+
 		require_once THEME_DIR.'/inc/admin/class-admin-cprogress.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-cprogress_cat.php';
 

@@ -45,6 +45,7 @@ $menus = [
 	'mexterior'  => 'ẢNH KIẾN TRÚC',
 	'mconstruction'  => 'ẢNH THI CÔNG',
 	'idea'  => 'CONCEPT',
+	'collection'  => 'BỘ SƯU TẬP',
 	'advert'  => 'KINH DOANH',
 	'billboard'  => 'BIỂN BẢNG',
 	'event'  => 'SỰ KIỆN',

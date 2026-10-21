@@ -1310,6 +1310,23 @@ class Header {
 		return $menu_html;
 	}
 
+	private function collection_menu() {
+		$menu_html = '';
+		$collection_page = Common::get_custom_page('collection.php');
+		if( $collection_page && (current_user_can('read_collections') || current_user_can('edit_collections')) ) {
+			$collection_page_url = get_permalink($collection_page);
+			$this_template = is_page_template('collection.php') ? true : false;
+			$menu_html .= '<li class="menu-item d-flex position-relative align-items-center';
+			if($this_template) {
+				$menu_html .= ' current-menu-item';
+			}
+			$menu_html .= '">';
+			$menu_html .= '<a href="'.esc_url($collection_page_url).'">'.esc_html($collection_page->post_title).'</a>';
+			$menu_html .= '</li>';
+		}
+		return $menu_html;
+	}
+
 	private function advert_menu() {
 		global $current_version;
 		$menu_html = '';
