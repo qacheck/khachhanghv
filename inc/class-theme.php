@@ -15,6 +15,8 @@ class Theme {
 		include_once THEME_DIR.'/inc/admin/class-admin.php';
 
 		include_once THEME_DIR.'/inc/class-custom-types.php';
+		// Nhóm module MÁY 01..18: post type, option admin, menu admin (xem modules/may/module.php)
+		include_once THEME_DIR.'/inc/class-machines.php';
 		//include_once THEME_DIR.'/inc/class-background-process.php';
 		include_once THEME_DIR.'/inc/class-scheduler.php';
 
