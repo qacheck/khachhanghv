@@ -55,6 +55,8 @@ modules/
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (16 module kiểu thẻ)
+  may/                         module.php trả về MẢNG 18 Card_Module MÁY 01..18 (may01..may18), cấu hình giống collection.
+                               Danh sách máy + post type/taxonomy + option admin + menu admin: inc/class-machines.php
   <module thuộc nhóm>/         chỉ có module.php: return new HV_<Nhóm>_Family_Module('<slug>', [...]);
   <các module còn lại>/        module.php (cấu hình), class-<slug>-module.php (nghiệp vụ),
                                views/view.php, static/css, static/js (nếu không dùng mẫu chung)
@@ -72,6 +74,12 @@ Các thao tác chung (sắp xếp, đẩy đầu/cuối, bật/tắt, modal) s�
 2. Tạo `framework-customizations/theme/options/posts/abc.php` (option admin, khóa `abc_*`).
 3. Tạo `modules/abc/module.php`: `return new \HomeViet\Modules\Card_Module('abc', ['title' => 'Tên trang']);`
 4. Tạo trang, chọn template "Tên trang". **Không cần gắn shortcode**.
+
+**Nhóm MÁY 01..18** (`may01`..`may18`): không chép 18 lần như collection mà sinh bằng vòng lặp từ `Machines::slugs()`
+trong `inc/class-machines.php` (post type, taxonomy, option Unyson qua filter `fw_post_options`, menu admin gom vào 1 menu "MÁY",
+màn hình admin, blacklist Duplicate Post). Module: `modules/may/module.php` (Registry nhận mảng module).
+Front-end: dòng menu thứ 4 `#main-menu-4` (`Header::machines_menu()`), cố định theo số máy, chỉ hiện máy đã có trang và người dùng có quyền.
+Thêm máy: tăng `Machines::COUNT`.
 
 **Trang của module:** chọn page template "<Tên>" (template ảo `<slug>.php`). `Module::render_page()` in phân quyền, tiêu đề
 (kèm mục con theo cấu hình `sub_term_global`, vd `current_client`) và nội dung module. Cấu hình liên quan trong `module.php`:
@@ -113,6 +121,13 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.3.0 – Nhóm module MÁY 01 – MÁY 18
+- Thêm 18 module **MÁY 01..MÁY 18** (`may01`..`may18`) kiểu thẻ, cấu hình giống Bộ sưu tập (`collection`): post type `mayNN`,
+  taxonomy `mayNN_cat`, quyền `read_mayNNs`/`edit_mayNNs`, option admin `mayNN_*`, template trang "Máy NN".
+- Toàn bộ sinh từ `inc/class-machines.php` + `modules/may/module.php`; Registry nhận module.php trả về mảng module.
+- Header thêm dòng menu thứ 4 chứa link các trang MÁY (cả menu mobile).
+- Admin: 1 menu "MÁY" (mỗi máy: danh sách + nhóm) thay vì 36 menu cấp 1; ô "Tiêu đề ảnh thumbnail" có nonce.
 
 ### 4.2.0 – Module Bộ sưu tập
 - Thêm module **Bộ sưu tập** (`collection`) kiểu thẻ, cấu hình giống Concept (`idea`): post type `collection`,

@@ -5,7 +5,8 @@ namespace HomeViet\Modules;
  * Sổ đăng ký module.
  *
  * Design pattern: REGISTRY + FRONT CONTROLLER.
- *  - Tự tìm và nạp mọi file modules/<slug>/module.php (mỗi file trả về 1 đối tượng Module).
+ *  - Tự tìm và nạp mọi file modules/<slug>/module.php (mỗi file trả về 1 đối tượng Module,
+ *    hoặc mảng Module cho nhóm sinh từ danh sách, vd modules/may/module.php => MÁY 01..18).
  *    => Thêm chức năng mới = thêm 1 thư mục trong modules/, không phải sửa chỗ nào khác.
  *  - Khai báo page template "ảo" cho từng module (filter theme_page_templates), nên KHÔNG cần
  *    file <slug>.php ở thư mục gốc theme nữa. Tên template giữ nguyên ("cuong.php"...) nên
@@ -50,9 +51,12 @@ final class Registry {
 			if ( strpos( basename( dirname( $file ) ), '_' ) === 0 ) {
 				continue;
 			}
-			$module = require $file;
-			if ( $module instanceof Module ) {
-				$this->add( $module );
+			// module.php trả về 1 Module, hoặc mảng Module cho nhóm module sinh từ danh sách (vd modules/may/ => may01..may18)
+			$result = require $file;
+			foreach ( is_array( $result ) ? $result : [ $result ] as $module ) {
+				if ( $module instanceof Module ) {
+					$this->add( $module );
+				}
 			}
 		}
 	}

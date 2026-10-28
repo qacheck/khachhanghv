@@ -132,8 +132,9 @@ class Header {
 			$manage_menu_top = $this->manage_menu_top();
 			$manage_menu_middle = $this->manage_menu_middle();
 			$manage_menu_bottom = $this->manage_menu_bottom();
+			$machines_menu = $this->machines_menu(); // dòng MÁY 01..18, luôn ở dưới cùng
 			
-			$manage_menu = $manage_menu_top.$manage_menu_middle.$manage_menu_bottom;
+			$manage_menu = $manage_menu_top.$manage_menu_middle.$manage_menu_bottom.$machines_menu;
 			?>
 			<header id="site-header" class="position-sticky">
 				<nav id="main-nav-2" class="d-none d-lg-block position-relative">
@@ -147,6 +148,11 @@ class Header {
 						<ul class="menu list-unstyled m-0 p-0 d-flex flex-wrap justify-content-center" id="main-menu-3">
 							<?php echo $manage_menu_bottom; ?>
 						</ul>
+						<?php if($machines_menu) { ?>
+						<ul class="menu list-unstyled m-0 p-0 d-flex flex-wrap justify-content-center" id="main-menu-4">
+							<?php echo $machines_menu; ?>
+						</ul>
+						<?php } ?>
 					</div>
 					<button class="toggle-menu position-absolute end-0" type="button">
 						<span class="dashicons dashicons-arrow-up-alt2"></span>
@@ -1322,6 +1328,31 @@ class Header {
 			}
 			$menu_html .= '">';
 			$menu_html .= '<a href="'.esc_url($collection_page_url).'">'.esc_html($collection_page->post_title).'</a>';
+			$menu_html .= '</li>';
+		}
+		return $menu_html;
+	}
+
+	/**
+	 * Dòng menu MÁY 01..18 (inc/class-machines.php): mỗi máy có trang (template mayNN.php) và người dùng có quyền xem => 1 link.
+	 * Cố định theo thứ tự số máy, không nằm trong cài đặt "Sắp xếp menu".
+	 */
+	private function machines_menu() {
+		$menu_html = '';
+		foreach (Machines::slugs() as $slug => $name) {
+			if( !(current_user_can('read_'.$slug.'s') || current_user_can('edit_'.$slug.'s')) ) {
+				continue;
+			}
+			$page = Common::get_custom_page($slug.'.php');
+			if(!$page) {
+				continue;
+			}
+			$menu_html .= '<li class="menu-item d-flex position-relative align-items-center';
+			if(is_page_template($slug.'.php')) {
+				$menu_html .= ' current-menu-item';
+			}
+			$menu_html .= '">';
+			$menu_html .= '<a href="'.esc_url(get_permalink($page)).'">'.esc_html($page->post_title).'</a>';
 			$menu_html .= '</li>';
 		}
 		return $menu_html;

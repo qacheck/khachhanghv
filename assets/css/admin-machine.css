@@ -1,0 +1,4 @@
+/* Nhóm MÁY (inc/class-machines.php): ẩn chọn "nhóm cha" khi thêm nhanh nhóm trong trang sửa bài */
+[id^="newmay"][id$="_cat_parent"] {
+	display: none;
+}
