@@ -123,17 +123,21 @@
 }
 
 /*
- * Nút nội dung áp dụng phụ "1".."N" (cấu hình 'contents', vd tiktok): xuống hẳn dòng dưới, thẳng cột với nút "Đề bài".
- * Khung .{slug}-content dùng display: contents để nút "ÁP DỤNG" và hàng .applied-extra thành phần tử trực tiếp của
- * khung nút góc trên trái (flex); hàng .applied-extra chiếm 100% => xuống dòng, bắt đầu từ mép trái như "Đề bài".
- * Chỉ áp dụng khi thẻ có hàng nút phụ (:has), module khác giữ nguyên.
+ * Nút nội dung áp dụng phụ "1".."N" (cấu hình 'contents', vd tiktok): cùng hàng với "Đề bài", "ÁP DỤNG".
+ * Khung .{slug}-content dùng display: contents để "ÁP DỤNG" và cụm .applied-extra là phần tử flex trực tiếp
+ * của hàng nút góc trên trái => thẳng mép trên với "Đề bài". Chữ không bị bẻ dòng; thẻ quá hẹp (màn < 1200px)
+ * thì cả cụm 1..N xuống dòng dưới thay vì tràn ra ngoài thẻ. Chỉ áp dụng khi thẻ có nút phụ (:has).
  */
 .{slug}-control:has(.applied-extra) {
 	flex-wrap: wrap;
+	row-gap: 0.25rem;
 }
 .{slug}-control:has(.applied-extra) .{slug}-content {
 	display: contents;
 }
-.{slug}-control .applied-extra {
-	flex-basis: 100%;
+.{slug}-control:has(.applied-extra) > div,
+.{slug}-control .applied-extra,
+.{slug}-control .applied-extra .btn {
+	flex-shrink: 0;
+	white-space: nowrap;
 }
