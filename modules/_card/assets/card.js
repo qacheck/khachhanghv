@@ -44,7 +44,23 @@
 			jQuery(function ($) {
 				var base = '/v1/' + slug + '/',
 					modalId = '#edit-' + slug + 's',
-					editorId = slug + '_content';
+					editorId = slug + '_content',
+					// Editor TinyMCE đã khởi tạo trong form đang mở (ô chính + các tab nội dung áp dụng phụ 1..N)
+					editors = [];
+
+				/** Khởi tạo TinyMCE cho 1 ô (1 lần), dùng chung cấu hình của ô nội dung chính. */
+				function initEditor(id) {
+					if (!id || editors.indexOf(id) !== -1 || !document.getElementById(id)) {
+						return;
+					}
+					wp.editor.initialize(id, JSON.parse($('#' + slug + '_content_settings').val()));
+					editors.push(id);
+				}
+
+				// Tab nội dung áp dụng phụ (cấu hình 'contents', vd tiktok): khởi tạo editor khi mở tab lần đầu
+				$(document).on('shown.bs.tab', '.' + slug + '-content-tabs [data-editor]', function () {
+					initEditor($(this).attr('data-editor'));
+				});
 
 				/* ---------- Modal sửa nhanh: tải form khi mở ---------- */
 				$(modalId).on('show.bs.modal', function (event) {
@@ -63,8 +79,8 @@
 					api('GET', buildGetUrl(window.API.root + base + 'edit-form', params))
 						.then(function (response) {
 							$body.html(response.data.form);
-							// Khởi tạo lại TinyMCE cho ô nội dung
-							wp.editor.initialize(editorId, JSON.parse($('#' + slug + '_content_settings').val()));
+							// Khởi tạo lại TinyMCE cho ô nội dung (tab đang mở); tab khác khởi tạo khi được mở
+							initEditor(editorId);
 						})
 						.catch(function (error) {
 							$body.html(errorMessage(error));
@@ -74,7 +90,10 @@
 						});
 				}).on('hidden.bs.modal', function () {
 					$(modalId + '-label').text('');
-					wp.editor.remove(editorId);
+					editors.forEach(function (id) {
+						wp.editor.remove(id);
+					});
+					editors = [];
 					$(this).find('.modal-body').html('');
 				});
 

@@ -18,6 +18,7 @@ namespace HomeViet\Modules;
  *  - 'procs'         : số mốc ngày (proc1..procN)
  *  - 'urls'          : danh sách khóa link (url1..url5)
  *  - 'files'         : số file (file1..fileN)
+ *  - 'contents'      : số nội dung áp dụng phụ (content1..contentN), mỗi cái 1 nút "1".."N" cạnh nút "ÁP DỤNG" (vd tiktok: 5)
  *  - 'url_labels', 'info_view', 'content_filter', 'editor_height', 'modal_dialog': khác biệt giao diện nhỏ
  *    (xem defaults()). Nhóm facebook/zalo/idea... dùng urls ['url'] + info_view 'info-brief'.
  */
@@ -29,6 +30,8 @@ class Card_Module extends Module {
 			'procs'         => 4,
 			'urls'          => [ 'url1', 'url2', 'url3', 'url4', 'url5' ],
 			'files'         => 5,
+			// Số nội dung áp dụng phụ content1..contentN (nút "1".."N" hoạt động giống "ÁP DỤNG"). 0 = không có.
+			'contents'      => 0,
 			'editor_height' => '560',
 			// Nhãn ô link trong form sửa nhanh, vd ['url' => 'Link dữ liệu']. Không khai báo => "Link 1".."Link 5".
 			'url_labels'     => [],
@@ -63,7 +66,22 @@ class Card_Module extends Module {
 		foreach ( $this->file_keys() as $key ) {
 			$schema[ $key ] = '';
 		}
+		// Thêm ở cuối để thứ tự các khóa cũ không đổi
+		foreach ( $this->content_keys() as $key ) {
+			$schema[ $key ] = '';
+		}
 		return $schema;
+	}
+
+	/**
+	 * Khóa các nội dung áp dụng phụ: [số nút => khóa], vd [1 => 'content1', ..., 5 => 'content5'].
+	 */
+	public function content_keys() {
+		$keys = [];
+		for ( $i = 1; $i <= (int) $this->args['contents']; $i++ ) {
+			$keys[ $i ] = 'content' . $i;
+		}
+		return $keys;
 	}
 
 	public function file_keys() {
@@ -300,7 +318,7 @@ class Card_Module extends Module {
 
 		$new = [];
 		foreach ( array_keys( $this->data_schema() ) as $key ) {
-			if ( 'content' === $key ) {
+			if ( 'content' === $key || in_array( $key, $this->content_keys(), true ) ) {
 				$new[ $key ] = $get( $key, 'wp_kses_post' );
 			} elseif ( in_array( $key, $this->args['urls'], true ) ) {
 				$new[ $key ] = $get( $key, 'sanitize_url' );
