@@ -122,6 +122,11 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.4.0 – Tiktok: nút nội dung áp dụng 1–5
+- Module **Tiktok** thêm 5 nút **"1".."5"** cạnh nút "ÁP DỤNG", hoạt động giống hệt: mỗi nút mở popover nội dung riêng
+  (`_data` khóa `content1`..`content5`) kèm nút Copy; nút chỉ hiện khi có nội dung. Nhập trong form Sửa nhanh, tab "ÁP DỤNG", "1".."5".
+- Khai báo bằng cấu hình `'contents' => 5` của Card_Module (mặc định 0), module thẻ khác bật được tương tự; các module khác không đổi.
+
 ### 4.3.0 – Nhóm module MÁY 01 – MÁY 18
 - Thêm 18 module **MÁY 01..MÁY 18** (`may01`..`may18`) kiểu thẻ, cấu hình giống Bộ sưu tập (`collection`): post type `mayNN`,
   taxonomy `mayNN_cat`, quyền `read_mayNNs`/`edit_mayNNs`, option admin `mayNN_*`, template trang "Máy NN".

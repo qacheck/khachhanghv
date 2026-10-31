@@ -39,11 +39,39 @@ $text_fields = [
 		<div class="col-lg-7">
 			<div class="h-100">
 				<div class="sticky-top">
+					<?php if ( ! $m->content_keys() ) { ?>
 					<div class="mb-3">
 						Nội dung áp dụng
 						<?php wp_editor( $data['content'], $s . '_content', $settings ); ?>
 						<input type="hidden" id="<?php echo esc_attr( $s ); ?>_content_settings" value="<?php echo esc_attr( wp_json_encode( $settings ) ); ?>">
 					</div>
+					<?php } else {
+						// Module có nội dung áp dụng phụ (cấu hình 'contents'): mỗi nội dung 1 tab "ÁP DỤNG", "1".."N".
+						// Editor của tab ẩn được card.js khởi tạo khi mở tab lần đầu (TinyMCE khởi tạo trong khung ẩn dễ lỗi kích thước).
+						$tabs = [ 'content' => 'ÁP DỤNG' ];
+						foreach ( $m->content_keys() as $n => $key ) {
+							$tabs[ $key ] = (string) $n;
+						}
+						?>
+					<div class="mb-3">
+						Nội dung áp dụng
+						<ul class="nav nav-tabs <?php echo esc_attr( $s ); ?>-content-tabs mt-1" role="tablist">
+							<?php foreach ( $tabs as $key => $label ) { $pane = $s . '-' . $key . '-pane'; ?>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link fw-bold<?php echo 'content' === $key ? ' active' : ''; ?>" type="button" data-bs-toggle="tab" data-bs-target="#<?php echo esc_attr( $pane ); ?>" data-editor="<?php echo esc_attr( $s . '_' . $key ); ?>" role="tab" aria-controls="<?php echo esc_attr( $pane ); ?>" aria-selected="<?php echo 'content' === $key ? 'true' : 'false'; ?>"><?php echo esc_html( $label ); ?></button>
+							</li>
+							<?php } ?>
+						</ul>
+						<div class="tab-content pt-2">
+							<?php foreach ( $tabs as $key => $label ) { ?>
+							<div class="tab-pane<?php echo 'content' === $key ? ' show active' : ''; ?>" id="<?php echo esc_attr( $s . '-' . $key . '-pane' ); ?>" role="tabpanel">
+								<?php wp_editor( $data[ $key ], $s . '_' . $key, $settings ); ?>
+							</div>
+							<?php } ?>
+						</div>
+						<input type="hidden" id="<?php echo esc_attr( $s ); ?>_content_settings" value="<?php echo esc_attr( wp_json_encode( $settings ) ); ?>">
+					</div>
+					<?php } ?>
 				</div>
 			</div>
 		</div>
