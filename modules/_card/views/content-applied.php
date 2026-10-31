@@ -26,7 +26,7 @@ if ( '' !== $data['content'] ) {
 	$hv_card_applied_button( 'ÁP DỤNG', 'Nội dung áp dụng', $data['content'] );
 }
 
-// Nút "1".."N": hàng riêng dưới "ÁP DỤNG" (thẻ hẹp ~300px, để cùng hàng sẽ đè lên nút Zalo góc phải)
+// Nút "1".."N": cùng hàng, ngay sau "ÁP DỤNG" (bố cục: card.css, mục "Nút nội dung áp dụng phụ")
 $extra = [];
 foreach ( $m->content_keys() as $n => $key ) {
 	if ( isset( $data[ $key ] ) && '' !== $data[ $key ] ) {
@@ -35,7 +35,7 @@ foreach ( $m->content_keys() as $n => $key ) {
 }
 if ( $extra ) {
 	?>
-	<div class="applied-extra d-flex mt-1">
+	<div class="applied-extra d-flex">
 		<?php foreach ( $extra as $n => $raw ) {
 			$hv_card_applied_button( (string) $n, 'Nội dung áp dụng ' . $n, $raw );
 		} ?>
