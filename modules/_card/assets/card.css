@@ -121,3 +121,19 @@
 .{slug}-file-upload-wrap .fileremove {
 	cursor: pointer;
 }
+
+/*
+ * Nút nội dung áp dụng phụ "1".."N" (cấu hình 'contents', vd tiktok): xuống hẳn dòng dưới, thẳng cột với nút "Đề bài".
+ * Khung .{slug}-content dùng display: contents để nút "ÁP DỤNG" và hàng .applied-extra thành phần tử trực tiếp của
+ * khung nút góc trên trái (flex); hàng .applied-extra chiếm 100% => xuống dòng, bắt đầu từ mép trái như "Đề bài".
+ * Chỉ áp dụng khi thẻ có hàng nút phụ (:has), module khác giữ nguyên.
+ */
+.{slug}-control:has(.applied-extra) {
+	flex-wrap: wrap;
+}
+.{slug}-control:has(.applied-extra) .{slug}-content {
+	display: contents;
+}
+.{slug}-control .applied-extra {
+	flex-basis: 100%;
+}
