@@ -27,11 +27,8 @@ $settings = [
 
 $url_labels = (array) $m->arg( 'url_labels' );
 
-$text_fields = [
-	'phone' => 'Số điện thoại',
-	'note'  => 'Ghi chú',
-	'zalo'  => 'Link nhóm zalo',
-];
+// Ô chữ hiện trong form: cấu hình 'form_fields' (mặc định Số điện thoại, Ghi chú, Link nhóm zalo)
+$text_fields = (array) $m->arg( 'form_fields' );
 ?>
 <form id="frm-edit-<?php echo esc_attr( $s ); ?>" method="POST" action="">
 	<input type="hidden" id="<?php echo esc_attr( $s ); ?>" name="<?php echo esc_attr( $s ); ?>" value="<?php echo (int) $id; ?>">
@@ -48,9 +45,9 @@ $text_fields = [
 					<?php } else {
 						// Module có nội dung áp dụng phụ (cấu hình 'contents'): mỗi nội dung 1 tab "ÁP DỤNG", "1".."N".
 						// Editor của tab ẩn được card.js khởi tạo khi mở tab lần đầu (TinyMCE khởi tạo trong khung ẩn dễ lỗi kích thước).
-						$tabs = [ 'content' => 'ÁP DỤNG' ];
+						$tabs = [ 'content' => $m->content_label( 0 ) ];
 						foreach ( $m->content_keys() as $n => $key ) {
-							$tabs[ $key ] = (string) $n;
+							$tabs[ $key ] = $m->content_label( $n );
 						}
 						?>
 					<div class="mb-3">

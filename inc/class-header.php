@@ -1197,6 +1197,23 @@ class Header {
 		return $menu_html;
 	}
 
+	private function posting_menu() {
+		$menu_html = '';
+		$posting_page = Common::get_custom_page('posting.php');
+		if( $posting_page && (current_user_can('read_postings') || current_user_can('edit_postings')) ) {
+			$posting_page_url = get_permalink($posting_page);
+			$this_template = is_page_template('posting.php') ? true : false;
+			$menu_html .= '<li class="menu-item d-flex position-relative align-items-center';
+			if($this_template) {
+				$menu_html .= ' current-menu-item';
+			}
+			$menu_html .= '">';
+			$menu_html .= '<a href="'.esc_url($posting_page_url).'">'.esc_html($posting_page->post_title).'</a>';
+			$menu_html .= '</li>';
+		}
+		return $menu_html;
+	}
+
 	private function google_menu() {
 		$menu_html = '';
 		$google_page = Common::get_custom_page('google.php');

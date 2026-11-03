@@ -35,6 +35,7 @@ $menus = [
 	'zalo'  => 'ZALO',
 	'facebook'  => 'FACEBOOK',
 	'tiktok'  => 'TIKTOK',
+	'posting'  => 'ĐĂNG BÀI',
 	'google'  => 'GOOGLE',
 	'website'  => 'WEBSITE',
 	'notion'  => 'DỰ ÁN',

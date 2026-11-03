@@ -73,6 +73,8 @@ final class Unyson {
 		$meta_blacklist[] = "_expert_hide";
 		$meta_blacklist[] = "_tiktok_removed";
 		$meta_blacklist[] = "_tiktok_hide";
+		$meta_blacklist[] = "_posting_removed";
+		$meta_blacklist[] = "_posting_hide";
 
 
 		return $meta_blacklist;

@@ -1480,6 +1480,44 @@ class Custom_Types {
 			),
 		]);
 
+		// ĐĂNG BÀI (giống Tiktok, mỗi thẻ là 1 video cần đăng)
+		register_post_type('posting', [
+			'labels' => [
+				'name'               => 'Đăng bài',
+				'singular_name'      => 'Đăng bài',
+				'add_new'            => 'Thêm mới Đăng bài',
+				'add_new_item'       => 'Thêm mới Đăng bài',
+				'edit_item'          => 'Sửa Đăng bài',
+				'new_item'           => 'Đăng bài mới',
+				'view_item'          => 'Xem Đăng bài',
+				'search_items'       => 'Tìm Đăng bài',
+				'not_found'          => 'Không có Đăng bài nào',
+				'not_found_in_trash' => 'Không có Đăng bài nào trong Thùng rác',
+				'parent_item_colon'  => 'Đăng bài cấp trên:',
+				'menu_name'          => 'Đăng bài',
+			],
+			'hierarchical'        => false,
+			'public'              => true,
+			'show_ui'             => true,
+			'show_in_menu'        => true,
+			'show_in_admin_bar'   => true,
+			'menu_position'       => 3,
+			'menu_icon'           => 'dashicons-format-video',
+			'show_in_nav_menus'   => false,
+			'publicly_queryable'  => false, // ẩn bài viết ở front-end
+			'exclude_from_search' => true, // loại khỏi kết quả tìm kiếm
+			'has_archive'         => false,
+			'query_var'           => true,
+			'can_export'          => true,
+			'rewrite'             => false,
+			'capability_type'     => ['posting','postings'],
+			'map_meta_cap'     => true,
+			'supports'            => array(
+				'title',
+				'thumbnail',
+			),
+		]);
+
 		// NOTION 3
 		register_post_type('notion', [
 			'labels' => [
@@ -3935,6 +3973,35 @@ class Custom_Types {
 				'edit_terms'   => 'edit_tiktoks',
 				'delete_terms' => 'edit_tiktoks',
 				'assign_terms' => 'edit_tiktoks',
+			],
+			'public' => false,
+			'show_in_menu' => true,
+			'show_in_nav_menus' => false,
+			'show_tagcloud' => false,
+		]);
+
+		register_taxonomy('posting_cat', 'posting', [
+			'hierarchical'      => true,
+			'labels'            => [
+				'name'              => 'Nhóm Đăng bài',
+				'singular_name'     => 'Nhóm Đăng bài',
+				'search_items'      => 'Tìm Nhóm Đăng bài',
+				'all_items'         => 'Tất cả Nhóm Đăng bài',
+				'edit_item'         => 'Sửa Nhóm Đăng bài',
+				'update_item'       => 'Cập nhật Nhóm Đăng bài',
+				'add_new_item'      => 'Thêm Nhóm Đăng bài mới',
+				'new_item_name'     => 'Nhóm Đăng bài mới',
+				'menu_name'         => 'Nhóm Đăng bài',
+			],
+			'show_ui'           => true,
+			'show_admin_column' => false,
+			'query_var'         => false,
+			'rewrite'           => false,
+			'capabilities'      => [
+				'manage_terms' => 'edit_postings',
+				'edit_terms'   => 'edit_postings',
+				'delete_terms' => 'edit_postings',
+				'assign_terms' => 'edit_postings',
 			],
 			'public' => false,
 			'show_in_menu' => true,

@@ -19,6 +19,8 @@ namespace HomeViet\Modules;
  *  - 'urls'          : danh sách khóa link (url1..url5)
  *  - 'files'         : số file (file1..fileN)
  *  - 'contents'      : số nội dung áp dụng phụ (content1..contentN), mỗi cái 1 nút "1".."N" cạnh nút "ÁP DỤNG" (vd tiktok: 5)
+ *  - 'content_labels': tên nút/tab của nội dung áp dụng thay cho "ÁP DỤNG", "1".."N" (vd posting: Tiktok, Facebook, Youtube)
+ *  - 'form_fields'   : các ô chữ trong form sửa nhanh (mặc định phone, note, zalo)
  *  - 'url_labels', 'info_view', 'content_filter', 'editor_height', 'modal_dialog': khác biệt giao diện nhỏ
  *    (xem defaults()). Nhóm facebook/zalo/idea... dùng urls ['url'] + info_view 'info-brief'.
  */
@@ -32,6 +34,16 @@ class Card_Module extends Module {
 			'files'         => 5,
 			// Số nội dung áp dụng phụ content1..contentN (nút "1".."N" hoạt động giống "ÁP DỤNG"). 0 = không có.
 			'contents'      => 0,
+			// Tên nút/tab nội dung áp dụng: [0 => tên nút nội dung chính, 1..N => tên nút content1..contentN].
+			// Thiếu khóa nào thì dùng tên mặc định: "ÁP DỤNG" cho nội dung chính, số thứ tự cho nội dung phụ.
+			'content_labels' => [],
+			// Ô chữ trong form sửa nhanh (khóa trong _data => nhãn). Khóa bỏ khỏi đây thì không hiện trong form
+			// và được lưu rỗng khi bấm Lưu.
+			'form_fields'    => [
+				'phone' => 'Số điện thoại',
+				'note'  => 'Ghi chú',
+				'zalo'  => 'Link nhóm zalo',
+			],
 			'editor_height' => '560',
 			// Nhãn ô link trong form sửa nhanh, vd ['url' => 'Link dữ liệu']. Không khai báo => "Link 1".."Link 5".
 			'url_labels'     => [],
@@ -82,6 +94,28 @@ class Card_Module extends Module {
 			$keys[ $i ] = 'content' . $i;
 		}
 		return $keys;
+	}
+
+	/**
+	 * Tên nút (và tab trong form) của 1 nội dung áp dụng: $n = 0 là nội dung chính, 1..N là content1..contentN.
+	 */
+	public function content_label( $n ) {
+		$labels = (array) $this->args['content_labels'];
+		if ( isset( $labels[ $n ] ) && '' !== $labels[ $n ] ) {
+			return (string) $labels[ $n ];
+		}
+		return 0 === $n ? 'ÁP DỤNG' : (string) $n;
+	}
+
+	/**
+	 * Tiêu đề popover của 1 nội dung áp dụng. Giữ nguyên tiêu đề cũ khi module không đặt tên nút.
+	 */
+	public function content_title( $n ) {
+		$labels = (array) $this->args['content_labels'];
+		if ( isset( $labels[ $n ] ) && '' !== $labels[ $n ] ) {
+			return 'Nội dung ' . $labels[ $n ];
+		}
+		return 0 === $n ? 'Nội dung áp dụng' : 'Nội dung áp dụng ' . $n;
 	}
 
 	public function file_keys() {
@@ -316,9 +350,15 @@ class Card_Module extends Module {
 			return $request->has_param( $name ) ? call_user_func( $sanitize, $request->get_param( $name ) ) : '';
 		};
 
+		// Ô chữ (phone, note, zalo) không có trong form của module ('form_fields') thì luôn lưu rỗng,
+		// kể cả khi request tự gửi lên (vd posting bỏ "Link nhóm zalo").
+		$hidden_text = array_diff( [ 'phone', 'note', 'zalo' ], array_keys( (array) $this->args['form_fields'] ) );
+
 		$new = [];
 		foreach ( array_keys( $this->data_schema() ) as $key ) {
-			if ( 'content' === $key || in_array( $key, $this->content_keys(), true ) ) {
+			if ( in_array( $key, $hidden_text, true ) ) {
+				$new[ $key ] = '';
+			} elseif ( 'content' === $key || in_array( $key, $this->content_keys(), true ) ) {
 				$new[ $key ] = $get( $key, 'wp_kses_post' );
 			} elseif ( in_array( $key, $this->args['urls'], true ) ) {
 				$new[ $key ] = $get( $key, 'sanitize_url' );
