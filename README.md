@@ -126,10 +126,12 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 - Thêm module **Đăng bài** (`posting`) kiểu thẻ giống Tiktok, mỗi thẻ là 1 video cần đăng: post type `posting`,
   taxonomy `posting_cat`, quyền `read_postings`/`edit_postings`, menu header "ĐĂNG BÀI", template trang "Đăng bài".
   - 3 nút nội dung áp dụng **Tiktok / Facebook / Youtube** (thay "ÁP DỤNG", "1".."5"), form sửa nhanh có 3 tab tương ứng.
-  - Form sửa nhanh bỏ "Link nhóm zalo", "Link dữ liệu"; trang sửa trong admin chỉ còn box "Đề bài".
+  - Form sửa nhanh bỏ "Số điện thoại", "Link nhóm zalo", "Link dữ liệu"; trang sửa trong admin chỉ còn box "Đề bài".
 - Card_Module thêm cấu hình (mặc định giữ hành vi cũ, các module thẻ khác không đổi):
   `content_labels` (tên nút/tab nội dung áp dụng), `form_fields` (ô chữ trong form sửa nhanh; ô bỏ ra luôn lưu rỗng
   kể cả khi request tự gửi lên). `info-brief` chỉ hiện "Link dữ liệu" khi module có ô link (`urls`).
+- Header: mục trong cài đặt "Sắp xếp menu" không có hàm `<slug>_menu()` thì bỏ qua (ghi log khi `WP_DEBUG`)
+  thay vì lỗi fatal cả trang (vd rollback về code chưa có module).
 
 ### 4.4.0 – Tiktok: nút nội dung áp dụng 1–5
 - Module **Tiktok** thêm 5 nút **"1".."5"** cạnh nút "ÁP DỤNG", hoạt động giống hệt: mỗi nút mở popover nội dung riêng

@@ -6,7 +6,7 @@
  *
  * Khác Tiktok:
  *  - Nội dung áp dụng: 3 nút Tiktok / Facebook / Youtube (nội dung content, content1, content2) thay cho "ÁP DỤNG", "1".."5".
- *  - Form sửa nhanh bỏ "Link nhóm zalo" và "Link dữ liệu".
+ *  - Form sửa nhanh bỏ "Số điện thoại", "Link nhóm zalo" và "Link dữ liệu".
  *  - Trang sửa trong admin chỉ còn box "Đề bài" (framework-customizations/theme/options/posts/posting.php).
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,9 +22,8 @@ return new \HomeViet\Modules\Card_Module( 'posting', [
 	// Nội dung chính + 2 nội dung phụ = 3 nút, đặt tên theo nền tảng đăng
 	'contents'       => 2,
 	'content_labels' => [ 'Tiktok', 'Facebook', 'Youtube' ],
-	// Bỏ "Link nhóm zalo" khỏi form sửa nhanh
+	// Form sửa nhanh chỉ còn ô "Ghi chú" (bỏ "Số điện thoại", "Link nhóm zalo")
 	'form_fields'    => [
-		'phone' => 'Số điện thoại',
-		'note'  => 'Ghi chú',
+		'note' => 'Ghi chú',
 	],
 ] );
