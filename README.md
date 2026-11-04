@@ -53,8 +53,8 @@ modules/
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
                                design (design, expert)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
-  facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ notion/ supervision/ ts24k/
-                               module.php: return new Card_Module('<slug>', [...]);   (16 module kiểu thẻ)
+  facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ posting/ notion/ supervision/ ts24k/
+                               module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
   may/                         module.php trả về MẢNG 18 Card_Module MÁY 01..18 (may01..may18), cấu hình giống collection.
                                Danh sách máy + post type/taxonomy + option admin + menu admin: inc/class-machines.php
   <module thuộc nhóm>/         chỉ có module.php: return new HV_<Nhóm>_Family_Module('<slug>', [...]);
@@ -63,7 +63,7 @@ modules/
 ```
 
 **Sửa một chức năng:** mở `modules/<slug>/module.php` để biết module thuộc kiểu nào:
-- `Card_Module` → sửa `inc/modules/class-card-module.php` + `modules/_card/` (ảnh hưởng cả 16 module thẻ; khác biệt riêng khai báo bằng cấu hình).
+- `Card_Module` → sửa `inc/modules/class-card-module.php` + `modules/_card/` (ảnh hưởng cả 17 module thẻ; khác biệt riêng khai báo bằng cấu hình).
 - `HV_<Nhóm>_Family_Module` → sửa `modules/_shared/families/<nhóm>/` (ảnh hưởng cả nhóm). Nếu chỉ 1 module trong nhóm cần khác,
   tách module đó ra: chép lớp + view về `modules/<slug>/` rồi sửa riêng.
 - Còn lại → `class-<slug>-module.php`, `views/view.php`, `static/`.
@@ -121,6 +121,17 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.5.0 – Module Đăng bài
+- Thêm module **Đăng bài** (`posting`) kiểu thẻ giống Tiktok, mỗi thẻ là 1 video cần đăng: post type `posting`,
+  taxonomy `posting_cat`, quyền `read_postings`/`edit_postings`, menu header "ĐĂNG BÀI", template trang "Đăng bài".
+  - 3 nút nội dung áp dụng **Tiktok / Facebook / Youtube** (thay "ÁP DỤNG", "1".."5"), form sửa nhanh có 3 tab tương ứng.
+  - Form sửa nhanh bỏ "Số điện thoại", "Link nhóm zalo", "Link dữ liệu"; trang sửa trong admin chỉ còn box "Đề bài".
+- Card_Module thêm cấu hình (mặc định giữ hành vi cũ, các module thẻ khác không đổi):
+  `content_labels` (tên nút/tab nội dung áp dụng), `form_fields` (ô chữ trong form sửa nhanh; ô bỏ ra luôn lưu rỗng
+  kể cả khi request tự gửi lên). `info-brief` chỉ hiện "Link dữ liệu" khi module có ô link (`urls`).
+- Header: mục trong cài đặt "Sắp xếp menu" không có hàm `<slug>_menu()` thì bỏ qua (ghi log khi `WP_DEBUG`)
+  thay vì lỗi fatal cả trang (vd rollback về code chưa có module).
 
 ### 4.4.0 – Tiktok: nút nội dung áp dụng 1–5
 - Module **Tiktok** thêm 5 nút **"1".."5"** cạnh nút "ÁP DỤNG", hoạt động giống hệt: mỗi nút mở popover nội dung riêng

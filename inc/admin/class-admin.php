@@ -152,6 +152,9 @@ class Admin {
 		require_once THEME_DIR.'/inc/admin/class-admin-tiktok.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-tiktok_cat.php';
 
+		require_once THEME_DIR.'/inc/admin/class-admin-posting.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-posting_cat.php';
+
 		require_once THEME_DIR.'/inc/admin/class-admin-google.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-google_cat.php';
 

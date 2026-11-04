@@ -1197,6 +1197,23 @@ class Header {
 		return $menu_html;
 	}
 
+	private function posting_menu() {
+		$menu_html = '';
+		$posting_page = Common::get_custom_page('posting.php');
+		if( $posting_page && (current_user_can('read_postings') || current_user_can('edit_postings')) ) {
+			$posting_page_url = get_permalink($posting_page);
+			$this_template = is_page_template('posting.php') ? true : false;
+			$menu_html .= '<li class="menu-item d-flex position-relative align-items-center';
+			if($this_template) {
+				$menu_html .= ' current-menu-item';
+			}
+			$menu_html .= '">';
+			$menu_html .= '<a href="'.esc_url($posting_page_url).'">'.esc_html($posting_page->post_title).'</a>';
+			$menu_html .= '</li>';
+		}
+		return $menu_html;
+	}
+
 	private function google_menu() {
 		$menu_html = '';
 		$google_page = Common::get_custom_page('google.php');
@@ -1863,45 +1880,42 @@ class Header {
 		return $menu_html;
 	}
 
-	public function manage_menu_top() {
-		$menu_top = fw_get_db_settings_option('menu_top', []);
+	/**
+	 * HTML các mục menu theo 1 option cài đặt "Sắp xếp menu" (menu_top / menu_middle / menu_bottom).
+	 * Mỗi mục <slug> được vẽ bằng hàm <slug>_menu() của lớp này. Mục không có hàm tương ứng
+	 * (vd cài đặt còn giữ mục của module đã gỡ, hoặc rollback về code cũ chưa có module) thì bỏ qua
+	 * thay vì gây lỗi fatal cả trang.
+	 */
+	private function menu_items_html( $option ) {
+		$items     = fw_get_db_settings_option( $option, [] );
 		$menu_html = '';
 
-		if($menu_top) {
-			foreach ($menu_top as $value) {
-				$menu_name = $value.'_menu';
+		if ( ! $items || ! is_array( $items ) ) {
+			return $menu_html;
+		}
+
+		foreach ( $items as $value ) {
+			$menu_name = sanitize_key( $value ) . '_menu';
+			if ( method_exists( $this, $menu_name ) ) {
 				$menu_html .= $this->$menu_name();
+			} elseif ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'Header: không có hàm ' . $menu_name . '() cho mục menu "' . $value . '" trong ' . $option ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 			}
 		}
 
 		return $menu_html;
+	}
+
+	public function manage_menu_top() {
+		return $this->menu_items_html( 'menu_top' );
 	}
 
 	public function manage_menu_middle() {
-		$menu_middle = fw_get_db_settings_option('menu_middle', []);
-		$menu_html = '';
-
-		if($menu_middle) {
-			foreach ($menu_middle as $value) {
-				$menu_name = $value.'_menu';
-				$menu_html .= $this->$menu_name();
-			}
-		}
-
-		return $menu_html;
+		return $this->menu_items_html( 'menu_middle' );
 	}
+
 	public function manage_menu_bottom() {
-		$menu_bottom = fw_get_db_settings_option('menu_bottom', []);
-		$menu_html = '';
-
-		if($menu_bottom) {
-			foreach ($menu_bottom as $value) {
-				$menu_name = $value.'_menu';
-				$menu_html .= $this->$menu_name();
-			}
-		}
-
-		return $menu_html;
+		return $this->menu_items_html( 'menu_bottom' );
 	}
 
 	public function display_header_html() {

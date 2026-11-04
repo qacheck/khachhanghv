@@ -3,6 +3,7 @@
  * Nút "ÁP DỤNG" mở popover nội dung áp dụng (dữ liệu nhập nhanh).
  * Module có cấu hình 'contents' => N (vd tiktok) thêm các nút "1".."N", mỗi nút mở popover nội dung áp dụng phụ
  * content1..contentN, hoạt động giống hệt "ÁP DỤNG". Nút chỉ hiện khi nội dung tương ứng có chữ.
+ * Tên nút đổi được bằng cấu hình 'content_labels' (vd posting: Tiktok, Facebook, Youtube).
  * Dùng cho cả lần vẽ trang đầu và REST get-info (khóa 'content') nên 2 nơi luôn khớp nhau.
  *
  * @var \HomeViet\Modules\Card_Module $m
@@ -22,8 +23,9 @@ $hv_card_applied_button = function ( $text, $title, $raw ) use ( $m ) {
 	<?php
 };
 
+// Tên nút lấy từ cấu hình 'content_labels' (vd posting: Tiktok, Facebook, Youtube), mặc định "ÁP DỤNG", "1".."N"
 if ( '' !== $data['content'] ) {
-	$hv_card_applied_button( 'ÁP DỤNG', 'Nội dung áp dụng', $data['content'] );
+	$hv_card_applied_button( $m->content_label( 0 ), $m->content_title( 0 ), $data['content'] );
 }
 
 // Nút "1".."N": cùng hàng, ngay sau "ÁP DỤNG" (bố cục: card.css, mục "Nút nội dung áp dụng phụ")
@@ -37,7 +39,7 @@ if ( $extra ) {
 	?>
 	<div class="applied-extra d-flex">
 		<?php foreach ( $extra as $n => $raw ) {
-			$hv_card_applied_button( (string) $n, 'Nội dung áp dụng ' . $n, $raw );
+			$hv_card_applied_button( $m->content_label( $n ), $m->content_title( $n ), $raw );
 		} ?>
 	</div>
 	<?php

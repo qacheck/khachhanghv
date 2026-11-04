@@ -1,6 +1,6 @@
 <?php
 /**
- * Phần thông tin dưới ảnh thẻ - kiểu "brief" (nhóm facebook, google, tiktok, website, zalo, idea, collection, notion, supervision, ts24k):
+ * Phần thông tin dưới ảnh thẻ - kiểu "brief" (nhóm facebook, google, tiktok, website, zalo, idea, collection, posting, notion, supervision, ts24k):
  * tiêu đề, số điện thoại (chữ + nút Zalo), ghi chú, file, "Link dữ liệu".
  * Dùng cho cả lần vẽ trang đầu và REST get-info nên 2 nơi luôn khớp nhau (bản cũ chép 2 lần, lệch nhau mt-2/mb-2).
  * Quy ước màu: vàng/xanh = mặc định do admin nhập, đỏ = dữ liệu áp dụng.
@@ -56,7 +56,7 @@ $sources = [
 } ?>
 
 <div class="d-flex flex-wrap justify-content-center <?php echo esc_attr( $s ); ?>-urls mt-2">
-	<?php if ( $data['url'] ) { ?>
+	<?php if ( in_array( 'url', (array) $m->arg( 'urls' ), true ) && ! empty( $data['url'] ) ) { // module không có ô link (urls => []) thì không hiện ?>
 	<a class="btn btn-sm btn-danger my-1 mx-1" href="<?php echo esc_url( $data['url'] ); ?>" target="_blank">Link dữ liệu</a>
 	<?php } ?>
 </div>
