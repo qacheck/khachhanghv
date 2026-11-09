@@ -27,6 +27,8 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 ### Unyson đóng gói trong theme
 `framework/` là Unyson 2.7.31 kèm extension builder, shortcodes, page-builder. `inc/unyson-loader.php` nạp nó khi plugin Unyson không bật,
 nên **không cần cài plugin Unyson** nữa. Option/settings/metabox Unyson và dữ liệu trong DB giữ nguyên.
+Bản trong theme có 1 chỗ sửa so với Unyson gốc (đánh dấu `[khachhanghv]`): `framework/core/components/backend.php`
+khớp tiêu đề meta box của WordPress 7.x (`<h2 class="hndle" id="...">`), nếu không `addable-box` mất tiêu đề từng dòng.
 
 ### Kiến trúc module
 
@@ -121,6 +123,16 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.6.0 – Kiến thức nghề: link tùy ý
+- Module **Kiến thức nghề** (`knowledge`) thêm mục **Link** tùy ý (nhãn + url), bật bằng `'custom_links' => true`
+  trong `modules/knowledge/module.php` (module `group` cùng nhóm không bật, không đổi).
+  - Admin: box "Link" (Unyson `addable-box`, option `knowledge_links`), thêm/xóa/kéo sắp xếp, tối đa 30 dòng.
+  - Sửa nhanh: mục "Link" với nút "+ Thêm link" / xóa dòng, lưu vào `_data['links']`, tối đa 30 dòng.
+  - Hiển thị cuối phần mô tả phần tử: link admin màu xanh trước, link sửa nhanh màu đỏ sau
+    (`HV_Knowledge_Family_Module::links_html()`, dùng chung cho view và REST get-info).
+  - Dòng không có URL hoặc URL không hợp lệ (vd `javascript:`) bị bỏ; nhãn trống hiện "Link".
+- Sửa Unyson trong theme cho WordPress 7.x: tiêu đề từng dòng của `addable-box` bị trống (xem mục Unyson ở trên).
 
 ### 4.5.0 – Module Đăng bài
 - Thêm module **Đăng bài** (`posting`) kiểu thẻ giống Tiktok, mỗi thẻ là 1 video cần đăng: post type `posting`,
