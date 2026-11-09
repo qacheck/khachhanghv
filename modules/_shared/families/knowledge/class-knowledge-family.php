@@ -403,7 +403,9 @@ class HV_Knowledge_Family_Module extends \HomeViet\Modules\View_Module
 				. '<button type="button" class="btn btn-outline-danger ' . esc_attr( $s ) . '-link-remove" title="Xóa link">&times;</button>'
 				. '</div>';
 		};
-		$html = '<div class="mb-3 ' . esc_attr( $s ) . '-links-field">Link'
+		// pb-3 (không dùng mb-3): cột phải là sticky-top, khi cuộn modal Chrome đẩy khối sticky sát đáy cột và
+		// bỏ qua margin dưới của phần tử cuối -> nút "+ Thêm link" dính nút Lưu. Padding luôn được tính.
+		$html = '<div class="pb-3 ' . esc_attr( $s ) . '-links-field">Link'
 			. '<div class="' . esc_attr( $s ) . '-link-rows mt-1">';
 		foreach ( $rows as $link ) {
 			$html .= $row( $link['label'], $link['url'] );
