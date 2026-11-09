@@ -61,6 +61,8 @@ class Assets {
 		// Helper fetch/xử lý lỗi dùng chung cho JS của mọi module (HV.parseResponse, HV.showError).
 		// Nạp ở <head> để luôn sẵn sàng trước script của module (in ở footer).
 		wp_enqueue_script( 'hv-api', THEME_URI.'/assets/js/hv-api.js', [], filemtime(THEME_DIR . '/assets/js/hv-api.js'), false );
+		// Thêm/xóa dòng ở mục "Link" tùy ý trong form sửa nhanh của mọi module (inc/modules/class-custom-links.php)
+		wp_enqueue_script( 'hv-links', THEME_URI.'/assets/js/hv-links.js', [], filemtime(THEME_DIR . '/assets/js/hv-links.js'), true );
 
 		wp_dequeue_style( 'wp-block-library' );
 	    wp_dequeue_style( 'wp-block-library-theme' );

@@ -13,7 +13,7 @@ return new HV_Gzalo_Module( 'gzalo', [
 	'title'         => 'Văn phòng',
 	'template_file' => 'gzalo.php',
 	'assets'        => [ // CSS/JS, xem View_Module::enqueue_assets()
-		'version'      => '1.1',
+		'version'      => '1.2',
 		'css_template' => 'contact-family.css',
 	],
 ] );

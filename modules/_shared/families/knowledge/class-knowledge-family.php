@@ -4,11 +4,6 @@
  * Trước đây mỗi module 1 bản chép (class + view), chỉ khác slug; nay slug lấy từ $this->slug.
  * Mỗi module chỉ còn modules/<slug>/module.php: return new HV_Knowledge_Family_Module( '<slug>', [...] ).
  * Hook, nạp view/asset, in modal: xem inc/modules/class-view-module.php
- *
- * Cấu hình 'custom_links' => true (knowledge): mục "Link" tùy ý gồm nhãn + url.
- *  - Admin: option Unyson <slug>_links (addable-box), hiện nút xanh.
- *  - Sửa nhanh: _data['links'], hiện nút đỏ.
- * Nút link nằm cuối phần mô tả của phần tử (links_html), dùng chung cho view và REST get-info.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,9 +15,6 @@ class HV_Knowledge_Family_Module extends \HomeViet\Modules\View_Module
 	protected function view_file() {
 		return __DIR__ . '/view.php';
 	}
-
-	/** Số link tùy ý tối đa mỗi nơi (admin / sửa nhanh). */
-	const LINKS_LIMIT = 30;
 
 	public $default = [
 		'content'=>'',
@@ -37,7 +29,6 @@ class HV_Knowledge_Family_Module extends \HomeViet\Modules\View_Module
 		'phone'=>'',
 		'zalo'=>'',
 		'url'=>'',
-		'links'=>[], // link tùy ý nhập ở form sửa nhanh: [ [ 'label' => ..., 'url' => ... ], ... ]
 	];
 
 
@@ -105,10 +96,6 @@ class HV_Knowledge_Family_Module extends \HomeViet\Modules\View_Module
 			'zalo' => $knowledge_zalo,
 			'url' => $knowledge_url,
 		];
-
-		if ( $this->has_custom_links() ) {
-			$new_knowledge_data['links'] = $this->links_from_request( $request->get_param( $this->slug . '_links' ) );
-		}
 
 		$this->set_data($knowledge, $new_knowledge_data);
 
@@ -209,7 +196,6 @@ class HV_Knowledge_Family_Module extends \HomeViet\Modules\View_Module
 			?>
 		</div>
 		<?php
-		echo $this->links_html( $default, $knowledge_data ); // phpcs:ignore WordPress.Security.EscapeOutput -- đã escape trong links_html
 		$response['info'] = ob_get_clean();
 		
 		return $this->ok( $response );
@@ -281,11 +267,11 @@ class HV_Knowledge_Family_Module extends \HomeViet\Modules\View_Module
 								Link nhóm zalo
 								<input type="text" id="<?php echo $this->slug; ?>_zalo" name="<?php echo $this->slug; ?>_zalo" class="form-control" value="<?php echo esc_attr($knowledge_data['zalo']); ?>">
 							</div>
-							<div class="mb-3">
+							<?php // pb-3 (không dùng mb-3): cột phải là sticky-top, khi cuộn modal margin dưới của phần tử cuối bị bỏ qua nên dính phần bên dưới; padding luôn được tính ?>
+							<div class="pb-3">
 								Link dữ liệu
 								<input type="text" id="<?php echo $this->slug; ?>_url" name="<?php echo $this->slug; ?>_url" class="form-control" value="<?php echo esc_attr($knowledge_data['url']); ?>">
 							</div>
-							<?php if ( $this->has_custom_links() ) { echo $this->links_form_html( $knowledge_data['links'] ); } // phpcs:ignore WordPress.Security.EscapeOutput ?>
 						</div>
 					</div>
 				</div>
@@ -311,110 +297,7 @@ class HV_Knowledge_Family_Module extends \HomeViet\Modules\View_Module
 			'zalo' => fw_get_db_post_option($knowledge, ($this->slug . '_zalo')),
 			'note' => fw_get_db_post_option($knowledge,($this->slug . '_note')),
 			'pcpath' => fw_get_db_post_option($knowledge,($this->slug . '_pcpath')),
-			'links' => $this->has_custom_links() ? fw_get_db_post_option($knowledge, ($this->slug . '_links')) : [],
 		];
-	}
-
-	/** Module có bật mục link tùy ý không ('custom_links' trong module.php). */
-	public function has_custom_links() {
-		return (bool) $this->arg( 'custom_links', false );
-	}
-
-	/**
-	 * Chuẩn hóa danh sách link (từ admin hoặc _data): bỏ dòng không có url hợp lệ,
-	 * nhãn trống thì dùng "Link", tối đa LINKS_LIMIT dòng.
-	 *
-	 * @return array [ [ 'label' => string, 'url' => string ], ... ]
-	 */
-	public function clean_links( $links ) {
-		$clean = [];
-		if ( ! is_array( $links ) ) {
-			return $clean;
-		}
-		foreach ( $links as $link ) {
-			if ( ! is_array( $link ) ) {
-				continue;
-			}
-			$url = isset( $link['url'] ) ? esc_url_raw( trim( (string) $link['url'] ) ) : '';
-			if ( '' === $url ) {
-				continue;
-			}
-			$label   = isset( $link['label'] ) ? sanitize_text_field( (string) $link['label'] ) : '';
-			$clean[] = [
-				'label' => '' !== $label ? $label : 'Link',
-				'url'   => $url,
-			];
-			if ( count( $clean ) >= self::LINKS_LIMIT ) {
-				break;
-			}
-		}
-		return $clean;
-	}
-
-	/**
-	 * Đọc link từ form sửa nhanh: <slug>_links[label][] và <slug>_links[url][] (cùng thứ tự).
-	 */
-	protected function links_from_request( $raw ) {
-		if ( ! is_array( $raw ) ) {
-			return [];
-		}
-		$labels = isset( $raw['label'] ) ? array_values( (array) $raw['label'] ) : [];
-		$urls   = isset( $raw['url'] ) ? array_values( (array) $raw['url'] ) : [];
-		$links  = [];
-		foreach ( $urls as $i => $url ) {
-			$links[] = [
-				'label' => is_scalar( $labels[ $i ] ?? '' ) ? (string) ( $labels[ $i ] ?? '' ) : '',
-				'url'   => is_scalar( $url ) ? (string) $url : '',
-			];
-		}
-		return $this->clean_links( $links );
-	}
-
-	/**
-	 * Hàng nút link tùy ý cuối phần mô tả: link admin (xanh) trước, link sửa nhanh (đỏ) sau.
-	 * Rỗng nếu module không bật hoặc không có link nào.
-	 */
-	public function links_html( $default, $data ) {
-		if ( ! $this->has_custom_links() ) {
-			return '';
-		}
-		$buttons = '';
-		foreach ( [ 'btn-primary' => $default['links'] ?? [], 'btn-danger' => $data['links'] ?? [] ] as $class => $links ) {
-			foreach ( $this->clean_links( $links ) as $link ) {
-				$buttons .= '<a class="btn btn-sm ' . $class . ' my-1 mx-1" href="' . esc_url( $link['url'] ) . '" target="_blank" rel="noopener">' . esc_html( $link['label'] ) . '</a>';
-			}
-		}
-		if ( '' === $buttons ) {
-			return '';
-		}
-		return '<div class="d-flex flex-wrap justify-content-center ' . esc_attr( $this->slug ) . '-links mt-2">' . $buttons . '</div>';
-	}
-
-	/**
-	 * Mục "Link" trong form sửa nhanh: các dòng nhãn + url, nút thêm/xóa dòng (JS: knowledge-family.js).
-	 */
-	protected function links_form_html( $links ) {
-		$s    = $this->slug;
-		$rows = $this->clean_links( $links );
-		$row  = function ( $label, $url ) use ( $s ) {
-			return '<div class="input-group mb-2 ' . esc_attr( $s ) . '-link-row">'
-				. '<input type="text" class="form-control" name="' . esc_attr( $s ) . '_links[label][]" value="' . esc_attr( $label ) . '" placeholder="Nhãn">'
-				. '<input type="text" class="form-control w-50" name="' . esc_attr( $s ) . '_links[url][]" value="' . esc_attr( $url ) . '" placeholder="https://...">'
-				. '<button type="button" class="btn btn-outline-danger ' . esc_attr( $s ) . '-link-remove" title="Xóa link">&times;</button>'
-				. '</div>';
-		};
-		// pb-3 (không dùng mb-3): cột phải là sticky-top, khi cuộn modal Chrome đẩy khối sticky sát đáy cột và
-		// bỏ qua margin dưới của phần tử cuối -> nút "+ Thêm link" dính nút Lưu. Padding luôn được tính.
-		$html = '<div class="pb-3 ' . esc_attr( $s ) . '-links-field">Link'
-			. '<div class="' . esc_attr( $s ) . '-link-rows mt-1">';
-		foreach ( $rows as $link ) {
-			$html .= $row( $link['label'], $link['url'] );
-		}
-		$html .= '</div>'
-			. '<template class="' . esc_attr( $s ) . '-link-template">' . $row( '', '' ) . '</template>'
-			. '<button type="button" class="btn btn-sm btn-outline-primary ' . esc_attr( $s ) . '-link-add" data-limit="' . (int) self::LINKS_LIMIT . '">+ Thêm link</button>'
-			. '</div>';
-		return $html;
 	}
 
 	public function set_data($knowledge, $data) {

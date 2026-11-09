@@ -230,7 +230,6 @@ if($knowledge_cats) {
 											}
 											?>
 										</div>
-										<?php echo $this->links_html( $default, $knowledge_data ); // link tùy ý: admin xanh, sửa nhanh đỏ; phpcs:ignore WordPress.Security.EscapeOutput ?>
 									</div>
 									
 									<button type="button" class="arrange-item btn btn-sm btn-warning dashicons-before dashicons-arrow-up-alt position-absolute start-0 bottom-0 ms-1 mb-1" data-direction="start" data-id="<?=$knowledge_id?>" title="Đẩy lên đầu"></button>

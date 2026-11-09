@@ -103,6 +103,25 @@ Thêm bước mới: viết `migration_N()` và tăng `DB_VERSION`. Mỗi bướ
 Upload chia nhỏ (chunk) → `uploads/chunk_temp/` → ghép ở `uploads/combine/` → đưa vào Media Library.
 Hai thư mục này được theme tự đặt `.htaccess` chặn truy cập web; Action Scheduler dọn file > 24h lúc 2h sáng.
 
+### Link tùy ý (mọi module)
+`inc/modules/class-custom-links.php` thêm mục **Link** (nhãn + url) cho phần tử của mọi module bằng hook,
+module mới tự có mà không phải code thêm:
+- **Admin**: filter `fw_post_options` thêm option `<post_type>_links` (Unyson `addable-popup`) vào box "Thông mặc định"
+  (box có khóa = post type; không có thì thêm box "Link"). Hiện nút **xanh**.
+- **Sửa nhanh**: filter `rest_request_after_callbacks` trên route sẵn có của module:
+  `edit-form`/`get_edit_form` chèn mục Link trên nút Lưu; `update` lưu link (chỉ khi form có mục Link,
+  `hv_links_present`); `get-info`/`info` thêm nút vào cuối `info` và trả khóa `custom_links`; `fetchmore` chèn vào HTML.
+  Hiện nút **đỏ**. JS thêm/xóa dòng: `assets/js/hv-links.js`.
+- **Vẽ trang**: filter `hv_module_render` (trong `Module::render_page`) chèn hàng nút vào cuối khối
+  `.<post_type>-info` của phần tử (`.<post_type>-<id>`).
+- **Nơi lưu link đỏ**: post meta `_hv_links`; module theo ngữ cảnh (`sub_term_global`, hoặc `links_context` khi module
+  lưu dữ liệu theo ngữ cảnh mà không khai báo `sub_term_global`, vd `cprovince`) lưu theo ngữ cảnh:
+  term meta `_hv_links` của term ngữ cảnh, dạng `[post_id => links]` - giống dữ liệu sửa nhanh khác của module đó.
+  Tham số ngữ cảnh khi gọi REST = tên biến bỏ `current_` (vd `client`, `abi_type`).
+- Module mà `get-info` không trả `info` (gzalo, nhóm mconstruction) thay khối `.<post_type>-custom-links`
+  bằng `response.data.custom_links` trong JS của module.
+- Làm sạch: bỏ dòng thiếu URL hoặc URL không hợp lệ (vd `javascript:`), nhãn trống hiện "Link", tối đa 30 dòng mỗi nơi.
+
 ## Cài đặt / Deploy
 
 `vendor/` **không nằm trong git**. Sau khi lấy code:
@@ -124,15 +143,10 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
-### 4.6.0 – Kiến thức nghề: link tùy ý
-- Module **Kiến thức nghề** (`knowledge`) thêm mục **Link** tùy ý (nhãn + url), bật bằng `'custom_links' => true`
-  trong `modules/knowledge/module.php` (module `group` cùng nhóm không bật, không đổi).
-  - Admin: mục "Link" trong box "Thông mặc định" (Unyson `addable-popup`, option `knowledge_links`):
-    thêm/sửa trong popup, xóa, kéo sắp xếp, tối đa 30 dòng.
-  - Sửa nhanh: mục "Link" với nút "+ Thêm link" / xóa dòng, lưu vào `_data['links']`, tối đa 30 dòng.
-  - Hiển thị cuối phần mô tả phần tử: link admin màu xanh trước, link sửa nhanh màu đỏ sau
-    (`HV_Knowledge_Family_Module::links_html()`, dùng chung cho view và REST get-info).
-  - Dòng không có URL hoặc URL không hợp lệ (vd `javascript:`) bị bỏ; nhãn trống hiện "Link".
+### 4.6.0 – Link tùy ý cho phần tử của mọi module
+- Mọi phần tử của mọi module (85 module) có mục **Link** tùy ý (nhãn + url), thành phần chung
+  `inc/modules/class-custom-links.php` (xem mục "Link tùy ý" ở trên). Không phải sửa từng module.
+- Form sửa nhanh nhóm Kiến thức nghề / Nhóm: "Link dữ liệu" dùng `pb-3` để không dính phần bên dưới khi cuộn modal.
 - Sửa Unyson trong theme cho WordPress 7.x: tiêu đề meta box không chèn được `<span>` (vd `addable-box` mất tiêu đề
   từng dòng), xem mục Unyson ở trên.
 

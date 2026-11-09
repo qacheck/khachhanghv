@@ -171,7 +171,8 @@ abstract class Module {
 			while ( have_posts() ) {
 				the_post();
 				\HomeViet\Template_Tags::manage_page_content( $sub_term, function () {
-					echo $this->render( $this->page_atts() ); // phpcs:ignore WordPress.Security.EscapeOutput
+					// Filter hv_module_render: bổ sung chung cho mọi module (vd nút link tùy ý, xem class-custom-links.php)
+					echo apply_filters( 'hv_module_render', $this->render( $this->page_atts() ), $this ); // phpcs:ignore WordPress.Security.EscapeOutput
 				} );
 			}
 		} else {

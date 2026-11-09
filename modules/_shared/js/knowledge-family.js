@@ -86,25 +86,6 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		}
 
-		// Mục "Link" tùy ý trong form sửa nhanh (chỉ có khi module bật custom_links)
-		$(document).on('click', '.__SLUG__-link-add', function(e){
-			e.preventDefault();
-			let $field = $(this).closest('.__SLUG__-links-field')
-				,$rows = $field.find('.__SLUG__-link-rows')
-				,limit = parseInt($(this).data('limit'), 10) || 0
-				;
-			if(limit && $rows.children('.__SLUG__-link-row').length >= limit) {
-				return;
-			}
-			$rows.append($field.find('template.__SLUG__-link-template').html());
-			$rows.children('.__SLUG__-link-row').last().find('input').first().trigger('focus');
-		});
-
-		$(document).on('click', '.__SLUG__-link-remove', function(e){
-			e.preventDefault();
-			$(this).closest('.__SLUG__-link-row').remove();
-		});
-
 		$(document).on('submit', '#frm-edit-__SLUG__', function(e){
 			e.preventDefault();
 			let $form = $(this)
