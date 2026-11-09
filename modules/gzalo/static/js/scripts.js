@@ -62,6 +62,8 @@ document.addEventListener('DOMContentLoaded', function(e){
 			.then(HV.parseResponse)
 			.then(response => {
 				$('.gzalo-'+gzalo+' .required-content').html(response.data['required_content']);
+				// Nút link tùy ý (inc/modules/class-custom-links.php): get-info của module không có 'info' nên thay riêng
+				$('.gzalo-'+gzalo+' .gzalo-custom-links').replaceWith(response.data['custom_links']);
 				$('.gzalo-'+gzalo+' .zalo-link').html(response.data['zalo']);
 
 				// ✅ Sau khi nội dung được thêm vào DOM, khởi tạo popover mới

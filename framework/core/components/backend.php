@@ -1690,20 +1690,25 @@ final class _FW_Component_Backend {
 
 			// add html_before|after_title placeholders
 			{
-				$meta_box_template = str_replace(
-					'<h2 class="hndle">' . $placeholders['title'] . '</h2>',
-
-					/**
-					 * used <small> not <span> because there is a lot of css and js
-					 * that thinks inside <h2 class="hndle"> there is only one <span>
-					 * so do not brake their logic
-					 */
-					'<h2 class="hndle">' .
-					'<small class="fw-html-before-title">' . $placeholders['html_before_title'] . '</small>' .
-					'<span>' . $placeholders['title'] . '</span>' .
-					'<small class="fw-html-after-title">' . $placeholders['html_after_title'] . '</small>' .
-					'</h2>',
-
+				/**
+				 * [khachhanghv] Sửa cho WordPress 7.x: WP 7 in <h2 class="hndle" id="...-title"> (thêm id)
+				 * nên str_replace cũ (chỉ khớp <h2 class="hndle">) không khớp -> không có <span> tiêu đề,
+				 * addable-box mất tiêu đề từng dòng. Regex dưới khớp cả 2 dạng và giữ nguyên thuộc tính id.
+				 */
+				$meta_box_template = preg_replace_callback(
+					'#<h2 class="hndle"((?:\s+id="[^"]*")?)>' . preg_quote( $placeholders['title'], '#' ) . '</h2>#',
+					function ( $m ) use ( $placeholders ) {
+						/**
+						 * used <small> not <span> because there is a lot of css and js
+						 * that thinks inside <h2 class="hndle"> there is only one <span>
+						 * so do not brake their logic
+						 */
+						return '<h2 class="hndle"' . $m[1] . '>' .
+							'<small class="fw-html-before-title">' . $placeholders['html_before_title'] . '</small>' .
+							'<span>' . $placeholders['title'] . '</span>' .
+							'<small class="fw-html-after-title">' . $placeholders['html_after_title'] . '</small>' .
+							'</h2>';
+					},
 					$meta_box_template
 				);
 			}

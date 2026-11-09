@@ -267,7 +267,8 @@ class HV_Knowledge_Family_Module extends \HomeViet\Modules\View_Module
 								Link nhóm zalo
 								<input type="text" id="<?php echo $this->slug; ?>_zalo" name="<?php echo $this->slug; ?>_zalo" class="form-control" value="<?php echo esc_attr($knowledge_data['zalo']); ?>">
 							</div>
-							<div class="mb-3">
+							<?php // pb-3 (không dùng mb-3): cột phải là sticky-top, khi cuộn modal margin dưới của phần tử cuối bị bỏ qua nên dính phần bên dưới; padding luôn được tính ?>
+							<div class="pb-3">
 								Link dữ liệu
 								<input type="text" id="<?php echo $this->slug; ?>_url" name="<?php echo $this->slug; ?>_url" class="form-control" value="<?php echo esc_attr($knowledge_data['url']); ?>">
 							</div>

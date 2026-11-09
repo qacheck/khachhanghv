@@ -49,7 +49,10 @@ class Theme {
 			include_once THEME_DIR.'/inc/modules/class-card-module.php';
 			include_once THEME_DIR.'/inc/modules/class-view-module.php';
 			include_once THEME_DIR.'/inc/modules/class-registry.php';
+			include_once THEME_DIR.'/inc/modules/class-custom-links.php';
 			\HomeViet\Modules\Registry::instance();
+			// Link tùy ý (nhãn + url) cho phần tử của mọi module: admin + sửa nhanh + hiển thị
+			\HomeViet\Modules\Custom_Links::instance()->boot();
 
 		}
 

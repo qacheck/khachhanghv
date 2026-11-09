@@ -61,6 +61,8 @@ document.addEventListener('DOMContentLoaded', function(e){
 				$('.__SLUG__-'+__SLUG__+' .__SLUG__-last_date').html(response.data['last_date']);
 				$('.__SLUG__-'+__SLUG__+' .__SLUG__-end_date').html(response.data['end_date']);
 				$('.__SLUG__-'+__SLUG__+' .__SLUG__-links').html(response.data['links']);
+				// Nút link tùy ý (inc/modules/class-custom-links.php): get-info của nhóm không có 'info' nên thay riêng
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-custom-links').replaceWith(response.data['custom_links']);
 				$('#edit-__SLUG__s .btn-close').trigger('click');
 			})
 			.catch(error => {
