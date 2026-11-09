@@ -29,20 +29,14 @@ $options = array(
 				'label' => 'Thư mục',
 				'type' => 'text',
 			),
-		),
-	),
-	// Link tùy ý (nhãn + url), hiện thành nút xanh cuối phần mô tả của phần tử
-	'knowledge_links_box' => array(
-		'context' => 'advanced',
-		'title'   => 'Link',
-		'type'    => 'box',
-		'options' => array(
+			// Link tùy ý (nhãn + url), hiện thành nút xanh cuối phần mô tả của phần tử
 			'knowledge_links' => array(
-				'label'           => false,
-				'type'            => 'addable-box',
+				'label'           => 'Link',
+				'type'            => 'addable-popup',
 				'value'           => array(),
 				'desc'            => 'Mỗi dòng 1 nút link. Dòng không có URL sẽ không hiện.',
-				'box-options'     => array(
+				'popup-title'     => 'Link',
+				'popup-options'   => array(
 					'label' => array(
 						'label' => 'Nhãn',
 						'type'  => 'text',
@@ -53,6 +47,7 @@ $options = array(
 					),
 				),
 				'template'        => '{{- label || url }}',
+				'size'            => 'small',
 				'add-button-text' => 'Thêm link',
 				'sortable'        => true,
 				'limit'           => 30,

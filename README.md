@@ -127,12 +127,14 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 ### 4.6.0 – Kiến thức nghề: link tùy ý
 - Module **Kiến thức nghề** (`knowledge`) thêm mục **Link** tùy ý (nhãn + url), bật bằng `'custom_links' => true`
   trong `modules/knowledge/module.php` (module `group` cùng nhóm không bật, không đổi).
-  - Admin: box "Link" (Unyson `addable-box`, option `knowledge_links`), thêm/xóa/kéo sắp xếp, tối đa 30 dòng.
+  - Admin: mục "Link" trong box "Thông mặc định" (Unyson `addable-popup`, option `knowledge_links`):
+    thêm/sửa trong popup, xóa, kéo sắp xếp, tối đa 30 dòng.
   - Sửa nhanh: mục "Link" với nút "+ Thêm link" / xóa dòng, lưu vào `_data['links']`, tối đa 30 dòng.
   - Hiển thị cuối phần mô tả phần tử: link admin màu xanh trước, link sửa nhanh màu đỏ sau
     (`HV_Knowledge_Family_Module::links_html()`, dùng chung cho view và REST get-info).
   - Dòng không có URL hoặc URL không hợp lệ (vd `javascript:`) bị bỏ; nhãn trống hiện "Link".
-- Sửa Unyson trong theme cho WordPress 7.x: tiêu đề từng dòng của `addable-box` bị trống (xem mục Unyson ở trên).
+- Sửa Unyson trong theme cho WordPress 7.x: tiêu đề meta box không chèn được `<span>` (vd `addable-box` mất tiêu đề
+  từng dòng), xem mục Unyson ở trên.
 
 ### 4.5.0 – Module Đăng bài
 - Thêm module **Đăng bài** (`posting`) kiểu thẻ giống Tiktok, mỗi thẻ là 1 video cần đăng: post type `posting`,
