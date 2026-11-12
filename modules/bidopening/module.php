@@ -11,6 +11,7 @@ require_once __DIR__ . '/class-bidopening-module.php';
 
 return new HV_Bidopening_Module( 'bidopening', [
 	'title'         => 'Đã kết nối',
+	'applied_placement' => 'top', // hướng popover nút 1..5 khi "ÁP DỤNG" trống (giống "ÁP DỤNG"), xem class-applied-contents.php
 	'template_file' => 'bidopening.php',
 	'assets'        => [ // CSS/JS, xem View_Module::enqueue_assets()
 		'version'      => '0.1',

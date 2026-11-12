@@ -1261,3 +1261,29 @@ input#searchInput::placeholder {
 .fileremove.hide {
 	display: none !important;
 }
+
+/*
+ * Nút nội dung áp dụng "1".."5" (.applied-extra) cạnh nút "ÁP DỤNG" - mọi module
+ * (module thẻ: modules/_card/views/content-applied.php; module View/nhóm: inc/modules/class-applied-contents.php).
+ * Cấu trúc chung: hàng nút góc trên trái (d-flex) > [khối "Đề bài"] [khối "ÁP DỤNG" (.<x>-content / .required-content)].
+ *  - Khối "ÁP DỤNG" dùng display: contents => "ÁP DỤNG" và cụm 1..5 là phần tử flex trực tiếp, thẳng mép trên với "Đề bài".
+ *  - Chữ trên nút không bẻ dòng; thiếu chỗ thì cả cụm 1..5 xuống dòng dưới (thẳng cột "Đề bài") thay vì tràn khỏi thẻ.
+ *  - Thẻ có nút Zalo ở góc phải (.zalo-link) thì hàng bên trái chừa ~7rem để không đè lên nút Zalo.
+ * Chỉ áp dụng khi phần tử có nút 1..5 (:has), phần tử khác giữ nguyên bố cục cũ.
+ */
+div:has(> div > .applied-extra) {
+	flex-wrap: wrap;
+	row-gap: 0.25rem;
+}
+div:has(> .applied-extra) {
+	display: contents;
+}
+div:has(> div > .applied-extra) > div > .btn,
+.applied-extra,
+.applied-extra .btn {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+:has(> .zalo-link a) > div:has(> div > .applied-extra) {
+	max-width: calc(100% - 7rem);
+}

@@ -14,6 +14,4 @@ return new \HomeViet\Modules\Card_Module( 'tiktok', [
 	'info_view'      => 'info-brief',
 	'modal_dialog'   => 'modal-dialog modal-xl modal-dialog-scrollable',
 	'editor_height'  => '600',
-	// 5 nút "1".."5" cạnh nút "ÁP DỤNG", mỗi nút 1 nội dung áp dụng riêng (content1..content5), sửa trong form Sửa nhanh
-	'contents'       => 5,
 ] );

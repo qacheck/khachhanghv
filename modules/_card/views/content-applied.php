@@ -28,7 +28,7 @@ if ( '' !== $data['content'] ) {
 	$hv_card_applied_button( $m->content_label( 0 ), $m->content_title( 0 ), $data['content'] );
 }
 
-// Nút "1".."N": cùng hàng, ngay sau "ÁP DỤNG" (bố cục: card.css, mục "Nút nội dung áp dụng phụ")
+// Nút "1".."N": cùng hàng, ngay sau "ÁP DỤNG" (bố cục chung mọi module: cuối assets/css/main.css)
 $extra = [];
 foreach ( $m->content_keys() as $n => $key ) {
 	if ( isset( $data[ $key ] ) && '' !== $data[ $key ] ) {

@@ -16,6 +16,11 @@ class HV_Bidfurniture_Family_Module extends \HomeViet\Modules\View_Module
 		return __DIR__ . '/view.php';
 	}
 
+	/** Popover nút 1..5 mở lên trên như nút "ÁP DỤNG" của nhóm (inc/modules/class-applied-contents.php). */
+	protected function defaults() {
+		return array_merge( parent::defaults(), [ 'applied_placement' => 'top' ] );
+	}
+
 	public $default = [
 		'required_content'=>'',
 		'required_label'=>'',

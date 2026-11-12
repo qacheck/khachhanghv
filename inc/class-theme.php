@@ -49,10 +49,14 @@ class Theme {
 			include_once THEME_DIR.'/inc/modules/class-card-module.php';
 			include_once THEME_DIR.'/inc/modules/class-view-module.php';
 			include_once THEME_DIR.'/inc/modules/class-registry.php';
+			include_once THEME_DIR.'/inc/modules/trait-item-decorator.php';
 			include_once THEME_DIR.'/inc/modules/class-custom-links.php';
+			include_once THEME_DIR.'/inc/modules/class-applied-contents.php';
 			\HomeViet\Modules\Registry::instance();
 			// Link tùy ý (nhãn + url) cho phần tử của mọi module: admin + sửa nhanh + hiển thị
 			\HomeViet\Modules\Custom_Links::instance()->boot();
+			// Nút nội dung áp dụng 1..5 cạnh "ÁP DỤNG" cho module View / nhóm (module thẻ dùng cấu hình 'contents')
+			\HomeViet\Modules\Applied_Contents::instance()->boot();
 
 		}
 
