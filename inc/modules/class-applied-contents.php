@@ -14,9 +14,9 @@ namespace HomeViet\Modules;
  *      kiểu B  <div class="required-content">     (khóa 'required_content', editor "required_content")
  *  - get-info / info: thêm hàng nút vào cuối khóa 'required_content' (kiểu B) hoặc 'content' (kiểu A).
  *    JS sẵn có của module thay khối trên bằng khóa này rồi khởi tạo lại popover, nên không phải sửa JS module.
- *  - edit-form / get-edit-form: chèn mục "Nội dung áp dụng 1 – 5" (5 tab) ngay dưới ô soạn thảo "ÁP DỤNG".
- *    Ô soạn thảo dùng TinyMCE cùng cấu hình với ô "ÁP DỤNG" (đọc từ input #<editor>_settings của module),
- *    khởi tạo khi mở tab, gỡ khi đóng modal: assets/js/hv-applied.js.
+ *  - edit-form / get-edit-form: đổi ô soạn thảo "ÁP DỤNG" thành bộ tab "ÁP DỤNG", "1".."5" (giống module thẻ):
+ *    tab "ÁP DỤNG" chứa nguyên ô cũ của module; tab 1..5 dùng TinyMCE cùng cấu hình (đọc từ input
+ *    #<editor>_settings của module), khởi tạo khi mở tab, gỡ khi đóng modal: assets/js/hv-applied.js.
  *  - update: lưu khi form có mục này (hv_applied_present).
  *
  * Nơi lưu: post meta _hv_applied = [ 1 => html, ..., 5 => html ] (không để trong _data vì nhiều module ghi đè cả
@@ -153,30 +153,34 @@ final class Applied_Contents {
 	}
 
 	/**
-	 * Mục "Nội dung áp dụng 1 – 5" trong form sửa nhanh: 5 tab, mỗi tab 1 textarea (JS dựng TinyMCE khi mở tab).
+	 * Tab "ÁP DỤNG", "1".."5" trong form sửa nhanh (giống module thẻ, vd Tiktok).
+	 * Tab "ÁP DỤNG" chứa nguyên ô soạn thảo "ÁP DỤNG" của module ($applied_html: khối wp_editor + input cấu hình,
+	 * module vẫn tự dựng/gỡ TinyMCE cho ô này như cũ). Tab 1..5 là textarea, JS dựng TinyMCE khi mở tab.
 	 *
-	 * @param string $settings_id id input chứa cấu hình TinyMCE của ô "ÁP DỤNG" (vd data_content_settings)
+	 * @param string $applied_html HTML ô "ÁP DỤNG" gốc của module (đặt vào tab đầu)
+	 * @param string $settings_id  id input chứa cấu hình TinyMCE của ô "ÁP DỤNG" (vd data_content_settings)
 	 */
-	public function form_html( $post_id, $context_term_id, $post_type, $settings_id ) {
+	public function tabs_html( $post_id, $context_term_id, $post_type, $applied_html, $settings_id ) {
 		$values = $this->values( $post_id, $context_term_id );
-		$pane   = 'hv-applied-' . sanitize_html_class( $post_type ) . '-';
-		$tabs   = '';
-		$panes  = '';
-		for ( $n = 1; $n <= self::COUNT; $n++ ) {
-			$active = 1 === $n;
-			$tabs  .= '<li class="nav-item" role="presentation">'
+		$prefix = 'hv-applied-' . sanitize_html_class( $post_type ) . '-';
+		$tab    = function ( $key, $label, $editor, $active ) use ( $prefix ) {
+			return '<li class="nav-item" role="presentation">'
 				. '<button class="nav-link fw-bold' . ( $active ? ' active' : '' ) . '" type="button" data-bs-toggle="tab"'
-				. ' data-bs-target="#' . esc_attr( $pane . $n ) . '" data-editor="hv_applied_' . $n . '" role="tab"'
-				. ' aria-controls="' . esc_attr( $pane . $n ) . '" aria-selected="' . ( $active ? 'true' : 'false' ) . '">' . $n
-				. ( isset( $values[ $n ] ) ? ' <span class="hv-applied-dot text-danger">&bull;</span>' : '' ) . '</button></li>';
-			$panes .= '<div class="tab-pane' . ( $active ? ' show active' : '' ) . '" id="' . esc_attr( $pane . $n ) . '" role="tabpanel">'
+				. ' data-bs-target="#' . esc_attr( $prefix . $key ) . '"' . ( $editor ? ' data-editor="' . esc_attr( $editor ) . '"' : '' )
+				. ' role="tab" aria-controls="' . esc_attr( $prefix . $key ) . '" aria-selected="' . ( $active ? 'true' : 'false' ) . '">'
+				. esc_html( $label ) . '</button></li>';
+		};
+		$tabs  = $tab( 'content', 'ÁP DỤNG', '', true );
+		$panes = '<div class="tab-pane show active" id="' . esc_attr( $prefix . 'content' ) . '" role="tabpanel">' . $applied_html . '</div>';
+		for ( $n = 1; $n <= self::COUNT; $n++ ) {
+			$tabs  .= $tab( (string) $n, (string) $n, 'hv_applied_' . $n, false );
+			$panes .= '<div class="tab-pane" id="' . esc_attr( $prefix . $n ) . '" role="tabpanel">'
 				. '<textarea class="wp-editor-area w-100" rows="8" id="hv_applied_' . $n . '" name="hv_applied[' . $n . ']">'
 				. esc_textarea( $values[ $n ] ?? '' ) . '</textarea></div>';
 		}
-		return '<div class="hv-applied-field mb-3" data-settings="' . esc_attr( $settings_id ) . '">'
+		return '<div class="hv-applied-field" data-settings="' . esc_attr( $settings_id ) . '">'
 			. '<input type="hidden" name="hv_applied_present" value="1">'
-			. '<div class="mb-1">Nội dung áp dụng 1 – ' . self::COUNT . '</div>'
-			. '<ul class="nav nav-tabs hv-applied-tabs" role="tablist">' . $tabs . '</ul>'
+			. '<ul class="nav nav-tabs hv-applied-tabs mt-1" role="tablist">' . $tabs . '</ul>'
 			. '<div class="tab-content pt-2">' . $panes . '</div>'
 			. '</div>';
 	}
@@ -262,25 +266,37 @@ final class Applied_Contents {
 	}
 
 	/**
-	 * Chèn mục 1–5 ngay sau khối chứa ô soạn thảo "ÁP DỤNG" (khối bọc input #<editor>_settings).
-	 * Form không có ô "ÁP DỤNG" thì không chèn.
+	 * Đổi ô soạn thảo "ÁP DỤNG" của form thành bộ tab "ÁP DỤNG", "1".."5".
+	 * Form mọi module có dạng: <div ...>Nội dung áp dụng <div id="wp-<editor>-wrap">...</div> <input id="<editor>_settings"></div>
+	 * => giữ nhãn, thay đoạn [wrap ... input] bằng bộ tab (đoạn đó vào tab "ÁP DỤNG"). Form không có ô "ÁP DỤNG" thì giữ nguyên.
 	 */
 	private function insert_form_field( $form, $post_id, $module, $context = 0 ) {
 		$editors = array_unique( [ 'required_content', $module->slug() . '_content', $module->post_type() . '_content' ] );
 		foreach ( $editors as $editor ) {
-			$needle = 'id="' . $editor . '_settings"';
-			$pos    = strpos( $form, $needle );
+			$pos = strpos( $form, 'id="' . $editor . '_settings"' );
 			if ( false === $pos ) {
 				continue;
 			}
-			$input_end = strpos( $form, '>', $pos );
-			$close     = false === $input_end ? null : $this->matching_div_close( $form, $input_end + 1 );
-			$field     = $this->form_html( $post_id, $context, $module->post_type(), $editor . '_settings' );
-			if ( null === $close ) {
-				return substr( $form, 0, $input_end + 1 ) . $field . substr( $form, $input_end + 1 );
+			$input_start = strrpos( substr( $form, 0, $pos ), '<input' );
+			$input_end   = strpos( $form, '>', $pos );
+			if ( false === $input_start || false === $input_end ) {
+				return $form;
 			}
-			$after = $close + strlen( '</div>' );
-			return substr( $form, 0, $after ) . $field . substr( $form, $after );
+			// Đầu ô soạn thảo: khối bọc của wp_editor, không có thì chính textarea (trước input cấu hình)
+			$before = substr( $form, 0, $input_start );
+			$start  = strrpos( $before, '<div id="wp-' . $editor . '-wrap"' );
+			if ( false === $start ) {
+				$start = strrpos( $before, 'id="' . $editor . '"' );
+				$start = false === $start ? false : strrpos( substr( $before, 0, $start ), '<textarea' );
+			}
+			if ( false === $start ) {
+				return $form;
+			}
+			$end     = $input_end + 1;
+			$applied = substr( $form, $start, $end - $start );
+			return substr( $form, 0, $start )
+				. $this->tabs_html( $post_id, $context, $module->post_type(), $applied, $editor . '_settings' )
+				. substr( $form, $end );
 		}
 		return $form;
 	}

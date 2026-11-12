@@ -133,8 +133,9 @@ nhập trong form sửa nhanh. Hai cơ chế, cùng giao diện:
     `.<post_type>-content` (module lưu ở khóa `content`) hoặc `.required-content` (khóa `required_content`).
   - `get-info`/`info`: thêm nút vào cuối khóa `required_content` hoặc `content` (+ khóa `applied_contents`);
     JS sẵn có của module thay khối và khởi tạo lại popover nên không phải sửa JS module.
-  - `edit-form`/`get_edit_form`: chèn mục "Nội dung áp dụng 1 – 5" (5 tab) ngay dưới ô soạn thảo "ÁP DỤNG";
-    TinyMCE cùng cấu hình ô "ÁP DỤNG", dựng khi mở tab, gỡ khi đóng modal: `assets/js/hv-applied.js`.
+  - `edit-form`/`get_edit_form`: đổi ô soạn thảo "ÁP DỤNG" thành bộ tab "ÁP DỤNG", "1".."5" giống module thẻ
+    (tab "ÁP DỤNG" chứa nguyên ô cũ của module, module vẫn tự dựng/gỡ TinyMCE cho ô đó); tab 1..5 dùng TinyMCE
+    cùng cấu hình ô "ÁP DỤNG", dựng khi mở tab, gỡ khi đóng modal: `assets/js/hv-applied.js`.
   - `update`: lưu khi form có mục này (`hv_applied_present`), cần `edit_<x>s` hoặc `manage_options`, lọc `wp_kses_post`.
   - Nơi lưu: post meta `_hv_applied` (`[1 => html, ...]`); module theo ngữ cảnh (`sub_term_global` / `links_context`)
     lưu theo ngữ cảnh như nội dung "ÁP DỤNG": term meta `_hv_applied` của term ngữ cảnh, dạng `[post_id => [...]]`.

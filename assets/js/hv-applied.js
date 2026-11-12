@@ -1,9 +1,10 @@
 /**
- * Mục "Nội dung áp dụng 1 – 5" trong form sửa nhanh của module View / nhóm (inc/modules/class-applied-contents.php).
+ * Tab "ÁP DỤNG", "1".."5" trong form sửa nhanh của module View / nhóm (inc/modules/class-applied-contents.php).
+ * Tab "ÁP DỤNG" là ô soạn thảo gốc của module (module tự dựng/gỡ TinyMCE); file này lo tab 1..5.
  *
  * Form do JS của từng module chèn vào modal, nên file này không gắn vào module nào:
- *  - Thấy mục .hv-applied-field xuất hiện (MutationObserver) => dựng TinyMCE cho tab đang mở.
- *  - Mở tab khác => dựng TinyMCE cho tab đó (lần đầu). Không dựng sẵn cả 5: TinyMCE trong khung ẩn dễ sai kích thước.
+ *  - Thấy bộ tab .hv-applied-field xuất hiện (MutationObserver) => dựng TinyMCE cho tab 1..5 nếu đang mở sẵn.
+ *  - Mở tab 1..5 => dựng TinyMCE cho tab đó (lần đầu). Không dựng sẵn cả 5: TinyMCE trong khung ẩn dễ sai kích thước.
  *  - Đóng modal => gỡ các TinyMCE đã dựng (giống module gỡ ô "ÁP DỤNG").
  * Cấu hình TinyMCE lấy từ input cấu hình ô "ÁP DỤNG" của module (data-settings) để thanh công cụ giống hệt.
  * Lưu: textarea name="hv_applied[N]" nằm trong form, module gửi bằng FormData(form); TinyMCE tự ghi về textarea khi submit.
