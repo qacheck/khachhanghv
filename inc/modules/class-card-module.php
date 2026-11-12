@@ -18,7 +18,8 @@ namespace HomeViet\Modules;
  *  - 'procs'         : số mốc ngày (proc1..procN)
  *  - 'urls'          : danh sách khóa link (url1..url5)
  *  - 'files'         : số file (file1..fileN)
- *  - 'contents'      : số nội dung áp dụng phụ (content1..contentN), mỗi cái 1 nút "1".."N" cạnh nút "ÁP DỤNG" (vd tiktok: 5)
+ *  - 'contents'      : số nội dung áp dụng phụ (content1..contentN), mỗi cái 1 nút "1".."N" cạnh nút "ÁP DỤNG".
+ *                      Mặc định 5 cho mọi module thẻ (giống module View/nhóm, xem class-applied-contents.php); posting: 2
  *  - 'content_labels': tên nút/tab của nội dung áp dụng thay cho "ÁP DỤNG", "1".."N" (vd posting: Tiktok, Facebook, Youtube)
  *  - 'form_fields'   : các ô chữ trong form sửa nhanh (mặc định phone, note, zalo)
  *  - 'url_labels', 'info_view', 'content_filter', 'editor_height', 'modal_dialog': khác biệt giao diện nhỏ
@@ -33,7 +34,7 @@ class Card_Module extends Module {
 			'urls'          => [ 'url1', 'url2', 'url3', 'url4', 'url5' ],
 			'files'         => 5,
 			// Số nội dung áp dụng phụ content1..contentN (nút "1".."N" hoạt động giống "ÁP DỤNG"). 0 = không có.
-			'contents'      => 0,
+			'contents'      => 5,
 			// Tên nút/tab nội dung áp dụng: [0 => tên nút nội dung chính, 1..N => tên nút content1..contentN].
 			// Thiếu khóa nào thì dùng tên mặc định: "ÁP DỤNG" cho nội dung chính, số thứ tự cho nội dung phụ.
 			'content_labels' => [],

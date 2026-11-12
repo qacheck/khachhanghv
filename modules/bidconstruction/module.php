@@ -11,6 +11,7 @@ require_once __DIR__ . '/class-bidconstruction-module.php';
 
 return new HV_Bidconstruction_Module( 'bidconstruction', [
 	'title'         => 'Mở thầu XD',
+	'applied_placement' => 'top', // hướng popover nút 1..5 khi "ÁP DỤNG" trống (giống "ÁP DỤNG"), xem class-applied-contents.php
 	'template_file' => 'bidconstruction.php',
 	'assets'        => [ // CSS/JS, xem View_Module::enqueue_assets()
 		'version'      => '1.2',

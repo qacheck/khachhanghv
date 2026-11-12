@@ -122,6 +122,29 @@ module mới tự có mà không phải code thêm:
   bằng `response.data.custom_links` trong JS của module.
 - Làm sạch: bỏ dòng thiếu URL hoặc URL không hợp lệ (vd `javascript:`), nhãn trống hiện "Link", tối đa 30 dòng mỗi nơi.
 
+### Nút nội dung áp dụng 1–5 (mọi module có nút "ÁP DỤNG")
+Cạnh nút "ÁP DỤNG" có 5 nút **"1".."5"** hoạt động giống hệt (popover nội dung + nút Copy; nút chỉ hiện khi có nội dung),
+nhập trong form sửa nhanh. Hai cơ chế, cùng giao diện:
+- **Module thẻ** (`Card_Module`, gồm MÁY 01..18): cấu hình `'contents'` (mặc định 5), lưu trong `_data` khóa `content1..5`,
+  form có tab "ÁP DỤNG", "1".."5". `posting` giữ 3 nút riêng Tiktok/Facebook/Youtube (`contents` = 2 + `content_labels`).
+- **Module View / nhóm**: thành phần chung `inc/modules/class-applied-contents.php` gắn bằng hook (giống Link tùy ý,
+  dùng chung trait `inc/modules/trait-item-decorator.php`), không sửa từng module:
+  - Vẽ trang (`hv_module_render`) + `fetchmore`: chèn hàng nút vào cuối khối chứa "ÁP DỤNG":
+    `.<post_type>-content` (module lưu ở khóa `content`) hoặc `.required-content` (khóa `required_content`).
+  - `get-info`/`info`: thêm nút vào cuối khóa `required_content` hoặc `content` (+ khóa `applied_contents`);
+    JS sẵn có của module thay khối và khởi tạo lại popover nên không phải sửa JS module.
+  - `edit-form`/`get_edit_form`: đổi ô soạn thảo "ÁP DỤNG" thành bộ tab "ÁP DỤNG", "1".."5" giống module thẻ
+    (tab "ÁP DỤNG" chứa nguyên ô cũ của module, module vẫn tự dựng/gỡ TinyMCE cho ô đó); tab 1..5 dùng TinyMCE
+    cùng cấu hình ô "ÁP DỤNG", dựng khi mở tab, gỡ khi đóng modal: `assets/js/hv-applied.js`.
+  - `update`: lưu khi form có mục này (`hv_applied_present`), cần `edit_<x>s` hoặc `manage_options`, lọc `wp_kses_post`.
+  - Nơi lưu: post meta `_hv_applied` (`[1 => html, ...]`); module theo ngữ cảnh (`sub_term_global` / `links_context`)
+    lưu theo ngữ cảnh như nội dung "ÁP DỤNG": term meta `_hv_applied` của term ngữ cảnh, dạng `[post_id => [...]]`.
+  - Cấu hình trong `module.php`: `'applied_contents' => false` để tắt (nhóm mconstruction không có "ÁP DỤNG");
+    `'applied_placement'` = hướng popover khi khối chưa có nút "ÁP DỤNG" để lấy theo (task, cpricing: `bottom`;
+    bidopening, bidconstruction, nhóm bidfurniture: `top`).
+- **Bố cục** (cuối `assets/css/main.css`, chung mọi module): cùng hàng "Đề bài", "ÁP DỤNG"; thiếu chỗ thì cả cụm 1..5
+  xuống dòng (thẳng cột "Đề bài"); thẻ có nút Zalo góc phải thì hàng bên trái chừa ~7rem để không đè Zalo.
+
 ## Cài đặt / Deploy
 
 `vendor/` **không nằm trong git**. Sau khi lấy code:
@@ -142,6 +165,17 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.7.0 – Nút nội dung áp dụng 1–5 cho mọi module
+- Mọi module có nút "ÁP DỤNG" có thêm 5 nút **"1".."5"** giống Tiktok (81 module: 34 module thẻ + 47 module View/nhóm,
+  trừ Đăng bài giữ 3 nút riêng; nhóm ảnh mconstruction/media/mexterior không có "ÁP DỤNG" nên không gắn). Xem mục
+  "Nút nội dung áp dụng 1–5" ở trên.
+- Card_Module: `contents` mặc định 5 (trước 0, chỉ Tiktok bật).
+- Thành phần mới `inc/modules/class-applied-contents.php` + `assets/js/hv-applied.js`; phần dùng chung với Link tùy ý
+  tách thành trait `inc/modules/trait-item-decorator.php` (Custom_Links giữ nguyên hành vi).
+- CSS bố cục nút 1..5 chuyển từ `card.css` sang `main.css` dùng chung, thêm chừa chỗ cho nút Zalo.
+- Sửa lỗi có sẵn ở `task`, `cpricing`: `.catch()` của `get_<slug>_info()` dùng `$body` không có trong hàm (ReferenceError,
+  mất thông báo). Nay báo lỗi ở vùng thông báo form sửa nhanh nếu đang mở, ngược lại ghi `console.error`.
 
 ### 4.6.0 – Link tùy ý cho phần tử của mọi module
 - Mọi phần tử của mọi module (85 module) có mục **Link** tùy ý (nhãn + url), thành phần chung

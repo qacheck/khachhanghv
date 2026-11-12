@@ -26,31 +26,12 @@ namespace HomeViet\Modules;
  * JS thêm/xóa dòng trong form: assets/js/hv-links.js.
  */
 final class Custom_Links {
+	use Item_Decorator; // tra module, ngữ cảnh, ID phần tử, chèn HTML (inc/modules/trait-item-decorator.php)
+
 	/** Post meta lưu link nhập ở form sửa nhanh: [ [ 'label' => ..., 'url' => ... ], ... ] */
 	const META = '_hv_links';
 	/** Số link tối đa mỗi nơi (admin / sửa nhanh). */
 	const LIMIT = 30;
-
-	/** Biến ngữ cảnh => taxonomy (giống inc/class-setup.php), để kiểm tra term ngữ cảnh gửi qua REST. */
-	const CONTEXT_TAXONOMIES = [
-		'current_client'        => 'passwords',
-		'current_employee'      => 'employee',
-		'current_investor'      => 'investor',
-		'current_version'       => 'version',
-		'current_construct'     => 'construct',
-		'current_customer'      => 'customer',
-		'current_istyle'        => 'istyle',
-		'current_estyle'        => 'estyle',
-		'current_cstyle'        => 'cstyle',
-		'current_ppcustomer'    => 'ppcustomer',
-		'current_ocontractor'   => 'ocontractor',
-		'current_aproject'      => 'architecture_project',
-		'current_avproject'     => 'avproject',
-		'current_iproject'      => 'interior_project',
-		'current_company'       => 'company',
-		'current_abi_type'      => 'abi_type',
-		'current_hotel_project' => 'hotel_project',
-	];
 
 	private static $instance = null;
 
@@ -68,24 +49,6 @@ final class Custom_Links {
 		add_filter( 'fw_post_options', [ $this, 'admin_options' ], 20, 2 );
 		add_filter( 'rest_request_after_callbacks', [ $this, 'rest_after' ], 10, 3 );
 		add_filter( 'hv_module_render', [ $this, 'inject_items_html' ], 10, 2 );
-	}
-
-	/* ------------------------------------------------------------------ *
-	 * Tra module
-	 * ------------------------------------------------------------------ */
-
-	/** Module theo slug hoặc post type (vd route /document/... của module documents). */
-	private function module_for( $key ) {
-		$registry = Registry::instance();
-		if ( $module = $registry->get( $key ) ) {
-			return $module;
-		}
-		foreach ( $registry->all() as $module ) {
-			if ( $module->post_type() === $key ) {
-				return $module;
-			}
-		}
-		return null;
 	}
 
 	/** Tên option Unyson chứa link admin của 1 post type. */
@@ -157,44 +120,6 @@ final class Custom_Links {
 			return;
 		}
 		update_post_meta( $post_id, self::META, $links );
-	}
-
-	/* ------------------------------------------------------------------ *
-	 * Ngữ cảnh (module có 'sub_term_global')
-	 * ------------------------------------------------------------------ */
-
-	/**
-	 * Biến ngữ cảnh của module: cấu hình 'links_context' (cho module lưu dữ liệu theo ngữ cảnh mà không khai báo
-	 * 'sub_term_global', vd cprovince), mặc định = 'sub_term_global'.
-	 */
-	private function context_global( $module ) {
-		$global = (string) $module->arg( 'links_context', $module->arg( 'sub_term_global', '' ) );
-		return isset( self::CONTEXT_TAXONOMIES[ $global ] ) ? $global : '';
-	}
-
-	/** Term ngữ cảnh khi vẽ trang (biến toàn cục do inc/class-setup.php gán từ URL). */
-	private function context_from_globals( $module ) {
-		$global = $this->context_global( $module );
-		if ( ! $global ) {
-			return 0;
-		}
-		$term = $GLOBALS[ $global ] ?? null;
-		return ( $term instanceof \WP_Term && $term->taxonomy === self::CONTEXT_TAXONOMIES[ $global ] ) ? (int) $term->term_id : 0;
-	}
-
-	/**
-	 * Term ngữ cảnh trong request REST: tham số tên = biến bỏ "current_" (vd client), phải đúng taxonomy.
-	 *
-	 * @return int|false 0 = module không theo ngữ cảnh; false = theo ngữ cảnh nhưng thiếu/sai term (bỏ qua)
-	 */
-	private function context_from_request( $request, $module ) {
-		$global = $this->context_global( $module );
-		if ( ! $global ) {
-			return 0;
-		}
-		$value = $request->get_param( substr( $global, strlen( 'current_' ) ) );
-		$term  = is_scalar( $value ) && absint( $value ) ? get_term( absint( $value ), self::CONTEXT_TAXONOMIES[ $global ] ) : null;
-		return ( $term instanceof \WP_Term ) ? (int) $term->term_id : false;
 	}
 
 	/**
@@ -318,15 +243,6 @@ final class Custom_Links {
 		return $options;
 	}
 
-	private function module_for_post_type( $post_type ) {
-		foreach ( Registry::instance()->all() as $module ) {
-			if ( $module->post_type() === $post_type ) {
-				return $module;
-			}
-		}
-		return null;
-	}
-
 	private function has_option( $options, $id ) {
 		foreach ( $options as $key => $value ) {
 			if ( $key === $id && is_array( $value ) && isset( $value['type'] ) && 'box' !== $value['type'] ) {
@@ -354,14 +270,11 @@ final class Custom_Links {
 		if ( ! $response instanceof \WP_REST_Response || $response->get_status() >= 300 ) {
 			return $response;
 		}
-		if ( ! preg_match( '#^/theme-api/v1/([a-z0-9_]+)/([a-z0-9_-]+)$#', $request->get_route(), $m ) ) {
+		$route = $this->module_route( $request );
+		if ( ! $route ) {
 			return $response;
 		}
-		$module = $this->module_for( $m[1] );
-		if ( ! $module ) {
-			return $response;
-		}
-		$action = str_replace( '_', '-', $m[2] );
+		[ $module, $action ] = $route;
 		$body   = $response->get_data();
 		if ( ! is_array( $body ) || empty( $body['success'] ) || ! isset( $body['data'] ) || ! is_array( $body['data'] ) ) {
 			return $response;
@@ -416,22 +329,6 @@ final class Custom_Links {
 	}
 
 	/**
-	 * ID phần tử trong request: tham số trùng post type, hoặc slug module, hoặc 'id'; phải đúng post type.
-	 */
-	private function request_post_id( $request, $module ) {
-		foreach ( array_unique( [ $module->post_type(), $module->slug(), 'id' ] ) as $param ) {
-			$value = $request->get_param( $param );
-			if ( is_scalar( $value ) && absint( $value ) ) {
-				$post = get_post( absint( $value ) );
-				if ( $post && $post->post_type === $module->post_type() ) {
-					return (int) $post->ID;
-				}
-			}
-		}
-		return 0;
-	}
-
-	/**
 	 * Chèn mục Link vào form sửa nhanh, ngay trên vùng thông báo + nút Lưu.
 	 */
 	private function insert_form_field( $form, $post_id, $module, $context = 0 ) {
@@ -471,12 +368,7 @@ final class Custom_Links {
 		$q = preg_quote( $pt, '#' );
 
 		// Vị trí các class "<post_type>-<id>"
-		$ids = [];
-		if ( preg_match_all( '#class="[^"]*(?<![\w-])' . $q . '-(\d+)(?![\w-])[^"]*"#', $html, $mm, PREG_OFFSET_CAPTURE ) ) {
-			foreach ( $mm[1] as $hit ) {
-				$ids[] = [ $hit[1], (int) $hit[0] ];
-			}
-		}
+		$ids = $this->item_id_offsets( $html, $pt );
 		if ( ! $ids ) {
 			return $html;
 		}
@@ -488,13 +380,7 @@ final class Custom_Links {
 		$inserts = [];
 		foreach ( $dm[0] as $open ) {
 			$start = $open[1];
-			$id    = 0;
-			foreach ( $ids as $pair ) {
-				if ( $pair[0] >= $start ) {
-					break;
-				}
-				$id = $pair[1];
-			}
+			$id    = $this->item_id_before( $ids, $start );
 			if ( ! $id || get_post_type( $id ) !== $pt ) {
 				continue;
 			}
@@ -508,18 +394,5 @@ final class Custom_Links {
 			$html = substr( $html, 0, $pos ) . $links . substr( $html, $pos );
 		}
 		return $html;
-	}
-
-	/** Vị trí thẻ </div> đóng khối div bắt đầu ngay trước $offset (đếm div lồng nhau). */
-	private function matching_div_close( $html, $offset ) {
-		$depth = 1;
-		while ( preg_match( '#<div\b|</div\s*>#i', $html, $m, PREG_OFFSET_CAPTURE, $offset ) ) {
-			$depth += ( '<' === $m[0][0][0] && '/' !== $m[0][0][1] ) ? 1 : -1;
-			if ( 0 === $depth ) {
-				return $m[0][1];
-			}
-			$offset = $m[0][1] + strlen( $m[0][0] );
-		}
-		return null;
 	}
 }

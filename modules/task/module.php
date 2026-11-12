@@ -11,6 +11,7 @@ require_once __DIR__ . '/class-task-module.php';
 
 return new HV_Task_Module( 'task', [
 	'title'         => 'Công việc',
+	'applied_placement' => 'bottom', // hướng popover nút 1..5 khi "ÁP DỤNG" trống (giống "ÁP DỤNG"), xem class-applied-contents.php
 	'template_file' => 'task.php',
 	'assets'        => [ // CSS/JS, xem View_Module::enqueue_assets()
 		'version'      => '1.6',

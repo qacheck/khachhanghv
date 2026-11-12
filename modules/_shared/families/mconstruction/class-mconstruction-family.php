@@ -16,6 +16,11 @@ class HV_Mconstruction_Family_Module extends \HomeViet\Modules\View_Module
 		return __DIR__ . '/view.php';
 	}
 
+	/** Nhóm ảnh không có nút "ÁP DỤNG" nên không gắn nút 1..5 (inc/modules/class-applied-contents.php). */
+	protected function defaults() {
+		return array_merge( parent::defaults(), [ 'applied_contents' => false ] );
+	}
+
 	
 
 	public function rest_api_init() {

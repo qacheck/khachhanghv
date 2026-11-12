@@ -63,6 +63,8 @@ class Assets {
 		wp_enqueue_script( 'hv-api', THEME_URI.'/assets/js/hv-api.js', [], filemtime(THEME_DIR . '/assets/js/hv-api.js'), false );
 		// Thêm/xóa dòng ở mục "Link" tùy ý trong form sửa nhanh của mọi module (inc/modules/class-custom-links.php)
 		wp_enqueue_script( 'hv-links', THEME_URI.'/assets/js/hv-links.js', [], filemtime(THEME_DIR . '/assets/js/hv-links.js'), true );
+		// Dựng/gỡ TinyMCE cho mục "Nội dung áp dụng 1 – 5" trong form sửa nhanh (inc/modules/class-applied-contents.php)
+		wp_enqueue_script( 'hv-applied', THEME_URI.'/assets/js/hv-applied.js', ['jquery'], filemtime(THEME_DIR . '/assets/js/hv-applied.js'), true );
 
 		wp_dequeue_style( 'wp-block-library' );
 	    wp_dequeue_style( 'wp-block-library-theme' );
