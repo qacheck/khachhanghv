@@ -419,7 +419,16 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
-				HV.showError(error, function (msg) { $body.text(msg); });
+				// Không tải lại được thông tin thẻ: báo ở vùng thông báo của form sửa nhanh nếu đang mở,
+				// ngược lại ghi console (trước đây gọi $body không có trong hàm này => ReferenceError, mất thông báo)
+				HV.showError(error, function (msg) {
+					const $response = $('#edit-cpricing-response');
+					if ($response.length) {
+						$response.html('<p class="text-danger">' + msg + '</p>');
+					} else {
+						console.error(msg);
+					}
+				});
 			});
 		}
 

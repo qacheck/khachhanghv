@@ -173,6 +173,8 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 - Thành phần mới `inc/modules/class-applied-contents.php` + `assets/js/hv-applied.js`; phần dùng chung với Link tùy ý
   tách thành trait `inc/modules/trait-item-decorator.php` (Custom_Links giữ nguyên hành vi).
 - CSS bố cục nút 1..5 chuyển từ `card.css` sang `main.css` dùng chung, thêm chừa chỗ cho nút Zalo.
+- Sửa lỗi có sẵn ở `task`, `cpricing`: `.catch()` của `get_<slug>_info()` dùng `$body` không có trong hàm (ReferenceError,
+  mất thông báo). Nay báo lỗi ở vùng thông báo form sửa nhanh nếu đang mở, ngược lại ghi `console.error`.
 
 ### 4.6.0 – Link tùy ý cho phần tử của mọi module
 - Mọi phần tử của mọi module (85 module) có mục **Link** tùy ý (nhãn + url), thành phần chung
