@@ -160,8 +160,9 @@ final class Applied_Contents {
 	 * @param string $applied_html HTML ô "ÁP DỤNG" gốc của module (đặt vào tab đầu)
 	 * @param string $settings_id  id input chứa cấu hình TinyMCE của ô "ÁP DỤNG" (vd data_content_settings)
 	 */
-	public function tabs_html( $post_id, $context_term_id, $post_type, $applied_html, $settings_id ) {
+	public function tabs_html( $post_id, $context_term_id, $post_type, $applied_html, $settings_id, $editor = '' ) {
 		$values = $this->values( $post_id, $context_term_id );
+		$size   = $this->textarea_size_attrs( $applied_html, $editor );
 		$prefix = 'hv-applied-' . sanitize_html_class( $post_type ) . '-';
 		$tab    = function ( $key, $label, $editor, $active ) use ( $prefix ) {
 			return '<li class="nav-item" role="presentation">'
@@ -175,7 +176,7 @@ final class Applied_Contents {
 		for ( $n = 1; $n <= self::COUNT; $n++ ) {
 			$tabs  .= $tab( (string) $n, (string) $n, 'hv_applied_' . $n, false );
 			$panes .= '<div class="tab-pane" id="' . esc_attr( $prefix . $n ) . '" role="tabpanel">'
-				. '<textarea class="wp-editor-area w-100" rows="8" id="hv_applied_' . $n . '" name="hv_applied[' . $n . ']">'
+				. '<textarea class="wp-editor-area w-100"' . $size . ' id="hv_applied_' . $n . '" name="hv_applied[' . $n . ']">'
 				. esc_textarea( $values[ $n ] ?? '' ) . '</textarea></div>';
 		}
 		return '<div class="hv-applied-field" data-settings="' . esc_attr( $settings_id ) . '">'
@@ -266,6 +267,27 @@ final class Applied_Contents {
 	}
 
 	/**
+	 * Thuộc tính kích thước (style chiều cao, rows, cols) của textarea "ÁP DỤNG" do wp_editor() của module sinh ra
+	 * (theo 'editor_height' / 'textarea_rows' của module, mỗi module một khác: 510..730px).
+	 * TinyMCE dựng bằng wp.editor.initialize() lấy chiều cao theo textarea, nên tab 1..5 chép y thuộc tính này
+	 * để cao bằng ô "ÁP DỤNG". Không đọc được thì dùng rows="20" (mặc định textarea_rows của wp_editor).
+	 */
+	private function textarea_size_attrs( $applied_html, $editor ) {
+		$attrs = '';
+		if ( $editor && preg_match( '#<textarea\b[^>]*\bid="' . preg_quote( $editor, '#' ) . '"[^>]*>#', $applied_html, $m ) ) {
+			if ( preg_match( '#\sstyle="(\s*height:\s*\d+px;?\s*)"#i', $m[0], $a ) ) {
+				$attrs .= ' style="' . esc_attr( trim( $a[1] ) ) . '"';
+			}
+			foreach ( [ 'rows', 'cols' ] as $name ) {
+				if ( preg_match( '#\s' . $name . '="(\d+)"#', $m[0], $a ) ) {
+					$attrs .= ' ' . $name . '="' . (int) $a[1] . '"';
+				}
+			}
+		}
+		return '' !== $attrs ? $attrs : ' rows="20"';
+	}
+
+	/**
 	 * Đổi ô soạn thảo "ÁP DỤNG" của form thành bộ tab "ÁP DỤNG", "1".."5".
 	 * Form mọi module có dạng: <div ...>Nội dung áp dụng <div id="wp-<editor>-wrap">...</div> <input id="<editor>_settings"></div>
 	 * => giữ nhãn, thay đoạn [wrap ... input] bằng bộ tab (đoạn đó vào tab "ÁP DỤNG"). Form không có ô "ÁP DỤNG" thì giữ nguyên.
@@ -295,7 +317,7 @@ final class Applied_Contents {
 			$end     = $input_end + 1;
 			$applied = substr( $form, $start, $end - $start );
 			return substr( $form, 0, $start )
-				. $this->tabs_html( $post_id, $context, $module->post_type(), $applied, $editor . '_settings' )
+				. $this->tabs_html( $post_id, $context, $module->post_type(), $applied, $editor . '_settings', $editor )
 				. substr( $form, $end );
 		}
 		return $form;
