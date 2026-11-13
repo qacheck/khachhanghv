@@ -31,6 +31,9 @@ final class Machines {
 
 	private static $instance = null;
 
+	/** Slug máy làm menu cha (theo quyền người dùng hiện tại), tính 1 lần mỗi request. */
+	private $menu_machine = null;
+
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -273,9 +276,30 @@ final class Machines {
 	 * Menu admin: 1 menu "MÁY", mỗi máy 2 menu con
 	 * ------------------------------------------------------------------ */
 
-	/** Slug menu cha = trang danh sách Máy 01 (WP tự đổi sang menu con đầu tiên người dùng có quyền). */
-	private static function parent_slug() {
-		return 'edit.php?post_type=' . self::PREFIX . '01';
+	/**
+	 * Máy dùng làm menu cha "MÁY": máy đầu tiên người dùng hiện tại có quyền sửa (mặc định may01).
+	 *
+	 * Menu cha phải mang quyền của chính máy đó. Nếu cố định menu cha = Máy 01 (quyền edit_may01s), người chỉ có
+	 * quyền máy khác (vd edit_may11s) bị WordPress đổi menu cha sang menu con của họ nhưng vẫn giữ quyền edit_may01s;
+	 * user_can_access_admin_page() không khớp được edit.php?post_type=may11 với menu con (nó so với "edit.php") nên
+	 * kiểm tra quyền menu cha => "không có quyền" ở trang danh sách / nhóm, dù sửa từng bài vẫn được.
+	 */
+	private function menu_machine() {
+		if ( null === $this->menu_machine ) {
+			$this->menu_machine = self::PREFIX . '01';
+			foreach ( array_keys( self::slugs() ) as $slug ) {
+				if ( current_user_can( 'edit_' . $slug . 's' ) ) {
+					$this->menu_machine = $slug;
+					break;
+				}
+			}
+		}
+		return $this->menu_machine;
+	}
+
+	/** Slug menu cha = trang danh sách của máy menu_machine(). */
+	private function parent_slug() {
+		return 'edit.php?post_type=' . $this->menu_machine();
 	}
 
 	private static function term_page( $slug ) {
@@ -283,8 +307,8 @@ final class Machines {
 	}
 
 	public function admin_menu() {
-		$parent = self::parent_slug();
-		add_menu_page( 'MÁY', 'MÁY', 'edit_' . self::PREFIX . '01s', $parent, '', 'dashicons-desktop', 3 );
+		$parent = $this->parent_slug();
+		add_menu_page( 'MÁY', 'MÁY', 'edit_' . $this->menu_machine() . 's', $parent, '', 'dashicons-desktop', 3 );
 
 		foreach ( self::slugs() as $slug => $name ) {
 			$cap = 'edit_' . $slug . 's';
@@ -307,7 +331,7 @@ final class Machines {
 
 	/** Hook parent_file: mở menu "MÁY" khi đang ở trang của 1 máy. */
 	public function admin_parent_file( $parent_file ) {
-		return $this->current_admin_slug() ? self::parent_slug() : $parent_file;
+		return $this->current_admin_slug() ? $this->parent_slug() : $parent_file;
 	}
 
 	/** Hook submenu_file: tô đậm đúng menu con (danh sách / nhóm) của máy đang xem. */
