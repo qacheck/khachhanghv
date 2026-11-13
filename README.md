@@ -166,6 +166,12 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.7.1 – Sửa quyền trang danh sách MÁY trong admin
+- Tài khoản chỉ có quyền 1 máy khác Máy 01 (vd `edit_may11s`) bị báo "không có quyền" ở `edit.php?post_type=may11`
+  dù sửa từng bài được: menu cha "MÁY" cố định quyền `edit_may01s`, WordPress đổi slug menu cha sang menu con của
+  người dùng nhưng giữ quyền đó, rồi `user_can_access_admin_page()` kiểm tra quyền menu cha. Nay menu cha lấy theo
+  máy đầu tiên người dùng có quyền (`Machines::menu_machine()`), cả slug lẫn quyền.
+
 ### 4.7.0 – Nút nội dung áp dụng 1–5 cho mọi module
 - Mọi module có nút "ÁP DỤNG" có thêm 5 nút **"1".."5"** giống Tiktok (81 module: 34 module thẻ + 47 module View/nhóm,
   trừ Đăng bài giữ 3 nút riêng; nhóm ảnh mconstruction/media/mexterior không có "ÁP DỤNG" nên không gắn). Xem mục
