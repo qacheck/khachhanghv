@@ -50,7 +50,8 @@ modules/
   _card/                       View, JS, CSS dùng chung cho mọi Card_Module
   _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug, in inline)
   _shared/families/<nhóm>/     Lớp + view dùng chung cho nhóm module chép y nhau (chỉ khác slug):
-                               dconstruction (dconstruction, dientuong, mande, structure, transandn),
+                               dconstruction (dconstruction, dientuong, mande, structure, transandn,
+                               isoarchitecture, isointerior),
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
                                design (design, expert)
@@ -165,6 +166,15 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.8.0 – Module ISO Kiến trúc, ISO Nội thất; đổi nhãn Quay → Tài liệu, 24K → Đồ rời
+- Thêm 2 module **ISO Kiến trúc** (`isoarchitecture`) và **ISO Nội thất** (`isointerior`), cấu trúc giống Kết cấu (`structure`),
+  thuộc nhóm `dconstruction`: post type `<slug>`, taxonomy `<slug>_cat`, quyền `read_<slug>s`/`edit_<slug>s`,
+  option admin `<slug>_*`, menu header "ISO KIẾN TRÚC"/"ISO NỘI THẤT" (menu con theo chủ đầu tư như Kết cấu),
+  template trang "ISO Kiến trúc"/"ISO Nội thất".
+- Đổi nhãn hiển thị (slug, post type, taxonomy, quyền, khóa option, template file giữ nguyên):
+  `filming` "Quay" → **"Tài liệu"**, `ts24k` "24K" → **"Đồ rời"** (nhãn post type/taxonomy trong admin, tên page template,
+  tên mục trong cài đặt "Sắp xếp menu"). Tiêu đề trang (hiện trên menu header) đổi tay trong admin.
 
 ### 4.7.2 – MÁY: cột "Phân nhóm" và tiêu đề ảnh trong danh sách admin
 - Danh sách bài của MÁY 01..18 (`edit.php?post_type=mayNN`): thêm cột **"Phân nhóm"** (taxonomy `mayNN_cat`,
