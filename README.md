@@ -166,6 +166,12 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.7.2 – MÁY: cột "Phân nhóm" và tiêu đề ảnh trong danh sách admin
+- Danh sách bài của MÁY 01..18 (`edit.php?post_type=mayNN`): thêm cột **"Phân nhóm"** (taxonomy `mayNN_cat`,
+  `show_admin_column`, bấm tên nhóm để lọc) giữa "Tiêu đề" và "Thời gian".
+- Cột **"Ảnh"**: bài không có ảnh đại diện thì hiện "Tiêu đề ảnh thumbnail" (`_thumbnail_title`) như thẻ ngoài front-end.
+- Code: `Machines::post_columns()`, `Machines::post_column_value()`; CSS `assets/css/admin-machine.css`.
+
 ### 4.7.1 – Sửa quyền trang danh sách MÁY trong admin
 - Tài khoản chỉ có quyền 1 máy khác Máy 01 (vd `edit_may11s`) bị báo "không có quyền" ở `edit.php?post_type=may11`
   dù sửa từng bài được: menu cha "MÁY" cố định quyền `edit_may01s`, WordPress đổi slug menu cha sang menu con của
