@@ -197,6 +197,12 @@ class Admin {
 		require_once THEME_DIR.'/inc/admin/class-admin-structure.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-structure_cat.php';
 
+		require_once THEME_DIR.'/inc/admin/class-admin-isoarchitecture.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-isoarchitecture_cat.php';
+
+		require_once THEME_DIR.'/inc/admin/class-admin-isointerior.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-isointerior_cat.php';
+
 		require_once THEME_DIR.'/inc/admin/class-admin-mande.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-mande_cat.php';
 
