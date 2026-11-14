@@ -2,3 +2,17 @@
 [id^="newmay"][id$="_cat_parent"] {
 	display: none;
 }
+
+/* Danh sách bài: cột "Ảnh" khi không có ảnh hiện "Tiêu đề ảnh thumbnail" (Machines::post_column_value) */
+.column-thumbnail .hv-thumbnail-title {
+	max-width: 320px;
+	box-sizing: border-box;
+	padding: 12px;
+	border: 1px dashed #c3c4c7;
+	background: #f6f7f7;
+	color: #1d2327;
+	font-weight: 600;
+	text-align: center;
+	text-transform: uppercase;
+	line-height: 1.5;
+}

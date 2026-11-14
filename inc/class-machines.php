@@ -119,6 +119,9 @@ final class Machines {
 			}
 
 			foreach ( array_keys( self::slugs() ) as $slug ) {
+				// Danh sách bài: cột "Phân nhóm" + cột "Ảnh" hiện tiêu đề ảnh khi không có ảnh
+				add_filter( 'manage_' . $slug . '_posts_columns', [ $this, 'post_columns' ] );
+				add_action( 'manage_' . $slug . '_posts_custom_column', [ $this, 'post_column_value' ], 10, 2 );
 				add_filter( 'manage_edit-' . $slug . '_cat_columns', [ $this, 'term_columns' ] );
 				add_action( 'created_' . $slug . '_cat', [ $this, 'term_auto_slug' ] );
 			}
@@ -179,7 +182,7 @@ final class Machines {
 					'menu_name'     => 'Nhóm ' . $name,
 				],
 				'show_ui'           => true,
-				'show_admin_column' => false,
+				'show_admin_column' => true, // cột "Phân nhóm" trong danh sách bài (post_columns), link lọc theo nhóm
 				'query_var'         => false,
 				'rewrite'           => false,
 				'capabilities'      => [
@@ -402,6 +405,33 @@ final class Machines {
 		}
 
 		update_post_meta( $post_id, '_thumbnail_title', sanitize_textarea_field( wp_unslash( $_POST['thumbnail_title'] ) ) );
+	}
+
+	/**
+	 * Hook manage_<máy>_posts_columns: đổi nhãn cột phân loại "Nhóm Máy NN" (show_admin_column) thành "Phân nhóm".
+	 * WordPress đặt cột này sau "Tiêu đề", trước "Thời gian"; cột "Ảnh" do Admin::add_custom_columns_header() thêm.
+	 */
+	public function post_columns( $columns ) {
+		foreach ( array_keys( self::slugs() ) as $slug ) {
+			if ( isset( $columns[ 'taxonomy-' . $slug . '_cat' ] ) ) {
+				$columns[ 'taxonomy-' . $slug . '_cat' ] = 'Phân nhóm';
+			}
+		}
+		return $columns;
+	}
+
+	/**
+	 * Hook manage_<máy>_posts_custom_column: cột "Ảnh" không có ảnh thì hiện "Tiêu đề ảnh thumbnail"
+	 * (meta _thumbnail_title, giống thẻ ngoài front-end). Có ảnh thì Admin::custom_columns_value() đã in ảnh.
+	 */
+	public function post_column_value( $column, $post_id ) {
+		if ( 'thumbnail' !== $column || has_post_thumbnail( $post_id ) ) {
+			return;
+		}
+		$title = trim( (string) get_post_meta( $post_id, '_thumbnail_title', true ) );
+		if ( '' !== $title ) {
+			echo '<div class="hv-thumbnail-title">' . nl2br( esc_html( $title ) ) . '</div>';
+		}
 	}
 
 	public function term_columns( $columns ) {
