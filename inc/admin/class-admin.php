@@ -203,6 +203,9 @@ class Admin {
 		require_once THEME_DIR.'/inc/admin/class-admin-isointerior.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-isointerior_cat.php';
 
+		require_once THEME_DIR.'/inc/admin/class-admin-hsxp.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-hsxp_cat.php';
+
 		require_once THEME_DIR.'/inc/admin/class-admin-mande.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-mande_cat.php';
 

@@ -27,6 +27,7 @@ $menus = [
 	'structure'  => 'KẾT CẤU',
 	'isoarchitecture'  => 'ISO KIẾN TRÚC',
 	'isointerior'  => 'ISO NỘI THẤT',
+	'hsxp'  => 'HSXP',
 	'mande'  => 'ME',
 	'contract'  => 'HỢP ĐỒNG',
 	'gzalo'  => 'VĂN PHÒNG',
