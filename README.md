@@ -51,7 +51,7 @@ modules/
   _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug, in inline)
   _shared/families/<nhóm>/     Lớp + view dùng chung cho nhóm module chép y nhau (chỉ khác slug):
                                dconstruction (dconstruction, dientuong, mande, structure, transandn,
-                               isoarchitecture, isointerior),
+                               isoarchitecture, isointerior, hsxp),
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
                                design (design, expert)
@@ -166,6 +166,12 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.9.0 – Module Hồ sơ xin phép (HSXP)
+- Thêm module **Hồ sơ xin phép** (`hsxp`), cấu trúc giống Kết cấu (`structure`), thuộc nhóm `dconstruction`:
+  post type `hsxp`, taxonomy `hsxp_cat`, quyền `read_hsxps`/`edit_hsxps`, option admin `hsxp_*`,
+  menu header theo tiêu đề trang (menu con theo chủ đầu tư như Kết cấu), mục "HSXP" trong cài đặt "Sắp xếp menu",
+  template trang "Hồ sơ xin phép".
 
 ### 4.8.0 – Module ISO Kiến trúc, ISO Nội thất; đổi nhãn Quay → Tài liệu, 24K → Đồ rời
 - Thêm 2 module **ISO Kiến trúc** (`isoarchitecture`) và **ISO Nội thất** (`isointerior`), cấu trúc giống Kết cấu (`structure`),

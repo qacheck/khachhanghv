@@ -988,6 +988,43 @@ class Custom_Types {
 			),
 		]);
 
+		register_post_type('hsxp', [
+			'labels'              => [
+				'name'               => 'Hồ sơ xin phép',
+				'singular_name'      => 'Hồ sơ xin phép',
+				'add_new'            => 'Thêm mới Hồ sơ xin phép',
+				'add_new_item'       => 'Thêm mới Hồ sơ xin phép',
+				'edit_item'          => 'Sửa Hồ sơ xin phép',
+				'new_item'           => 'Hồ sơ xin phép mới',
+				'view_item'          => 'Xem Hồ sơ xin phép',
+				'search_items'       => 'Tìm Hồ sơ xin phép',
+				'not_found'          => 'Không có Hồ sơ xin phép nào',
+				'not_found_in_trash' => 'Không có Hồ sơ xin phép nào trong Thùng rác',
+				'parent_item_colon'  => 'Hồ sơ xin phép cấp trên:',
+				'menu_name'          => 'Hồ sơ xin phép',
+			],
+			'hierarchical'        => false,
+			'public'              => true,
+			'show_ui'             => true,
+			'show_in_menu'        => true,
+			'show_in_admin_bar'   => true,
+			'menu_position'       => 2,
+			'menu_icon'           => 'dashicons-layout',
+			'show_in_nav_menus'   => false,
+			'publicly_queryable'  => false, // ẩn bài viết ở front-end
+			'exclude_from_search' => true, // loại khỏi kết quả tìm kiếm
+			'has_archive'         => false,
+			'query_var'           => true,
+			'can_export'          => true,
+			'rewrite'             => false,
+			'capability_type'     => ['hsxp','hsxps'],
+			'map_meta_cap'     => true,
+			'supports'            => array(
+				'title',
+				'thumbnail',
+			),
+		]);
+
 		register_post_type('mande', [
 			'labels'              => [
 				'name'               => 'ME',
@@ -3667,6 +3704,34 @@ class Custom_Types {
 				'edit_terms'   => 'edit_isointeriors',
 				'delete_terms' => 'edit_isointeriors',
 				'assign_terms' => 'edit_isointeriors',
+			],
+			'public' => false,
+			'show_in_nav_menus' => false,
+			'show_tagcloud' => false,
+		]);
+
+		register_taxonomy('hsxp_cat', 'hsxp', [
+			'hierarchical'      => true,
+			'labels'            => [
+				'name'              => 'Nhóm Hồ sơ xin phép',
+				'singular_name'     => 'Nhóm Hồ sơ xin phép',
+				'search_items'      => 'Tìm Nhóm Hồ sơ xin phép',
+				'all_items'         => 'Tất cả Nhóm Hồ sơ xin phép',
+				'edit_item'         => 'Sửa Nhóm Hồ sơ xin phép',
+				'update_item'       => 'Cập nhật Nhóm Hồ sơ xin phép',
+				'add_new_item'      => 'Thêm Nhóm Hồ sơ xin phép mới',
+				'new_item_name'     => 'Nhóm Hồ sơ xin phép mới',
+				'menu_name'         => 'Nhóm Hồ sơ xin phép',
+			],
+			'show_ui'           => true,
+			'show_admin_column' => true,
+			'query_var'         => false,
+			'rewrite'           => false,
+			'capabilities'      => [
+				'manage_terms' => 'edit_hsxps',
+				'edit_terms'   => 'edit_hsxps',
+				'delete_terms' => 'edit_hsxps',
+				'assign_terms' => 'edit_hsxps',
 			],
 			'public' => false,
 			'show_in_nav_menus' => false,
