@@ -1025,6 +1025,43 @@ class Custom_Types {
 			),
 		]);
 
+		register_post_type('fullarchitecture', [
+			'labels'              => [
+				'name'               => 'Kiến trúc full',
+				'singular_name'      => 'Kiến trúc full',
+				'add_new'            => 'Thêm mới Kiến trúc full',
+				'add_new_item'       => 'Thêm mới Kiến trúc full',
+				'edit_item'          => 'Sửa Kiến trúc full',
+				'new_item'           => 'Kiến trúc full mới',
+				'view_item'          => 'Xem Kiến trúc full',
+				'search_items'       => 'Tìm Kiến trúc full',
+				'not_found'          => 'Không có Kiến trúc full nào',
+				'not_found_in_trash' => 'Không có Kiến trúc full nào trong Thùng rác',
+				'parent_item_colon'  => 'Kiến trúc full cấp trên:',
+				'menu_name'          => 'Kiến trúc full',
+			],
+			'hierarchical'        => false,
+			'public'              => true,
+			'show_ui'             => true,
+			'show_in_menu'        => true,
+			'show_in_admin_bar'   => true,
+			'menu_position'       => 2,
+			'menu_icon'           => 'dashicons-layout',
+			'show_in_nav_menus'   => false,
+			'publicly_queryable'  => false, // ẩn bài viết ở front-end
+			'exclude_from_search' => true, // loại khỏi kết quả tìm kiếm
+			'has_archive'         => false,
+			'query_var'           => true,
+			'can_export'          => true,
+			'rewrite'             => false,
+			'capability_type'     => ['fullarchitecture','fullarchitectures'],
+			'map_meta_cap'     => true,
+			'supports'            => array(
+				'title',
+				'thumbnail',
+			),
+		]);
+
 		register_post_type('mande', [
 			'labels'              => [
 				'name'               => 'ME',
@@ -3732,6 +3769,34 @@ class Custom_Types {
 				'edit_terms'   => 'edit_hsxps',
 				'delete_terms' => 'edit_hsxps',
 				'assign_terms' => 'edit_hsxps',
+			],
+			'public' => false,
+			'show_in_nav_menus' => false,
+			'show_tagcloud' => false,
+		]);
+
+		register_taxonomy('fullarchitecture_cat', 'fullarchitecture', [
+			'hierarchical'      => true,
+			'labels'            => [
+				'name'              => 'Nhóm Kiến trúc full',
+				'singular_name'     => 'Nhóm Kiến trúc full',
+				'search_items'      => 'Tìm Nhóm Kiến trúc full',
+				'all_items'         => 'Tất cả Nhóm Kiến trúc full',
+				'edit_item'         => 'Sửa Nhóm Kiến trúc full',
+				'update_item'       => 'Cập nhật Nhóm Kiến trúc full',
+				'add_new_item'      => 'Thêm Nhóm Kiến trúc full mới',
+				'new_item_name'     => 'Nhóm Kiến trúc full mới',
+				'menu_name'         => 'Nhóm Kiến trúc full',
+			],
+			'show_ui'           => true,
+			'show_admin_column' => true,
+			'query_var'         => false,
+			'rewrite'           => false,
+			'capabilities'      => [
+				'manage_terms' => 'edit_fullarchitectures',
+				'edit_terms'   => 'edit_fullarchitectures',
+				'delete_terms' => 'edit_fullarchitectures',
+				'assign_terms' => 'edit_fullarchitectures',
 			],
 			'public' => false,
 			'show_in_nav_menus' => false,
