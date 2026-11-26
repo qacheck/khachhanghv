@@ -167,6 +167,14 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.9.1 – Ô lọc mục lục cột trái (desktop)
+- Cột "nhảy tới mục" cố định bên trái (`#ancho-fixed`) có ô **Lọc mục...** dính ở đầu cột: lọc `li` của
+  `ul#ancho-list-fixed` không dấu, không phân biệt hoa thường, nhiều từ thì mục phải chứa đủ các từ (không cần đúng thứ tự).
+  Enter = nhảy tới mục đầu tiên đang hiện, Esc = xóa từ khóa; không còn mục nào thì báo "Không có mục phù hợp".
+  Ô tự ẩn khi trang không có mục. Số thứ tự mục giữ nguyên như khi chưa lọc.
+- Ô lọc dropdown mobile (`#ancho-search`) dùng chung hàm `filterAnchoList()` nên cũng lọc được nhiều từ như trên.
+- Code: `Template_Tags::ancho_fixed()`, `assets/js/main.js`, `assets/css/main.css`.
+
 ### 4.9.0 – Module Hồ sơ xin phép (HSXP)
 - Thêm module **Hồ sơ xin phép** (`hsxp`), cấu trúc giống Kết cấu (`structure`), thuộc nhóm `dconstruction`:
   post type `hsxp`, taxonomy `hsxp_cat`, quyền `read_hsxps`/`edit_hsxps`, option admin `hsxp_*`,

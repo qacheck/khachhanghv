@@ -303,6 +303,28 @@ a.toggle-sub-menu:after {
 #ancho-fixed ul li a {
 	border-bottom: rgba(255, 255, 255, .3) 1px solid;
 }
+/* Ô lọc mục lục: dính ở đầu cột khi cuộn danh sách. top âm = bù padding-top 12px của #ancho-fixed để không hở khe. */
+#ancho-search-fixed-wrap {
+	position: sticky;
+	top: -12px;
+	z-index: 1;
+	background: #000;
+	margin-top: -12px;
+	padding-top: 12px;
+}
+#ancho-search-fixed {
+	text-transform: none; /* #ancho-fixed đặt lowercase, chữ gõ vào phải giữ nguyên */
+	background: #1a1a1a;
+	border-color: rgba(255, 255, 255, .3);
+	color: #fff;
+}
+#ancho-search-fixed::placeholder {
+	color: rgba(255, 255, 255, .5);
+}
+#ancho-search-fixed:focus {
+	border-color: var(--bs-warning, #ffc107);
+	box-shadow: none;
+}
 #ancho-fixed ul li a span:last-child::first-letter {
 	text-transform: uppercase;
 }
