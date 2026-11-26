@@ -81,7 +81,12 @@ final class Template_Tags {
 	public static function ancho_fixed() {
 		?>
 		<div id="ancho-fixed" class="d-none d-lg-block position-fixed">
+			<?php /* Ô lọc mục lục: JS ẩn đi khi danh sách rỗng (trang không có .accordion-header). Lọc không dấu, xem main.js. */ ?>
+			<div id="ancho-search-fixed-wrap" class="px-3 pb-2">
+				<input type="search" id="ancho-search-fixed" class="form-control form-control-sm" placeholder="<?php esc_attr_e( 'Lọc mục...', 'khhv' ); ?>" autocomplete="off" aria-controls="ancho-list-fixed" aria-label="<?php esc_attr_e( 'Lọc mục lục', 'khhv' ); ?>">
+			</div>
 			<ul id="ancho-list-fixed" class="list-unstyled m-0 p-0"></ul>
+			<div id="ancho-fixed-empty" class="px-3 py-2 text-white-50 d-none"><?php esc_html_e( 'Không có mục phù hợp', 'khhv' ); ?></div>
 		</div>
 		<?php /* Nút thu/mở cột trái. Đặt ngoài #ancho-fixed vì cột có overflow, nút nằm trong sẽ bị cắt khi cột trượt sang trái. */ ?>
 		<button class="toggle-ancho d-none d-lg-block position-fixed" type="button" aria-controls="ancho-fixed" aria-expanded="true" title="<?php esc_attr_e( 'Thu gọn / mở rộng mục lục', 'khhv' ); ?>">

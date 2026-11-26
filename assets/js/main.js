@@ -379,19 +379,59 @@ jQuery(function($){
 		});
 	}
 
-	$ancho_search.on('keyup change', function(e){
-		let that = $(this),
-			s = removeAccents(that.val());
-		$ancho_list.find('li').filter(function() {
-			let text = removeAccents($(this).text());
-			$(this).toggle(text.indexOf(s) > -1);
+	/*
+	 * Lọc các <li> của 1 danh sách mục lục theo từ khóa, không phân biệt dấu/hoa thường.
+	 * Gõ nhiều từ cách nhau bởi khoảng trắng: mục phải chứa ĐỦ các từ (không cần đúng thứ tự),
+	 * vd "tang 2 bep" khớp "Bếp tầng 2". Trả về số mục còn hiện.
+	 */
+	function filterAnchoList($list, keyword) {
+		let words = removeAccents(keyword).trim().split(/\s+/).filter(Boolean),
+			visible = 0;
+		$list.children('li').each(function() {
+			let $li = $(this),
+				text = $li.data('search');
+			if(text === undefined) {
+				// Cache chuỗi không dấu cho lần gõ sau, tránh normalize lại từng phím.
+				text = removeAccents($li.text());
+				$li.data('search', text);
+			}
+			let match = words.every(function(w){ return text.indexOf(w) > -1; });
+			$li.toggle(match);
+			if(match) visible++;
 		});
+		return visible;
+	}
+
+	$ancho_search.on('keyup change', function(e){
+		filterAnchoList($ancho_list, $(this).val());
 	});
 
 	if($ancho_fixed.length>0) {
 		$('.accordion-header').each(function(index, el){
 			let $el = $(el);
 			$ancho_list_fixed.append('<li><a class="d-flex px-3 py-2" href="javascript:void(0)" data-to="'+($el.attr('id'))+'"><span class="d-block me-1 text-white">'+(index+1)+'.</span><span class="d-block text-white">'+($el.text())+'</span></a></li>');
+		});
+
+		let $ancho_search_fixed = $('#ancho-search-fixed'),
+			$ancho_fixed_empty = $('#ancho-fixed-empty');
+
+		if($ancho_list_fixed.children('li').length === 0) {
+			// Trang không có mục nào thì ô lọc vô nghĩa.
+			$('#ancho-search-fixed-wrap').addClass('d-none');
+		}
+
+		// 'input' bắt cả gõ phím, dán, và nút xóa (x) của input type="search".
+		$ancho_search_fixed.on('input change', function(){
+			let visible = filterAnchoList($ancho_list_fixed, $(this).val());
+			$ancho_fixed_empty.toggleClass('d-none', visible > 0);
+		}).on('keydown', function(e){
+			if(e.key === 'Escape') {
+				$(this).val('').trigger('input');
+			} else if(e.key === 'Enter') {
+				// Enter = nhảy tới mục đầu tiên đang hiện.
+				e.preventDefault();
+				$ancho_list_fixed.children('li:visible').first().find('a').trigger('click');
+			}
 		});
 	}
 
