@@ -51,7 +51,7 @@ modules/
   _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug, in inline)
   _shared/families/<nhóm>/     Lớp + view dùng chung cho nhóm module chép y nhau (chỉ khác slug):
                                dconstruction (dconstruction, dientuong, mande, structure, transandn,
-                               isoarchitecture, isointerior, hsxp),
+                               isoarchitecture, isointerior, hsxp, fullarchitecture),
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
                                design (design, expert)
@@ -166,6 +166,13 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.10.0 – Module Kiến trúc full
+- Thêm module **Kiến trúc full** (`fullarchitecture`), cấu trúc giống Kết cấu (`structure`), thuộc nhóm `dconstruction`:
+  post type `fullarchitecture`, taxonomy `fullarchitecture_cat`, quyền `read_fullarchitectures`/`edit_fullarchitectures`,
+  option admin `fullarchitecture_*`, menu header theo tiêu đề trang (menu con theo chủ đầu tư như Kết cấu),
+  mục "KIẾN TRÚC FULL" trong cài đặt "Sắp xếp menu", template trang "Kiến trúc full".
+  Slug không dùng `architecture` vì đã là module HSKT.
 
 ### 4.9.1 – Ô lọc mục lục cột trái (desktop)
 - Cột "nhảy tới mục" cố định bên trái (`#ancho-fixed`) có ô **Lọc mục...** dính ở đầu cột: lọc `li` của
