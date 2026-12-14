@@ -132,9 +132,10 @@ class Header {
 			$manage_menu_top = $this->manage_menu_top();
 			$manage_menu_middle = $this->manage_menu_middle();
 			$manage_menu_bottom = $this->manage_menu_bottom();
-			$machines_menu = $this->machines_menu(); // dòng MÁY 01..18, luôn ở dưới cùng
-			
-			$manage_menu = $manage_menu_top.$manage_menu_middle.$manage_menu_bottom.$machines_menu;
+			$machines_menu = $this->card_group_menu(Machines::slugs()); // dòng MÁY 01..18
+			$items_menu = $this->card_group_menu(Building_Items::slugs()); // dòng HẠNG MỤC, luôn ở dưới cùng
+
+			$manage_menu = $manage_menu_top.$manage_menu_middle.$manage_menu_bottom.$machines_menu.$items_menu;
 			?>
 			<header id="site-header" class="position-sticky">
 				<nav id="main-nav-2" class="d-none d-lg-block position-relative">
@@ -151,6 +152,11 @@ class Header {
 						<?php if($machines_menu) { ?>
 						<ul class="menu list-unstyled m-0 p-0 d-flex flex-wrap justify-content-center" id="main-menu-4">
 							<?php echo $machines_menu; ?>
+						</ul>
+						<?php } ?>
+						<?php if($items_menu) { ?>
+						<ul class="menu list-unstyled m-0 p-0 d-flex flex-wrap justify-content-center" id="main-menu-5">
+							<?php echo $items_menu; ?>
 						</ul>
 						<?php } ?>
 					</div>
@@ -1527,12 +1533,15 @@ class Header {
 	}
 
 	/**
-	 * Dòng menu MÁY 01..18 (inc/class-machines.php): mỗi máy có trang (template mayNN.php) và người dùng có quyền xem => 1 link.
-	 * Cố định theo thứ tự số máy, không nằm trong cài đặt "Sắp xếp menu".
+	 * Dòng menu của 1 nhóm Card_Group (MÁY 01..18 - inc/class-machines.php, HẠNG MỤC - inc/class-building-items.php):
+	 * mỗi module có trang (template <slug>.php) và người dùng có quyền xem => 1 link.
+	 * Cố định theo thứ tự danh sách của nhóm, không nằm trong cài đặt "Sắp xếp menu".
+	 *
+	 * @param array<string,string> $slugs slug => tên, từ <Nhóm>::slugs()
 	 */
-	private function machines_menu() {
+	private function card_group_menu($slugs) {
 		$menu_html = '';
-		foreach (Machines::slugs() as $slug => $name) {
+		foreach ($slugs as $slug => $name) {
 			if( !(current_user_can('read_'.$slug.'s') || current_user_can('edit_'.$slug.'s')) ) {
 				continue;
 			}
