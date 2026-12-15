@@ -177,6 +177,10 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.10.1 – Menu ngang tự đóng khi chuyển trang
+- Khi bấm một mục trong menu ngang (`#nav-container-2`) để chuyển trang, trang mới tải xong menu ở trạng thái đóng
+  (cờ `hv_close_hmenu` trong `sessionStorage`; cũng xử lý trang khôi phục từ bfcache qua `pageshow`).
+  Bỏ qua nút mở sub menu, link `#`, mở tab mới / Ctrl-Shift-click. Tải lại trang bình thường vẫn mở menu như cũ.
 ### 4.12.0 – Nhóm module HẠNG MỤC (Tủ bếp, Thang bộ, Thang máy, Sofa, Nền nhà, Trần nhà, Diện tường)
 - Thêm 7 module kiểu thẻ giống MÁY 01: **Tủ bếp** (`tubep`), **Thang bộ** (`thangbo`), **Thang máy** (`thangmay`),
   **Sofa** (`sofa`), **Nền nhà** (`nennha`), **Trần nhà** (`trannha`), **Diện tường** (`dtuong`): post type `<slug>`,
