@@ -13,8 +13,8 @@
  * Khác biệt giữa các module khai báo ở khóa 'family' trong module.php (family_arg()), mặc định ở FAMILY_DEFAULTS.
  * Khóa lạ bị báo _doing_it_wrong (HV_Advisory_Family_Module::check_family_keys()).
  *   context        BẮT BUỘC, không có mặc định (thiếu thì ctx() báo _doing_it_wrong). Mục ngữ cảnh mà dữ liệu sửa nhanh được lưu vào term meta của nó:
- *                  global   tên biến toàn cục chứa term đang xem (hotel: current_hotel_project, advisory: current_avproject)
- *                  param    tên tham số REST / data-* / input ẩn (hotel: hotel_project, advisory: avproject)
+ *                  global   tên biến toàn cục chứa term đang xem (hotel: current_hproject, advisory: current_avproject)
+ *                  param    tên tham số REST / data-* / input ẩn (hotel: hproject, advisory: avproject)
  *                  taxonomy taxonomy của mục ngữ cảnh (trùng với param ở cả 2 module)
  *   zalo_groups    true = có thêm "Link nhóm zalo 1..5" (zalo1..zalo5): form sửa nhanh, bảng dữ liệu, khối nút "Zalo 1..5" trên thẻ và trong get-info,
  *                  khóa zalo1..5 trong term meta và trong route update (advisory). false = không có, route update không nhận/không lưu các khóa này (hotel).

@@ -17,10 +17,10 @@ return new HV_Advisory_Family_Module( 'hotel', [
 		'css_template' => 'advisory-family.css',
 		'js_template'  => 'advisory-family.js',
 	],
-	'sub_term_global' => 'current_hotel_project', // mục con hiện trên tiêu đề trang
+	'sub_term_global' => 'current_hproject', // mục con hiện trên tiêu đề trang
 	// Khác biệt trong nhóm, xem HV_Advisory_Family_Module::FAMILY_DEFAULTS.
 	'family'          => [
-		'context'    => [ 'global' => 'current_hotel_project', 'param' => 'hotel_project', 'taxonomy' => 'hotel_project' ], // bắt buộc khai báo
+		'context'    => [ 'global' => 'current_hproject', 'param' => 'hproject', 'taxonomy' => 'hotel_project' ], // bắt buộc khai báo
 		'load_error' => 'inline', // lỗi mở modal sửa nhanh xử lý tại chỗ, không qua HV.showError
 	],
 ] );
