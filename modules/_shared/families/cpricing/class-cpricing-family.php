@@ -105,7 +105,7 @@ class HV_Cpricing_Family_Module extends \HomeViet\Modules\View_Module
 
 		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_item' ] );
 
-		$this->route( 'fetchmore', 'POST', [ $this, 'fetchmore_items' ] );
+		$this->route( 'fetchmore', 'POST', [ $this, 'fetchmore_items' ], [], [ $this, 'check_read_permission' ] );
 
 		$this->route( 'arrange-item', 'POST', [ $this, 'arrange_item' ], [
 			'id' => $this->arg_id(),
