@@ -15,7 +15,7 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 |---|---|
 | `functions.php` | Nạp `vendor/autoload.php` và khởi tạo `HomeViet\Theme` |
 | `inc/class-theme.php` | Nạp các module; tạo role `manager` khi kích hoạt theme |
-| `inc/class-authentication.php` | Bắt buộc đăng nhập toàn site, cho qua REST/AJAX/Cron, chặn index |
+| `inc/class-authentication.php` | Bắt buộc đăng nhập toàn site và REST API, cho qua AJAX/Cron, chặn index |
 | `inc/class-custom-types.php` | Đăng ký ~64 CPT + taxonomy (mỗi CPT có `capability_type` riêng, `map_meta_cap => true`) |
 | `inc/class-header.php` | Menu quản lý ở header, dựng theo option `menu_top/middle/bottom` |
 | `inc/class-api.php` | REST `theme-api/v1/*` dùng chung: phân quyền user, Google Drive, đếm media |
@@ -176,6 +176,12 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.12.1 – Sửa tải file ở ABI, REST API yêu cầu đăng nhập
+- ABI: tải file lên giữ nguyên dữ liệu sửa nhanh đã có. Code: `HV_Abi_Module::chunk_upload()`.
+- REST API yêu cầu đăng nhập giống frontend (cookie + nonce hoặc Application Password). Namespace cần gọi khi chưa
+  đăng nhập khai báo ở `Authentication::public_rest_namespaces()` hoặc filter `hv_public_rest_namespaces`.
+  Code: `Authentication::require_login_for_rest()`.
 
 ### 4.10.1 – Menu ngang tự đóng khi chuyển trang
 - Khi bấm một mục trong menu ngang (`#nav-container-2`) để chuyển trang, trang mới tải xong menu ở trạng thái đóng

@@ -769,7 +769,7 @@ class HV_Abi_Module extends \HomeViet\Modules\View_Module
 			}
 
 			if(!($attach_id instanceof \WP_Error)) {
-
+				$data = $this->get_data($abi_type);
 				$abi_data = $this->item_data_from_data($abi, $data);
 
 				if($abi_data['file_id']) wp_delete_attachment($abi_data['file_id'], true);

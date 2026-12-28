@@ -9,13 +9,16 @@ class Authentication {
 		/**
 		 * HỆ THỐNG BẢO MẬT NỘI BỘ (INTERNAL TOOL SECURITY)
 		 * 1. Bắt buộc đăng nhập để xem nội dung.
-		 * 2. Mở cổng cho REST API (Application Passwords).
+		 * 2. REST API: xác thực bằng cookie + nonce hoặc Application Passwords, chưa đăng nhập thì chặn.
 		 * 3. Cho phép WP-Cron và AJAX hoạt động ngầm.
 		 * 4. Chống Index từ Bot tìm kiếm.
 		 * 5. Chuyển hướng trang Login về Home nếu đã đăng nhập.
 		 */
 
 		add_action( 'wp_loaded', [$this, 'secure_internal_system'], 10 );
+
+		// Priority 5: chạy trước rest_handle_options_request (10)
+		add_filter( 'rest_pre_dispatch', [$this, 'require_login_for_rest'], 5, 3 );
 
 		add_action( 'do_feed', [$this, 'disable_feed'], 1 );
 		add_action( 'do_feed_rdf', [$this, 'disable_feed'], 1 );
@@ -52,7 +55,7 @@ class Authentication {
 
 		// NHẬN DIỆN REST API SỚM (Trước khi REST_REQUEST được định nghĩa)
 		if ( $this->is_rest_request() ) {
-			return; // Cho phép đi tiếp để WP tự xử lý Auth qua Application Passwords
+			return; // WP tự xử lý Auth (cookie + nonce, Application Passwords), sau đó require_login_for_rest() bắt buộc đăng nhập
 		}
 
 		// --- CHỐNG BOT VÀ BẢO MẬT DỮ LIỆU ---
@@ -106,7 +109,7 @@ class Authentication {
 	 *
 	 * Trường hợp ?rest_route=... (permalink kiểu plain) cũng được cho qua: WordPress
 	 * sẽ chuyển thẳng sang REST server ở hook parse_request rồi exit, không render template,
-	 * nên quyền truy cập do permission_callback của từng route quyết định.
+	 * nên quyền truy cập do require_login_for_rest() và permission_callback của từng route quyết định.
 	 */
 	private function is_rest_request() {
 		if ( isset( $_GET['rest_route'] ) ) {
@@ -118,6 +121,47 @@ class Authentication {
 		$rest_base    = trailingslashit( $home_path ) . trim( rest_get_url_prefix(), '/' ) . '/';
 
 		return strpos( $request_path, $rest_base ) === 0;
+	}
+
+	/**
+	 * Bắt buộc đăng nhập cho REST API, giống frontend. Mặc định chặn mọi route khi chưa đăng nhập
+	 * (cookie + nonce hoặc Application Password), chỉ cho qua các namespace trong public_rest_namespaces()
+	 * vì chúng tự kiểm tra quyền.
+	 *
+	 * Dùng rest_pre_dispatch vì lúc này WordPress đã xác thực xong và đã áp method override.
+	 */
+	public function require_login_for_rest( $result, $server, $request ) {
+		// Lời gọi nội bộ rest_do_request() (vd trong WP-Cron) không phải request từ bên ngoài
+		if ( ! defined( 'REST_REQUEST' ) || ! REST_REQUEST ) {
+			return $result;
+		}
+
+		// OPTIONS (CORS preflight) không gửi kèm thông tin đăng nhập và chỉ trả mô tả route
+		if ( is_user_logged_in() || 'OPTIONS' === $request->get_method() ) {
+			return $result;
+		}
+
+		foreach ( $this->public_rest_namespaces() as $namespace ) {
+			if ( strpos( $request->get_route(), '/' . trim( $namespace, '/' ) . '/' ) === 0 ) {
+				return $result;
+			}
+		}
+
+		return new \WP_Error( 'rest_forbidden', 'Bạn phải đăng nhập trước.', [ 'status' => 401 ] );
+	}
+
+	/**
+	 * Namespace REST được gọi khi chưa đăng nhập. Chỉ thêm namespace mà mọi route đều tự kiểm tra quyền.
+	 * Thêm từ ngoài theme bằng filter 'hv_public_rest_namespaces'.
+	 */
+	private function public_rest_namespaces() {
+		return (array) apply_filters( 'hv_public_rest_namespaces', [
+			'theme-api',                   // API của theme, mỗi route có permission_callback
+			'nextend-social-login/v1',     // đăng nhập bằng mạng xã hội
+			'wordfence/v1',                // Wordfence Central, tự xác thực
+			'wordfence-login-security/v1', // đăng nhập 2 lớp
+			'filebird/public/v1',          // FileBird, tự xác thực bằng khóa API
+		] );
 	}
 
 	public function nonce_life() {
