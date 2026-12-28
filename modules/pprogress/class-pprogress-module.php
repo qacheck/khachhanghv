@@ -1,6 +1,9 @@
 <?php
 /**
  * Module "pprogress" (chuyển từ shortcode Unyson [pprogress]). Khai báo trong modules/pprogress/module.php.
+ * Lớp dùng chung cho module cùng kiểu: "xuonggo" (modules/xuonggo/module.php) dùng lại lớp này, view và JS.
+ * Mọi tên theo slug (post type, tham số REST, term meta, id/class HTML) lấy từ $this->slug; ngữ cảnh khách hàng
+ * (taxonomy ppcustomer, tham số ppcustomer) dùng chung giữa các module. Với slug "pprogress" mọi giá trị y như cũ.
  * Hook, nạp view/asset, in modal: xem inc/modules/class-view-module.php
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -40,36 +43,78 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 		'location' => '',
 	];
 
+	/**
+	 * View và JS luôn nằm ở modules/pprogress/ dù slug là gì (module cùng kiểu như xuonggo chỉ có module.php).
+	 */
+	protected function view_file() {
+		return __DIR__ . '/views/view.php';
+	}
+
+	/**
+	 * CSS: theo 'css_template' như View_Module. JS: pprogress nạp file như cũ; module khác (slug khác) dùng chung
+	 * file static/js/scripts.js, thay "pprogress" bằng slug (URL REST, class, id, data-*) rồi in inline.
+	 */
+	protected function enqueue_assets() {
+		parent::enqueue_assets();
+
+		$file = __DIR__ . '/static/js/scripts.js';
+		if ( 'pprogress' === $this->slug || ! file_exists( $file ) ) {
+			return;
+		}
+
+		$a      = array_merge( [
+			'version'     => null,
+			'js_version'  => null,
+			'script_deps' => [ 'jquery', 'jquery-ui-sortable' ],
+		], (array) $this->arg( 'assets', [] ) );
+		$handle = 'fw-shortcode-' . $this->slug;
+
+		wp_register_script( $handle, false, $a['script_deps'], null !== $a['js_version'] ? $a['js_version'] : $a['version'], true );
+		wp_enqueue_script( $handle );
+		// Mọi chuỗi 'pprogress' trong scripts.js đều bị thay bằng slug; thêm chuỗi dùng chung (vd ppcustomer) thì đừng chứa 'pprogress'.
+		$js = str_replace( 'pprogress', $this->slug, file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		wp_add_inline_script( $handle, str_replace( '</', '<\\/', $js ) );
+	}
 
 	public function rest_api_init() {
 		$this->route( 'data', WP_REST_Server::READABLE, [ $this, 'fetch_pprogress_data' ], [ 'id' => $this->arg_id() ] );
 
-		$this->route( 'attachment-delete', WP_REST_Server::DELETABLE, [ $this, 'attachment_delete' ], [ 'attachment' => $this->arg_id() ] );
+		$this->route( 'attachment-delete', WP_REST_Server::DELETABLE, [ $this, 'attachment_delete' ], [
+			'ppcustomer' => $this->arg_id(),
+			$this->post_type() => $this->arg_id(),
+			'attachment' => $this->arg_id(),
+		] );
 
 		$this->route( 'edit-form', WP_REST_Server::READABLE, [ $this, 'get_edit_form' ], [
 			'ppcustomer' => $this->arg_id(),
-			'pprogress' => $this->arg_id(),
+			$this->post_type() => $this->arg_id(),
 		] );
 
 		$this->route( 'get-info', WP_REST_Server::READABLE, [ $this, 'get_info' ], [
 			'ppcustomer' => $this->arg_id(),
-			'pprogress' => $this->arg_id(),
+			$this->post_type() => $this->arg_id(),
 		] );
 
-		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_pprogress' ] );
+		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_pprogress' ], [
+			'ppcustomer' => $this->arg_id(),
+			$this->post_type() => $this->arg_id(),
+		] );
 
 		$this->route( 'check-uploaded-chunks', WP_REST_Server::READABLE, [ $this, 'check_uploaded_chunks' ] );
 
-		$this->route( 'chunk-upload', WP_REST_Server::CREATABLE, [ $this, 'chunk_upload' ] );
+		$this->route( 'chunk-upload', WP_REST_Server::CREATABLE, [ $this, 'chunk_upload' ], [
+			'ppcustomer' => $this->arg_id(),
+			$this->post_type() => $this->arg_id(),
+		] );
 
 		$this->route( 'toggle-hide', WP_REST_Server::CREATABLE, [ $this, 'pprogress_toggle_hide' ], [
 			'ppcustomer' => $this->arg_id(),
-			'pprogress' => $this->arg_id(),
+			$this->post_type() => $this->arg_id(),
 		] );
 
 		$this->route( 'toggle', WP_REST_Server::CREATABLE, [ $this, 'pprogress_toggle' ], [
 			'ppcustomer' => $this->arg_id(),
-			'pprogress' => $this->arg_id(),
+			$this->post_type() => $this->arg_id(),
 		] );
 
 		$this->route( 'sort', WP_REST_Server::CREATABLE, [ $this, 'sort' ], [ 'ids' => $this->arg_ids() ] );
@@ -82,11 +127,11 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 	}
 
 	public function pprogress_toggle( \WP_REST_Request $request ) {
-		return $this->rest_toggle_term_list( $request, 'pprogress_removed', [ 'param' => 'ppcustomer', 'taxonomy' => 'ppcustomer', 'error' => 'rest_ppcustomer_not_found' ] );
+		return $this->rest_toggle_term_list( $request, $this->slug . '_removed', [ 'param' => 'ppcustomer', 'taxonomy' => 'ppcustomer', 'error' => 'rest_ppcustomer_not_found' ] );
 	}
 
 	public function pprogress_toggle_hide( \WP_REST_Request $request ) {
-		return $this->rest_toggle_term_list( $request, 'pprogress_show', [ 'param' => 'ppcustomer', 'taxonomy' => 'ppcustomer', 'error' => 'rest_ppcustomer_not_found' ] );
+		return $this->rest_toggle_term_list( $request, $this->slug . '_show', [ 'param' => 'ppcustomer', 'taxonomy' => 'ppcustomer', 'error' => 'rest_ppcustomer_not_found' ] );
 	}
 
 	public function chunk_upload(\WP_REST_Request $request) {
@@ -99,7 +144,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 		];
 
 		$ppcustomer = $request->has_param('ppcustomer')?absint($request->get_param('ppcustomer')):0;
-		$pprogress = $request->has_param('pprogress')?absint($request->get_param('pprogress')):0;
+		$pprogress = $request->has_param($this->post_type())?absint($request->get_param($this->post_type())):0;
 
 		$ppcustomer_term = get_term_by( 'term_id', $ppcustomer, 'ppcustomer' );
 		$pprogress_post = get_post($pprogress);
@@ -108,61 +153,25 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_ppcustomer_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$pprogress_post || $pprogress_post->post_type !== 'pprogress') {
-			return $this->error( 'rest_pprogress_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$pprogress_post || $pprogress_post->post_type !== $this->post_type()) {
+			return $this->error( 'rest_' . $this->post_type() . '_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$uploadId = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('uploadId'));
-		$chunkIndex = intval($request->get_param('chunkIndex'));
-		$totalChunks = intval($request->get_param('totalChunks'));
-		$fileName = sanitize_file_name($request->get_param('fileName'));
-		// BẢO MẬT: kiểm tra đuôi file TRƯỚC khi ghép. File ghép nằm trong uploads/combine/ (public),
-		// nếu nhận cả .php thì có thể bị thực thi. wp_check_filetype dùng danh sách MIME WordPress cho phép.
-		$hv_filetype = wp_check_filetype( $fileName );
-		if ( empty( $hv_filetype['ext'] ) ) {
-			return $this->error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', 415 );
+		$chunk = $this->receive_chunk($request);
+		if (is_wp_error($chunk)) {
+			return $chunk;
 		}
 
-		$target = CHUNK_TEMP_DIR.$uploadId.'.part'.$chunkIndex;
-		@move_uploaded_file($request->get_file_params()['file']['tmp_name'], $target);
-
-		// Ghép nếu là chunk cuối
-		if ($chunkIndex + 1 == $totalChunks) {
-			$final_path = COMBINE_DIR.$fileName;
-			$out = fopen($final_path, 'wb');
-			for ($i = 0; $i < $totalChunks; $i++) {
-				$chunk_path = CHUNK_TEMP_DIR.$uploadId.'.part'.$i;
-				fwrite($out, file_get_contents($chunk_path));
-				unlink($chunk_path);
-			}
-			fclose($out);
-
-			// ĐĂNG KÝ FILE VÀO MEDIA LIBRARY
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-
-			$filetype = wp_check_filetype($fileName, null);
-
-			$file = [
-				'name'     => $fileName, // ex: wp-header-logo.png
-				'type'     => $filetype['type'],
-				'tmp_name' => $final_path,
-				'error'    => 0,
-				'size'     => filesize( $final_path ),
-			];
-
-			// Move the temporary file into the uploads directory.
-			$attach_id = media_handle_sideload( $file, 0 );
-			if ( is_wp_error( $attach_id ) && isset( $final_path ) && file_exists( $final_path ) ) {
-				@unlink( $final_path ); // không để file rác/nguy hiểm nằm lại trong combine/
-			}
+		// Mảnh cuối: receive_chunk đã ghép và đưa tệp vào Media Library
+		if ($chunk !== null) {
+			$fileName = $chunk['file_name'];
+			$attach_id = $chunk['attach_id'];
 
 			if(!($attach_id instanceof \WP_Error)) {
 				$data = $this->get_data($ppcustomer);
 				$pprogress_data = $this->item_data_from_data($pprogress, $data);
 
-				if($pprogress_data['file_id']) wp_delete_attachment($pprogress_data['file_id'], true);
+				if($pprogress_data['file_id']) $this->maybe_delete_attachment($pprogress_data['file_id']);
 
 				$pprogress_data['file_id'] = $attach_id;
 
@@ -186,7 +195,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 
 	public function update_pprogress(\WP_REST_Request $request) {
 		$ppcustomer = $request->get_param('ppcustomer');
-		$pprogress = $request->get_param('pprogress');
+		$pprogress = $request->get_param($this->post_type());
 
 		$ppcustomer_term = get_term_by( 'term_id', $ppcustomer, 'ppcustomer' );
 		$pprogress_post = get_post($pprogress);
@@ -195,40 +204,40 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_ppcustomer_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$pprogress_post || $pprogress_post->post_type !== 'pprogress') {
-			return $this->error( 'rest_pprogress_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$pprogress_post || $pprogress_post->post_type !== $this->post_type()) {
+			return $this->error( 'rest_' . $this->post_type() . '_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$pprogress_content = $request->has_param('pprogress_content')?wp_kses_post($request->get_param('pprogress_content')):'';
-		$pprogress_phone = $request->has_param('pprogress_phone')?sanitize_text_field($request->get_param('pprogress_phone')):'';
-		$pprogress_zalo = $request->has_param('pprogress_zalo')?sanitize_text_field($request->get_param('pprogress_zalo')):'';
-		$pprogress_pconnect = $request->has_param('pprogress_pconnect')?sanitize_text_field($request->get_param('pprogress_pconnect')):'';
-		$pprogress_estimate = $request->has_param('pprogress_estimate')?sanitize_url($request->get_param('pprogress_estimate')):'';
-		$pprogress_progress = $request->has_param('pprogress_progress')?sanitize_url($request->get_param('pprogress_progress')):'';
-		$pprogress_media_link = $request->has_param('pprogress_media_link')?sanitize_url($request->get_param('pprogress_media_link')):'';
-		$pprogress_file_id = $request->has_param('pprogress_file_id')?absint($request->get_param('pprogress_file_id')):'';
+		$pprogress_content = $request->has_param($this->slug.'_content')?wp_kses_post($request->get_param($this->slug.'_content')):'';
+		$pprogress_phone = $request->has_param($this->slug.'_phone')?sanitize_text_field($request->get_param($this->slug.'_phone')):'';
+		$pprogress_zalo = $request->has_param($this->slug.'_zalo')?sanitize_text_field($request->get_param($this->slug.'_zalo')):'';
+		$pprogress_pconnect = $request->has_param($this->slug.'_pconnect')?sanitize_text_field($request->get_param($this->slug.'_pconnect')):'';
+		$pprogress_estimate = $request->has_param($this->slug.'_estimate')?sanitize_url($request->get_param($this->slug.'_estimate')):'';
+		$pprogress_progress = $request->has_param($this->slug.'_progress')?sanitize_url($request->get_param($this->slug.'_progress')):'';
+		$pprogress_media_link = $request->has_param($this->slug.'_media_link')?sanitize_url($request->get_param($this->slug.'_media_link')):'';
+		$pprogress_file_id = $request->has_param($this->slug.'_file_id')?absint($request->get_param($this->slug.'_file_id')):'';
 		
-		$pprogress_proc1_label = $request->has_param('pprogress_proc1_label')?sanitize_text_field($request->get_param('pprogress_proc1_label')):'';
-		$pprogress_proc1 = $request->has_param('pprogress_proc1')?sanitize_text_field($request->get_param('pprogress_proc1')):'';
-		$pprogress_proc2_label = $request->has_param('pprogress_proc2_label')?sanitize_text_field($request->get_param('pprogress_proc2_label')):'';
-		$pprogress_proc2 = $request->has_param('pprogress_proc2')?sanitize_text_field($request->get_param('pprogress_proc2')):'';
-		$pprogress_proc3_label = $request->has_param('pprogress_proc3_label')?sanitize_text_field($request->get_param('pprogress_proc3_label')):'';
-		$pprogress_proc3 = $request->has_param('pprogress_proc3')?sanitize_text_field($request->get_param('pprogress_proc3')):'';
-		$pprogress_proc4_label = $request->has_param('pprogress_proc4_label')?sanitize_text_field($request->get_param('pprogress_proc4_label')):'';
-		$pprogress_proc4 = $request->has_param('pprogress_proc4')?sanitize_text_field($request->get_param('pprogress_proc4')):'';
+		$pprogress_proc1_label = $request->has_param($this->slug.'_proc1_label')?sanitize_text_field($request->get_param($this->slug.'_proc1_label')):'';
+		$pprogress_proc1 = $request->has_param($this->slug.'_proc1')?sanitize_text_field($request->get_param($this->slug.'_proc1')):'';
+		$pprogress_proc2_label = $request->has_param($this->slug.'_proc2_label')?sanitize_text_field($request->get_param($this->slug.'_proc2_label')):'';
+		$pprogress_proc2 = $request->has_param($this->slug.'_proc2')?sanitize_text_field($request->get_param($this->slug.'_proc2')):'';
+		$pprogress_proc3_label = $request->has_param($this->slug.'_proc3_label')?sanitize_text_field($request->get_param($this->slug.'_proc3_label')):'';
+		$pprogress_proc3 = $request->has_param($this->slug.'_proc3')?sanitize_text_field($request->get_param($this->slug.'_proc3')):'';
+		$pprogress_proc4_label = $request->has_param($this->slug.'_proc4_label')?sanitize_text_field($request->get_param($this->slug.'_proc4_label')):'';
+		$pprogress_proc4 = $request->has_param($this->slug.'_proc4')?sanitize_text_field($request->get_param($this->slug.'_proc4')):'';
 
-		$pprogress_link1 = $request->has_param('pprogress_link1')?sanitize_text_field($request->get_param('pprogress_link1')):'';
-		$pprogress_link2 = $request->has_param('pprogress_link2')?sanitize_text_field($request->get_param('pprogress_link2')):'';
-		$pprogress_link3 = $request->has_param('pprogress_link3')?sanitize_text_field($request->get_param('pprogress_link3')):'';
-		$pprogress_link4 = $request->has_param('pprogress_link4')?sanitize_text_field($request->get_param('pprogress_link4')):'';
-		$pprogress_link5 = $request->has_param('pprogress_link5')?sanitize_text_field($request->get_param('pprogress_link5')):'';
-		$pprogress_link6 = $request->has_param('pprogress_link6')?sanitize_text_field($request->get_param('pprogress_link6')):'';
-		$pprogress_link7 = $request->has_param('pprogress_link7')?sanitize_text_field($request->get_param('pprogress_link7')):'';
-		$pprogress_link8 = $request->has_param('pprogress_link8')?sanitize_text_field($request->get_param('pprogress_link8')):'';
-		$pprogress_link9 = $request->has_param('pprogress_link9')?sanitize_text_field($request->get_param('pprogress_link9')):'';
-		$pprogress_link10 = $request->has_param('pprogress_link10')?sanitize_text_field($request->get_param('pprogress_link10')):'';
+		$pprogress_link1 = $request->has_param($this->slug.'_link1')?sanitize_text_field($request->get_param($this->slug.'_link1')):'';
+		$pprogress_link2 = $request->has_param($this->slug.'_link2')?sanitize_text_field($request->get_param($this->slug.'_link2')):'';
+		$pprogress_link3 = $request->has_param($this->slug.'_link3')?sanitize_text_field($request->get_param($this->slug.'_link3')):'';
+		$pprogress_link4 = $request->has_param($this->slug.'_link4')?sanitize_text_field($request->get_param($this->slug.'_link4')):'';
+		$pprogress_link5 = $request->has_param($this->slug.'_link5')?sanitize_text_field($request->get_param($this->slug.'_link5')):'';
+		$pprogress_link6 = $request->has_param($this->slug.'_link6')?sanitize_text_field($request->get_param($this->slug.'_link6')):'';
+		$pprogress_link7 = $request->has_param($this->slug.'_link7')?sanitize_text_field($request->get_param($this->slug.'_link7')):'';
+		$pprogress_link8 = $request->has_param($this->slug.'_link8')?sanitize_text_field($request->get_param($this->slug.'_link8')):'';
+		$pprogress_link9 = $request->has_param($this->slug.'_link9')?sanitize_text_field($request->get_param($this->slug.'_link9')):'';
+		$pprogress_link10 = $request->has_param($this->slug.'_link10')?sanitize_text_field($request->get_param($this->slug.'_link10')):'';
 
-		$pprogress_images = $request->has_param('pprogress_images')?$request->get_param('pprogress_images'):'';
+		$pprogress_images = $request->has_param($this->slug.'_images')?$request->get_param($this->slug.'_images'):'';
 		if(!empty($pprogress_images)) $pprogress_images = array_map('absint', $pprogress_images);
 			
 		$data = $this->get_data($ppcustomer);
@@ -264,8 +273,11 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 			'images' => $pprogress_images,
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_pprogress_data = $this->guard_item_attachments($new_pprogress_data, $pprogress_data, ['file_id'], ['images']);
+
 		if($new_pprogress_data['file_id']=='' || $new_pprogress_data['file_id']==0) {
-			if(isset($pprogress_data['file_id']) && $pprogress_data['file_id']) wp_delete_attachment($pprogress_data['file_id'], true);
+			if(isset($pprogress_data['file_id']) && $pprogress_data['file_id']) $this->maybe_delete_attachment($pprogress_data['file_id']);
 		}
 
 		$data[$pprogress] = $new_pprogress_data;
@@ -278,9 +290,10 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 	}
 
 	public function get_info(\WP_REST_Request $request) {
+		$slug = esc_attr($this->slug); // tiền tố id/class/tên trường HTML
 
 		$ppcustomer = $request->get_param('ppcustomer');
-		$pprogress = $request->get_param('pprogress');
+		$pprogress = $request->get_param($this->post_type());
 
 		$ppcustomer_term = get_term_by( 'term_id', $ppcustomer, 'ppcustomer' );
 		$pprogress_post = get_post($pprogress);
@@ -289,8 +302,8 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_ppcustomer_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$pprogress_post || $pprogress_post->post_type !== 'pprogress') {
-			return $this->error( 'rest_pprogress_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$pprogress_post || $pprogress_post->post_type !== $this->post_type()) {
+			return $this->error( 'rest_' . $this->post_type() . '_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$response = [
@@ -350,7 +363,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 
 		ob_start();
 		?>
-		<div class="pprogress-title pt-3 mb-1 fs-5 text-green text-uppercase">
+		<div class="<?=$slug?>-title pt-3 mb-1 fs-5 text-green text-uppercase">
 			<?php echo esc_html(get_the_title( $pprogress )); ?>
 		</div>
 		<?php
@@ -358,7 +371,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 		if($default['phone']) {
 			$phone_number_2 = sanitize_phone_number($default['phone']);
 			?>
-			<div class="pprogress-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
+			<div class="<?=$slug?>-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
 				<span class="text-yellow fw-bold"><?php echo esc_html($default['phone']); ?></span>
 				<?php
 				if($phone_number_2!='') {
@@ -375,7 +388,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 		if($pprogress_data['phone']) {
 			$phone_number_2 = sanitize_phone_number($pprogress_data['phone']);
 			?>
-			<div class="pprogress-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
+			<div class="<?=$slug?>-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
 				<span class="text-red fw-bold"><?php echo esc_html($pprogress_data['phone']); ?></span>
 				<?php
 				if($phone_number_2!='') {
@@ -392,7 +405,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 		if($default['pconnect']) {
 			$phone_number_2 = sanitize_phone_number($default['pconnect']);
 			?>
-			<div class="pprogress-pconnect mb-1 d-flex justify-content-center align-items-center flex-wrap">
+			<div class="<?=$slug?>-pconnect mb-1 d-flex justify-content-center align-items-center flex-wrap">
 				<span class="text-yellow fw-bold"><?php echo esc_html($default['pconnect']); ?></span>
 				<?php
 				if($phone_number_2!='') {
@@ -408,7 +421,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 		if($pprogress_data['pconnect']) {
 			$phone_number_2 = sanitize_phone_number($pprogress_data['pconnect']);
 			?>
-			<div class="pprogress-pconnect mb-1 d-flex justify-content-center align-items-center flex-wrap">
+			<div class="<?=$slug?>-pconnect mb-1 d-flex justify-content-center align-items-center flex-wrap">
 				<span class="text-red fw-bold"><?php echo esc_html($pprogress_data['pconnect']); ?></span>
 				<?php
 				if($phone_number_2!='') {
@@ -422,7 +435,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 		}
 
 		?>
-		<div class="pprogress-estimate d-flex justify-content-center align-items-center flex-wrap">
+		<div class="<?=$slug?>-estimate d-flex justify-content-center align-items-center flex-wrap">
 			<?php if($pprogress_data['estimate']) { ?>
 			<a href="<?=esc_url($pprogress_data['estimate'])?>" class="btn btn-sm btn-danger m-1" target="_blank">Chi tiết</a>
 			<?php } ?>
@@ -433,7 +446,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 			<a href="<?=esc_url($default['location'])?>" class="btn btn-sm btn-primary m-1" target="_blank">Định vị</a>
 			<?php } ?>
 		</div>
-		<div class="d-flex flex-wrap justify-content-center pprogress-links">
+		<div class="d-flex flex-wrap justify-content-center <?=$slug?>-links">
 			<?php
 			if($pprogress_data['link1']!='') {
 				?>
@@ -494,9 +507,10 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 	}
 
 	public function get_edit_form(\WP_REST_Request $request) {
+		$slug = esc_attr($this->slug); // tiền tố id/class/tên trường HTML
 
 		$ppcustomer = $request->get_param('ppcustomer');
-		$pprogress = $request->get_param('pprogress');
+		$pprogress = $request->get_param($this->post_type());
 
 		$ppcustomer_term = get_term_by( 'term_id', $ppcustomer, 'ppcustomer' );
 		$pprogress_post = get_post($pprogress);
@@ -505,8 +519,8 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_ppcustomer_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$pprogress_post || $pprogress_post->post_type !== 'pprogress') {
-			return $this->error( 'rest_pprogress_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$pprogress_post || $pprogress_post->post_type !== $this->post_type()) {
+			return $this->error( 'rest_' . $this->post_type() . '_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$pprogress_data = $this->get_pprogress_data($pprogress, $ppcustomer);
@@ -515,9 +529,9 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 
 		ob_start();
 		?>
-		<form id="frm-edit-pprogress" method="POST" action="" enctype="multipart/form-data">
-			<input type="hidden" id="ppcustomer" name="ppcustomer" value="<?=$ppcustomer?>">
-			<input type="hidden" id="pprogress" name="pprogress" value="<?=$pprogress?>">
+		<form id="frm-edit-<?=$slug?>" method="POST" action="" enctype="multipart/form-data">
+			<input type="hidden" id="ppcustomer" name="ppcustomer" value="<?=absint($ppcustomer)?>">
+			<input type="hidden" id="<?=$slug?>" name="<?=$slug?>" value="<?=absint($pprogress)?>">
 			<div class="row">
 				<div class="col-lg-7">
 					<div class="h-100">
@@ -536,9 +550,9 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 									'fontsize_formats' => "8px 10px 12px 14px 16px 18px 20px 22px 24px 26px 28px 30px 32px 34px 36px 38px 40px 48px"
 								]
 							];
-							wp_editor( $pprogress_data['content'], 'pprogress_content', $settings);
+							wp_editor( $pprogress_data['content'], $this->slug.'_content', $settings);
 							?>
-							<input type="hidden" id="pprogress_content_settings" value="<?=esc_attr(json_encode($settings))?>">
+							<input type="hidden" id="<?=$slug?>_content_settings" value="<?=esc_attr(json_encode($settings))?>">
 						</div>
 					</div>
 				</div>
@@ -546,84 +560,84 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 					<div class="h-100">
 						<div class="mb-3 sticky-top">
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($pprogress_data['proc1_label']!='')?esc_html($pprogress_data['proc1_label']):''; ?>" name="pprogress_proc1_label" id="pprogress_proc1_label" placeholder="Ghi chú ngày 1">
-								<input class="form-control" type="date" value="<?php echo ($pprogress_data['proc1']!='')?esc_html(date('Y-m-d', strtotime($pprogress_data['proc1']))):''; ?>" name="pprogress_proc1" id="pprogress_proc1">
+								<input class="form-control mb-2" type="text" value="<?php echo ($pprogress_data['proc1_label']!='')?esc_html($pprogress_data['proc1_label']):''; ?>" name="<?=$slug?>_proc1_label" id="<?=$slug?>_proc1_label" placeholder="Ghi chú ngày 1">
+								<input class="form-control" type="date" value="<?php echo ($pprogress_data['proc1']!='')?esc_html(date('Y-m-d', strtotime($pprogress_data['proc1']))):''; ?>" name="<?=$slug?>_proc1" id="<?=$slug?>_proc1">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($pprogress_data['proc2_label']!='')?esc_html($pprogress_data['proc2_label']):''; ?>" name="pprogress_proc2_label" id="pprogress_proc2_label" placeholder="Ghi chú ngày 2">
-								<input class="form-control" type="date" value="<?php echo ($pprogress_data['proc2']!='')?esc_html(date('Y-m-d', strtotime($pprogress_data['proc2']))):''; ?>" name="pprogress_proc2" id="pprogress_proc2">
+								<input class="form-control mb-2" type="text" value="<?php echo ($pprogress_data['proc2_label']!='')?esc_html($pprogress_data['proc2_label']):''; ?>" name="<?=$slug?>_proc2_label" id="<?=$slug?>_proc2_label" placeholder="Ghi chú ngày 2">
+								<input class="form-control" type="date" value="<?php echo ($pprogress_data['proc2']!='')?esc_html(date('Y-m-d', strtotime($pprogress_data['proc2']))):''; ?>" name="<?=$slug?>_proc2" id="<?=$slug?>_proc2">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($pprogress_data['proc3_label']!='')?esc_html($pprogress_data['proc3_label']):''; ?>" name="pprogress_proc3_label" id="pprogress_proc3_label" placeholder="Ghi chú ngày 3">
-								<input class="form-control" type="date" value="<?php echo ($pprogress_data['proc3']!='')?esc_html(date('Y-m-d', strtotime($pprogress_data['proc3']))):''; ?>" name="pprogress_proc3" id="pprogress_proc3">
+								<input class="form-control mb-2" type="text" value="<?php echo ($pprogress_data['proc3_label']!='')?esc_html($pprogress_data['proc3_label']):''; ?>" name="<?=$slug?>_proc3_label" id="<?=$slug?>_proc3_label" placeholder="Ghi chú ngày 3">
+								<input class="form-control" type="date" value="<?php echo ($pprogress_data['proc3']!='')?esc_html(date('Y-m-d', strtotime($pprogress_data['proc3']))):''; ?>" name="<?=$slug?>_proc3" id="<?=$slug?>_proc3">
 							</div>
 							<div class="mb-3">
-								<input class="form-control mb-2" type="text" value="<?php echo ($pprogress_data['proc4_label']!='')?esc_html($pprogress_data['proc4_label']):''; ?>" name="pprogress_proc4_label" id="pprogress_proc4_label" placeholder="Ghi chú ngày 4">
-								<input class="form-control" type="date" value="<?php echo ($pprogress_data['proc4']!='')?esc_html(date('Y-m-d', strtotime($pprogress_data['proc4']))):''; ?>" name="pprogress_proc4" id="pprogress_proc4">
+								<input class="form-control mb-2" type="text" value="<?php echo ($pprogress_data['proc4_label']!='')?esc_html($pprogress_data['proc4_label']):''; ?>" name="<?=$slug?>_proc4_label" id="<?=$slug?>_proc4_label" placeholder="Ghi chú ngày 4">
+								<input class="form-control" type="date" value="<?php echo ($pprogress_data['proc4']!='')?esc_html(date('Y-m-d', strtotime($pprogress_data['proc4']))):''; ?>" name="<?=$slug?>_proc4" id="<?=$slug?>_proc4">
 							</div>
 							<div class="mb-3">
 								Tên - Số điện thoại
-								<input type="text" id="pprogress_phone" name="pprogress_phone" class="form-control" value="<?php echo esc_attr($pprogress_data['phone']); ?>">
+								<input type="text" id="<?=$slug?>_phone" name="<?=$slug?>_phone" class="form-control" value="<?php echo esc_attr($pprogress_data['phone']); ?>">
 							</div>
 							<div class="mb-3">
 								Người kết nối
-								<input type="text" id="pprogress_pconnect" name="pprogress_pconnect" class="form-control" value="<?php echo esc_attr($pprogress_data['pconnect']); ?>">
+								<input type="text" id="<?=$slug?>_pconnect" name="<?=$slug?>_pconnect" class="form-control" value="<?php echo esc_attr($pprogress_data['pconnect']); ?>">
 							</div>
 							<div class="mb-3">
 								Link nhóm zalo
-								<input type="text" id="pprogress_zalo" name="pprogress_zalo" class="form-control" value="<?php echo esc_attr($pprogress_data['zalo']); ?>">
+								<input type="text" id="<?=$slug?>_zalo" name="<?=$slug?>_zalo" class="form-control" value="<?php echo esc_attr($pprogress_data['zalo']); ?>">
 							</div>
 							<!-- <div class="mb-3">
 								Link media
-								<input type="text" id="pprogress_media_link" name="pprogress_media_link" class="form-control" value="<?php echo esc_attr($pprogress_data['media_link']); ?>">
+								<input type="text" id="<?=$slug?>_media_link" name="<?=$slug?>_media_link" class="form-control" value="<?php echo esc_attr($pprogress_data['media_link']); ?>">
 							</div> -->
 							<div class="mb-3">
 								Link dữ liệu
-								<input type="text" id="pprogress_estimate" name="pprogress_estimate" class="form-control" value="<?php echo esc_attr($pprogress_data['estimate']); ?>">
+								<input type="text" id="<?=$slug?>_estimate" name="<?=$slug?>_estimate" class="form-control" value="<?php echo esc_attr($pprogress_data['estimate']); ?>">
 							</div>
 							<div class="mb-3">
 								Link tiến độ
-								<input type="text" id="pprogress_progress" name="pprogress_progress" class="form-control" value="<?php echo esc_attr($pprogress_data['progress']); ?>">
+								<input type="text" id="<?=$slug?>_progress" name="<?=$slug?>_progress" class="form-control" value="<?php echo esc_attr($pprogress_data['progress']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 1
-								<input type="text" id="pprogress_link1" name="pprogress_link1" class="form-control" value="<?php echo esc_attr($pprogress_data['link1']); ?>">
+								<input type="text" id="<?=$slug?>_link1" name="<?=$slug?>_link1" class="form-control" value="<?php echo esc_attr($pprogress_data['link1']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 2
-								<input type="text" id="pprogress_link2" name="pprogress_link2" class="form-control" value="<?php echo esc_attr($pprogress_data['link2']); ?>">
+								<input type="text" id="<?=$slug?>_link2" name="<?=$slug?>_link2" class="form-control" value="<?php echo esc_attr($pprogress_data['link2']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 3
-								<input type="text" id="pprogress_link3" name="pprogress_link3" class="form-control" value="<?php echo esc_attr($pprogress_data['link3']); ?>">
+								<input type="text" id="<?=$slug?>_link3" name="<?=$slug?>_link3" class="form-control" value="<?php echo esc_attr($pprogress_data['link3']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 4
-								<input type="text" id="pprogress_link4" name="pprogress_link4" class="form-control" value="<?php echo esc_attr($pprogress_data['link4']); ?>">
+								<input type="text" id="<?=$slug?>_link4" name="<?=$slug?>_link4" class="form-control" value="<?php echo esc_attr($pprogress_data['link4']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 5
-								<input type="text" id="pprogress_link5" name="pprogress_link5" class="form-control" value="<?php echo esc_attr($pprogress_data['link5']); ?>">
+								<input type="text" id="<?=$slug?>_link5" name="<?=$slug?>_link5" class="form-control" value="<?php echo esc_attr($pprogress_data['link5']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 6
-								<input type="text" id="pprogress_link6" name="pprogress_link6" class="form-control" value="<?php echo esc_attr($pprogress_data['link6']); ?>">
+								<input type="text" id="<?=$slug?>_link6" name="<?=$slug?>_link6" class="form-control" value="<?php echo esc_attr($pprogress_data['link6']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 7
-								<input type="text" id="pprogress_link7" name="pprogress_link7" class="form-control" value="<?php echo esc_attr($pprogress_data['link7']); ?>">
+								<input type="text" id="<?=$slug?>_link7" name="<?=$slug?>_link7" class="form-control" value="<?php echo esc_attr($pprogress_data['link7']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 8
-								<input type="text" id="pprogress_link8" name="pprogress_link8" class="form-control" value="<?php echo esc_attr($pprogress_data['link8']); ?>">
+								<input type="text" id="<?=$slug?>_link8" name="<?=$slug?>_link8" class="form-control" value="<?php echo esc_attr($pprogress_data['link8']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 9
-								<input type="text" id="pprogress_link9" name="pprogress_link9" class="form-control" value="<?php echo esc_attr($pprogress_data['link9']); ?>">
+								<input type="text" id="<?=$slug?>_link9" name="<?=$slug?>_link9" class="form-control" value="<?php echo esc_attr($pprogress_data['link9']); ?>">
 							</div>
 							<div class="mb-3">
 								Link 10
-								<input type="text" id="pprogress_link10" name="pprogress_link10" class="form-control" value="<?php echo esc_attr($pprogress_data['link10']); ?>">
+								<input type="text" id="<?=$slug?>_link10" name="<?=$slug?>_link10" class="form-control" value="<?php echo esc_attr($pprogress_data['link10']); ?>">
 							</div>
 						</div>
 					</div>
@@ -637,7 +651,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 							foreach ($pprogress_data['images'] as $attachment_id) {
 								?>
 								<div class="upload_image border m-1 position-relative">
-									<input type="hidden" class="upload_image_input" data-name="pprogress_images[]" name="pprogress_images[]" value="<?=absint($attachment_id)?>">
+									<input type="hidden" class="upload_image_input" data-name="<?=$slug?>_images[]" name="<?=$slug?>_images[]" value="<?=absint($attachment_id)?>">
 									<div class="upload_image_preview">
 									<?php echo wp_get_attachment_image( $attachment_id, 'thumbnail' ); ?>
 									</div>
@@ -649,7 +663,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 						?>
 						</div>
 						<div class="upload_image border m-1 position-relative upload_image_template d-none">
-							<input type="hidden" class="upload_image_input" data-name="pprogress_images[]" value="">
+							<input type="hidden" class="upload_image_input" data-name="<?=$slug?>_images[]" value="">
 							<div class="upload_image_preview"></div>
 							<a href="#" class="upload_image_remove text-red position-absolute top-0 end-0"><span class="dashicons dashicons-dismiss"></span></a>
 						</div>
@@ -661,7 +675,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 					<div class="row row-cols-2 g-0 p-2 border rounded-2">
 						<div class="col">
 							<div id="attachment-uploaded">
-								<input type="hidden" id="pprogress_file_id" name="pprogress_file_id" value="<?=esc_attr($pprogress_data['file_id'])?>">
+								<input type="hidden" id="<?=$slug?>_file_id" name="<?=$slug?>_file_id" value="<?=esc_attr($pprogress_data['file_id'])?>">
 								<div class="input-group input-group-sm">
 									<div class="form-control text-truncate">
 										<?php
@@ -670,7 +684,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 										}
 										?>	
 									</div>
-									<button class="btn btn-sm btn-warning" id="pprogress_remove_file" type="button" <?php disabled( '', $file_url, true ); ?>>Xóa file</button>
+									<button class="btn btn-sm btn-warning" id="<?=$slug?>_remove_file" type="button" <?php disabled( '', $file_url, true ); ?>>Xóa file</button>
 								</div>
 								
 							</div>
@@ -683,21 +697,21 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 								<button type="button" class="abort btn btn-sm btn-danger ms-2">Hủy</button>
 							</div>
 						</div>
-						<label class="col d-block ps-5" for="pprogress_file">
+						<label class="col d-block ps-5" for="<?=$slug?>_file">
 							<div class="input-group input-group-sm">
 								<div class="form-control text-nowrap text-truncate">Chọn file cần tải lên</div>
 								<span class="btn btn-primary">Bấm tải lên</span>
 							</div>
 							<div style="width: 0;height: 0;overflow: hidden;">
-								<input type="file" id="pprogress_file" name="pprogress_file" class="form-control">
+								<input type="file" id="<?=$slug?>_file" name="<?=$slug?>_file" class="form-control">
 							</div>
 						</label>
 					</div>
 				</div>
 			</div>
-			<div id="edit-pprogress-response" class="text-center"></div>
+			<div id="edit-<?=$slug?>-response" class="text-center"></div>
 			<div class="mb-3">
-				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-pprogress-submit">Lưu lại</button>
+				<button type="submit" class="btn btn-lg btn-danger text-uppercase fw-bold text-yellow text-nowrap d-block w-100" id="edit-<?=$slug?>-submit">Lưu lại</button>
 			</div>
 			
 		</form>
@@ -712,7 +726,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 	public function attachment_delete(\WP_REST_Request $request) {
 		$option = $request->has_param('option')?sanitize_key($request->get_param('option')):'';
 		$ppcustomer = $request->has_param('ppcustomer')?absint($request->get_param('ppcustomer')):0;
-		$pprogress = $request->has_param('pprogress')?absint($request->get_param('pprogress')):0;
+		$pprogress = $request->has_param($this->post_type())?absint($request->get_param($this->post_type())):0;
 		$attachment_id = $request->has_param('attachment')?absint($request->get_param('attachment')):0;
 
 		if (!in_array($option, ['images', 'file_id'])) {
@@ -726,18 +740,23 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_ppcustomer_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		if (!$pprogress_post || $pprogress_post->post_type !== 'pprogress') {
-			return $this->error( 'rest_pprogress_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$pprogress_post || $pprogress_post->post_type !== $this->post_type()) {
+			return $this->error( 'rest_' . $this->post_type() . '_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		if (!$attachment_id) {
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
-
 		$data = $this->get_data($ppcustomer);
 		$pprogress_data = $this->item_data_from_data($pprogress, $data);
+
+		// Chỉ xóa tệp đang thuộc đúng phần tử này, tránh xóa nhầm tệp bất kỳ trong Media
+		if (!$this->attachment_in_item($attachment_id, $pprogress_data, $option)) {
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		if($option=='file_id') {
 			$pprogress_data[$option] = '';
 		}elseif($option=='images') {
@@ -756,16 +775,17 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 	}
 
 	public function fetch_pprogress_data(\WP_REST_Request $request) {
+		$slug = esc_attr($this->slug); // tiền tố id/class/tên trường HTML
 		$id = ($request->has_param('id'))?absint($request->get_param('id')):0;
 
 		if (!$id) {
-			return $this->error( 'rest_pprogress_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
+			return $this->error( 'rest_' . $this->post_type() . '_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$pprogress = get_post($id);
 
-		if (!$pprogress || $pprogress->post_type !== 'pprogress') {
-			return $this->error( 'rest_pprogress_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		if (!$pprogress || $pprogress->post_type !== $this->post_type()) {
+			return $this->error( 'rest_' . $this->post_type() . '_not_found', 'Thành phần không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
 		$ppcustomers = get_terms([
@@ -776,7 +796,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 		$has_data = false;
 		
 		ob_start();
-		echo '<table class="pprogress-data table table-striped table-hover table-bordered">';
+		echo '<table class="' . $slug . '-data table table-striped table-hover table-bordered">';
 		foreach ($ppcustomers as $ppcustomer) {
 			$pprogress_data = $this->get_pprogress_data($id, $ppcustomer->term_id);
 
@@ -892,7 +912,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 						<td>
 							<div class="attachment-wrap attachment-wrap-<?=$attachment_id?>">
 								<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-								<button type="button" data-ppcustomer="<?=$ppcustomer->term_id?>" data-option="images" data-pprogress="<?=$id?>" data-attachment="<?=$attachment_id?>" data-basename="<?=esc_attr($basename)?>" class="pprogress-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+								<button type="button" data-ppcustomer="<?=$ppcustomer->term_id?>" data-option="images" data-<?=$slug?>="<?=$id?>" data-attachment="<?=$attachment_id?>" data-basename="<?=esc_attr($basename)?>" class="<?=$slug?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 							</div>
 						</td>
 					</tr>
@@ -910,7 +930,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 						?>
 						<div class="attachment-wrap attachment-wrap-<?=esc_attr($pprogress_data['file_id'])?>">
 							<a href="<?=esc_url($attachment_url)?>" target="_blank"><?=esc_html($basename)?></a>
-							<button type="button" data-ppcustomer="<?=$ppcustomer->term_id?>" data-option="file_id" data-pprogress="<?=$id?>" data-attachment="<?=$pprogress_data['file_id']?>" data-basename="<?=esc_attr($basename)?>" class="pprogress-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
+							<button type="button" data-ppcustomer="<?=$ppcustomer->term_id?>" data-option="file_id" data-<?=$slug?>="<?=$id?>" data-attachment="<?=$pprogress_data['file_id']?>" data-basename="<?=esc_attr($basename)?>" class="<?=$slug?>-attachment-delete btn btn-sm btn-link text-red">Xóa</button>
 						</div>
 						<?php
 					}
@@ -949,13 +969,13 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 	}
 
 	public function get_data($ppcustomer) {
-		$data = get_term_meta($ppcustomer, 'pprogress', true);
+		$data = get_term_meta($ppcustomer, $this->slug, true);
 		if(!is_array($data)) $data = [];
 		return $data;
 	}
 
 	public function set_data($ppcustomer, $data) {
-		return update_term_meta( $ppcustomer, 'pprogress', $data );
+		return update_term_meta( $ppcustomer, $this->slug, $data );
 	}
 
 	public function get_pprogress_data($pprogress, $ppcustomer) {
@@ -964,8 +984,8 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 	}
 
 	public function edit_modal() {
-		$this->modal( 'edit-pprogress', [ 'static' => true ] );
-		$this->modal( 'pprogress-data', [ 'body' => 'Đang tải...' ] );
+		$this->modal( 'edit-' . $this->slug, [ 'static' => true ] );
+		$this->modal( $this->slug . '-data', [ 'body' => 'Đang tải...' ] );
 	}
 
 }

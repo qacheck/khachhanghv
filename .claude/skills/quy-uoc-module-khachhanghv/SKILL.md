@@ -19,8 +19,9 @@ description: Quy ước module của theme WordPress khachhanghv (cấu trúc, k
 | `modules/_shared/css`, `modules/_shared/js` | CSS/JS mẫu, chuỗi `__SLUG__` được thay bằng slug |
 | `inc/modules/class-custom-links.php`, `class-applied-contents.php` | Link tùy ý và nút "1".."5" gắn bằng hook cho mọi module, module mới tự có |
 | `inc/class-custom-types.php` | Đăng ký mọi post type + taxonomy |
-| `inc/class-header.php` | Menu header, mỗi mục là hàm `<slug>_menu()` |
-| `inc/admin/` | Màn hình admin từng post type/taxonomy |
+| `inc/class-header.php` | Menu header: `Header::menu_html()` dựng mọi mục từ bảng `Type_Catalog::MENUS` + `CONTEXTS` (không còn hàm `<slug>_menu()`) |
+| `inc/admin/` | Post type dùng lớp chung `Admin_Post_Types` (bảng `Type_Catalog::POST_TYPES`), taxonomy dùng `Admin_Taxonomies`; file riêng chỉ cho code riêng (khóa `extra`) |
+| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES` (mỗi taxonomy 1 dòng: kind, nhãn cột, CSS) cho admin taxonomy; `POST_TYPES` (mỗi post type 1 dòng: CSS, meta box gỡ, cột, lọc nhóm, sắp xếp, code riêng `extra`; do `Admin_Post_Types` lo, kể cả ô "Tiêu đề ảnh thumbnail"); `MENUS` (mỗi mục menu header 1 dòng: nhãn, ngữ cảnh `ctx`; quyền xem luôn là `read_<slug>s`/`edit_<slug>s`; thứ tự = thứ tự Sắp xếp menu) và `CONTEXTS` (17 taxonomy ngữ cảnh: biến toàn cục, tham số URL) |
 | `framework-customizations/theme/options/` | Option Unyson: `posts/<slug>.php`, `menu-settings.php` |
 | `inc/class-machines.php` + `modules/may/` | MÁY 01..18 sinh bằng vòng lặp, thêm máy = tăng `Machines::COUNT` |
 | `inc/class-migrations.php` | Migration một lần, option `hv_db_version` |
@@ -48,9 +49,9 @@ Với slug `abc` (chữ thường, không dấu, không gạch; kiểm tra chưa
 | Quyền | `read_abcs`, `edit_abcs` (cấp qua giao diện phân quyền, role `manager`) |
 | Option admin | khóa `abc_*` trong `framework-customizations/theme/options/posts/abc.php` (box khóa `abc`, tiêu đề "Thông mặc định") |
 | Page template | `abc.php` (ảo, tên hiển thị = `title` trong `module.php`) |
-| Menu header | hàm `abc_menu()` trong `Header`, mục `'abc' => 'TÊN IN HOA'` trong `menu-settings.php` |
-| Admin | `inc/admin/class-admin-abc.php` (lớp `Admin_Abc`), `class-admin-abc_cat.php` |
-| CSS admin | `assets/css/admin-abc.css`, `assets/css/manage-abc_cat.css` |
+| Menu header | 1 dòng `'abc' => [ 'label' => 'TÊN IN HOA' ]` trong `Type_Catalog::MENUS` (menu-settings.php tự lấy nhãn từ đó; không còn hàm `abc_menu()`) |
+| Admin | post type `abc` khai báo 1 dòng trong `Type_Catalog::POST_TYPES`, taxonomy `abc_cat` 1 dòng trong `Type_Catalog::TAXONOMIES` (không còn `class-admin-abc.php`); chỉ code riêng thật mới có file `inc/admin/class-admin-<tên>.php` |
+| CSS admin | `assets/css/admin-abc.css` (khi dòng bảng có `'css' => true`), `assets/css/manage-abc_cat.css` |
 | REST | `theme-api/v1/abc/*`, khai báo bằng `$this->route()` |
 | Meta trạng thái | `_abc_removed`, `_abc_hide` |
 
@@ -60,9 +61,10 @@ Muốn đổi tên hiển thị thì chỉ đổi nhãn (xem changelog 4.8.0: Qu
 ## 4. Bảo mật WordPress (bắt buộc với code mới)
 - REST: luôn qua `$this->route()` (mặc định `permission_callback` = `Module::check_permission()`: `manage_options` hoặc `cap_edit`).
   Tham số dùng `arg_id()`/`arg_ids()` hoặc có `validate_callback` + `sanitize_callback`.
-- Lưu từ form admin: nonce + `current_user_can('edit_<slug>', $post_id)`. Mẫu cũ `thumbnail_title` trong `class-admin-<slug>.php`
-  chưa có nonce: code mới thêm nonce, không chép nguyên.
-- Xuất: `esc_html`, `esc_attr`, `esc_url`, `absint`; HTML soạn thảo lọc `wp_kses_post`. SQL: `$wpdb->prepare`.
+- Lưu từ form admin: nonce + `current_user_can('edit_<slug>', $post_id)`. Ô `thumbnail_title` do `Admin_Post_Types` lo
+  (nonce `<slug>_thumbnail_title_nonce`, action `<slug>_thumbnail_title`, hoặc nonce lõi `update-post_<ID>` cho tab cũ); post type mới chỉ cần thêm 1 dòng vào `Type_Catalog::POST_TYPES`.
+- Hàm lưu riêng của module (khóa `extra`, đọc `$_POST['fw_options'][...]`): kiểm nonce bằng `Admin_Post_Types::verify_nonce( $slug, $post_id )` + `current_user_can`, rồi `wp_unslash` + `sanitize_*`; lưu bằng `update_post_meta( ..., wp_slash( $giá_trị ) )` (hàm này tự unslash, đừng unslash 2 lần). AJAX admin: `check_ajax_referer` + `current_user_can`, nonce đưa vào JS bằng `wp_localize_script`.
+- Xuất: `esc_html`, `esc_attr`, `esc_url`, `absint`; nội dung trong `<textarea>` dùng `esc_textarea` (không dùng `esc_attr`); HTML soạn thảo lọc `wp_kses_post`. SQL: `$wpdb->prepare`.
 - File PHP mới bắt đầu bằng `if ( ! defined( 'ABSPATH' ) ) { exit; }` (option Unyson: `if ( ! defined( 'FW' ) ) { die( 'Forbidden' ); }`).
 - Không commit `vendor/`, `private/`, khóa service account.
 

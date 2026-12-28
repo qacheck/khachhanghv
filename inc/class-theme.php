@@ -12,6 +12,7 @@ class Theme {
 		include_once THEME_DIR.'/inc/global-functions.php';
 		include_once THEME_DIR.'/inc/unyson/class-unyson.php';
 		include_once THEME_DIR.'/inc/class-api.php';
+		include_once THEME_DIR.'/inc/class-type-catalog.php'; // Bảng khai báo loại nội dung (admin taxonomy, post type, menu header, Sắp xếp menu)
 		include_once THEME_DIR.'/inc/admin/class-admin.php';
 
 		include_once THEME_DIR.'/inc/class-custom-types.php';
@@ -86,6 +87,8 @@ class Theme {
 
 	public function theme_deactivation() {
 		remove_role( 'manager' );
+		// Gỡ lịch WP-Cron dọn tệp tạm để không còn sự kiện mồ côi khi đổi theme
+		wp_clear_scheduled_hook( 'cleanup_temp_files' );
 	}
 
 	public static function instance() {
