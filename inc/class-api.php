@@ -182,6 +182,30 @@ class API {
 		);
 	}
 
+	/**
+	 * Thu quyền read_xxx / edit_xxx của 1 người dùng. Với edit_xxx thu luôn các quyền đi kèm của content type đó.
+	 * upload_files dùng chung cho mọi module nên chỉ thu khi người dùng không còn quyền sửa module nào khác.
+	 */
+	private static function revoke_cap($user, $cap) {
+		$user->remove_cap($cap);
+
+		if (!preg_match('/^edit_/', $cap)) {
+			return;
+		}
+
+		$content_type = str_replace('edit_', '', $cap);
+		foreach (['publish_', 'delete_', 'delete_published_', 'edit_published_', 'edit_others_'] as $prefix) {
+			$user->remove_cap($prefix.$content_type);
+		}
+
+		foreach ($user->caps as $other => $granted) {
+			if ($granted && preg_match('/^edit_(?!published_|others_)/', $other) && self::is_allowed_cap($other)) {
+				return;
+			}
+		}
+		$user->remove_cap('upload_files');
+	}
+
 	public static function users_can_remove( \WP_REST_Request $request ) {
 		$response = false;
 
@@ -195,16 +219,7 @@ class API {
 		$user = get_user_by('id', $id);
 
 		if($user) {
-			$user->remove_cap($cap);
-			if(preg_match('/^edit_/', $cap)) {
-				$content_type = str_replace('edit_', '',$cap);
-				$user->remove_cap( 'publish_'.$content_type );
-				$user->remove_cap( 'delete_'.$content_type );
-				$user->remove_cap( 'delete_published_'.$content_type );
-				$user->remove_cap( 'edit_published_'.$content_type );
-				$user->remove_cap( 'edit_others_'.$content_type );
-				$user->remove_cap( 'upload_files' );
-			}
+			self::revoke_cap($user, $cap);
 			$response = true;
 		}
 
@@ -228,16 +243,7 @@ class API {
 				if($users) {
 					foreach ($users as $key => $user) {
 						if($user->has_cap($select_cap)) {
-							$user->remove_cap($select_cap);
-							if(preg_match('/^edit_/', $select_cap)) {
-								$content_type = str_replace('edit_', '',$select_cap);
-								$user->remove_cap( 'publish_'.$content_type );
-								$user->remove_cap( 'delete_'.$content_type );
-								$user->remove_cap( 'delete_published_'.$content_type );
-								$user->remove_cap( 'edit_published_'.$content_type );
-								$user->remove_cap( 'edit_others_'.$content_type );
-								$user->remove_cap( 'upload_files' );
-							}
+							self::revoke_cap($user, $select_cap);
 						}
 					}
 				}
