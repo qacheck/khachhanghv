@@ -975,8 +975,8 @@ class HV_Cpricing_Family_Module extends \HomeViet\Modules\View_Module
 		];
 
 		if ( $this->family_arg( 'item_pcpath' ) ) {
-			$item_pcpath = $request->has_param($this->slug.'_pcpath')?sanitize_pcpath(wp_unslash($request->get_param($this->slug.'_pcpath'))):'';
-			$new_item_data = $this->insert_pcpath( $new_item_data, wp_slash($item_pcpath) );
+			$item_pcpath = $request->has_param($this->slug.'_pcpath')?sanitize_pcpath($request->get_param($this->slug.'_pcpath')):'';
+			$new_item_data = $this->insert_pcpath( $new_item_data, $item_pcpath );
 		}
 
 		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
@@ -1498,7 +1498,7 @@ class HV_Cpricing_Family_Module extends \HomeViet\Modules\View_Module
 	}
 
 	public function set_data($client, $data) {
-		return update_term_meta( $client, $this->slug, $data );
+		return update_term_meta( $client, $this->slug, wp_slash( $data ) ); // update_*_meta unslash cả mảng: giữ dấu "\" của PC PATH
 	}
 
 	public function get_item_data($item, $client) {

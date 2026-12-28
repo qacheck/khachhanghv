@@ -30,4 +30,16 @@ $options = array(
 			),
 		),
 	),
-);
+	'posting_pcpath_box' => array(
+		'context' => 'advanced',
+		'title'   => 'Thư mục',
+		'type'    => 'box',
+		'options' => array(
+			'posting_pcpath' => array(
+				'label' => 'Thư mục',
+				'type'  => 'text',
+				'value' => '',
+			),
+		),
+	),
+);
