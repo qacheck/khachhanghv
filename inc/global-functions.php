@@ -58,11 +58,13 @@ function hv_fetchmore_query_args($client_args, $post_type, $taxonomy, $per) {
  * @param bool   $allow_unc Có cho phép đường dẫn mạng UNC hay không.
  * @return string Đường dẫn đã được làm sạch.
  */
-function sanitize_pcpath( $path, $allow_unc = false ) {
+function sanitize_pcpath( $path, $allow_unc = true ) {
 	// 1. Kiểm tra đầu vào
 	if ( ! is_string( $path ) || trim( $path ) === '' ) {
 		return '';
 	}
+
+	$path = trim( $path );
 
 	// 2. Chuyển TẤT CẢ xuyệt ngược (\) thành xuyệt thuận (/) để dễ xử lý
 	$path = str_replace( '\\', '/', $path );

@@ -198,6 +198,7 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 - Lưu ở post meta `_hv_pcpath`; module theo ngữ cảnh lưu ở term meta `_hv_pcpath` dạng `[post_id => đường dẫn]` (cùng cách với link đỏ). Lọc bằng `sanitize_pcpath()`.
 - Đăng bài: trang sửa trong admin thêm ô "Thư mục" (`posting_pcpath`, nút xanh).
 - Sửa lỗi cũ ở Task, Documents, Collaboration: "Thư mục" sửa nhanh bị mất dấu `\` (Task: ngay khi lưu; cả ba: khi lưu mục khác chung bản ghi). Đường dẫn đã hỏng phải nhập lại.
+- Ô "Thư mục" sửa nhanh giữ được đường dẫn ổ mạng LAN `\\máy\thư-mục` (`sanitize_pcpath()` mặc định cho phép UNC; trước đây cắt mất hai dấu `\` đầu). Đường dẫn đã lưu thiếu phải nhập lại.
 - Code: `inc/modules/class-custom-links.php`, `set_data()` của family cpricing và documents.
 
 ### 4.28.0 – Sửa các lỗi vụn và lỗ hổng nhỏ đã ghi nhận (Đợt 4, PR 5)
