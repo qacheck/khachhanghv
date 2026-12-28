@@ -194,6 +194,13 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.29.4 – Menu ngang luôn mở
+- Menu ngang đầu trang (`#nav-container-2`) luôn mở, kể cả sau khi bấm một mục để chuyển trang (bỏ phần tự thu của 4.10.1/4.13.1).
+  Chỉ thu khi người dùng bấm nút thu; lựa chọn đó được nhớ giữa các trang cho tới khi bấm mở lại.
+- Đổi khóa localStorage `hv_hmenu_collapsed` thành `hv_hmenu_closed` và xóa khóa cũ, để máy đang bị nhớ "thu" do bản trước tự ghi
+  cũng mở menu trở lại. Menu điện thoại (offcanvas) không đổi.
+- Code: `assets/js/main.js` (`setHorizontalMenu()`), `inc/class-head.php`.
+
 ### 4.29.3 – Đổi tham số link của menu Khách sạn
 - Link mục con đổi từ `?hotel_project=` thành `?hpj=`, tham số REST của module `hotel` đổi thành `hproject` (cùng cách đặt tên với `apj`/`aproject`).
   Máy chủ hosting chặn (406) mọi link có phần sau dấu `?` bắt đầu bằng "hot", nên mục con, sửa nhanh và xem thông tin của module không dùng được.

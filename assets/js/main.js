@@ -696,11 +696,12 @@ jQuery(function($){
 	});
 
 	// Menu ngang (#nav-container-2): thu/mở và nhớ trạng thái giữa các trang.
-	// Trạng thái lưu ở localStorage (khóa hv_hmenu_collapsed = '1' khi thu); script trong <head>
+	// Luôn mở, chỉ thu khi người dùng bấm nút .toggle-menu; bấm mục menu để chuyển trang không thu menu.
+	// Trạng thái lưu ở localStorage (khóa hv_hmenu_closed = '1' khi thu); script trong <head>
 	// (inc/class-head.php) gắn class hmenu-collapsed lên <html> khi tải trang để không bị nhấp nháy.
 	// Chưa chọn gì (lần đầu vào site) => mở.
 	// animate=false: đổi trạng thái ngay, không hiệu ứng. save=false: chỉ đổi giao diện, không ghi nhớ.
-	const HV_HMENU_KEY = 'hv_hmenu_collapsed';
+	const HV_HMENU_KEY = 'hv_hmenu_closed';
 	function setHorizontalMenu(open, animate, save) {
 		const $navContainer2 = $('#nav-container-2');
 		if(!$navContainer2.length) return;
@@ -735,16 +736,6 @@ jQuery(function($){
 
 	$('.toggle-menu').on('click', function(e){
 		setHorizontalMenu($('#nav-container-2').hasClass('hide-menu'), true);
-	});
-
-	// Bấm một mục menu ngang để chuyển trang => thu menu và nhớ là thu, trang mới tải lên vẫn đóng.
-	// Chỉ tính link thật (bỏ qua nút mở sub menu, link "#", nút sắp xếp, link mở tab mới).
-	$('#nav-container-2').on('click', 'a[href]', function(e){
-		const $a = $(this);
-		const href = $a.attr('href') || '';
-		if($a.hasClass('toggle-sub-menu') || href === '' || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
-		if($a.attr('target') === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || e.which === 2) return;
-		try { localStorage.setItem(HV_HMENU_KEY, '1'); } catch(err) {}
 	});
 
 	// Đồng bộ giao diện với trạng thái đã nhớ (không ghi lại, không hiệu ứng).
