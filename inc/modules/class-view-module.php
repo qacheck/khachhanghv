@@ -603,6 +603,15 @@ abstract class View_Module extends Module {
 			@unlink( $final_path ); // không để file rác/nguy hiểm nằm lại trong combine/
 		}
 
+		// Module gọi sẽ đọc rồi ghi lại dữ liệu ngay sau đây: từ lúc này mới khóa (xem Write_Lock)
+		if ( ! is_wp_error( $attach_id ) ) {
+			$locked = Write_Lock::instance()->acquire( $request );
+			if ( is_wp_error( $locked ) ) {
+				wp_delete_attachment( $attach_id, true ); // tệp vừa tải lên, chưa gắn vào đâu
+				return $locked;
+			}
+		}
+
 		return [ 'attach_id' => $attach_id, 'file_name' => $file_name ];
 	}
 }
