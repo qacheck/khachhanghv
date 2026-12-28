@@ -365,3 +365,20 @@ function has_role($role, $user=null) {
 		return false;
 	}
 }
+
+/** Tên nonce của nút tải tệp đính kèm, riêng cho từng tệp. */
+function hv_attachment_download_action($attachment_id) {
+	return 'hv_download_attachment_' . absint($attachment_id);
+}
+
+/**
+ * Link nút tải tệp đính kèm (admin-ajax force_download_attachment, xem inc/class-ajax.php).
+ * Link gắn nonce của người đang xem nên chỉ người được xem module chứa tệp mới tải được.
+ */
+function hv_attachment_download_url($attachment_id) {
+	return add_query_arg([
+		'action'   => 'force_download_attachment',
+		'id'       => absint($attachment_id),
+		'_wpnonce' => wp_create_nonce(hv_attachment_download_action($attachment_id)),
+	], admin_url('admin-ajax.php'));
+}
