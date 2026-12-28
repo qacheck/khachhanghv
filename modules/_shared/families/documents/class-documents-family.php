@@ -280,7 +280,7 @@ class HV_Documents_Family_Module extends \HomeViet\Modules\View_Module
 			'unit' => $item_unit,
 			'zalo' => $item_zalo,
 			'link' => $item_link,
-			'pcpath' => wp_slash($item_pcpath),
+			'pcpath' => $item_pcpath,
 			'file0' => $item_file0,
 			'file1' => $item_file1,
 			'file2' => $item_file2,
@@ -1175,7 +1175,7 @@ class HV_Documents_Family_Module extends \HomeViet\Modules\View_Module
 	}
 
 	public function set_data($item, $data) {
-		return update_post_meta($item, '_data', $data);
+		return update_post_meta($item, '_data', wp_slash($data)); // update_*_meta unslash cả mảng: giữ dấu "\" của PC PATH
 	}
 
 	public function get_data($item) {
