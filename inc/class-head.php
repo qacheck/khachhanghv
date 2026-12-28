@@ -34,9 +34,11 @@ class Head {
 				}
 			} catch(e) {}
 
-			// Khôi phục trạng thái thu của menu ngang (xem setHorizontalMenu trong main.js).
+			// Menu ngang luôn mở, chỉ thu khi người dùng đã tự bấm nút thu (xem setHorizontalMenu trong main.js).
+			// Xóa khóa cũ hv_hmenu_collapsed: bản trước tự ghi khi bấm mục menu, không phải do người dùng chọn.
 			try {
-				if(localStorage.getItem('hv_hmenu_collapsed') === '1') {
+				localStorage.removeItem('hv_hmenu_collapsed');
+				if(localStorage.getItem('hv_hmenu_closed') === '1') {
 					document.documentElement.classList.add('hmenu-collapsed');
 				}
 			} catch(e) {}
