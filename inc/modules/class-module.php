@@ -220,6 +220,13 @@ abstract class Module {
 		return new \WP_Error( 'rest_cannot_edit', 'Không có quyền!', [ 'status' => 403 ] );
 	}
 
+	/**
+	 * Quyền gọi API chỉ đọc nội dung vốn đã hiện trên trang (vd "Tải thêm"): giống quyền xem trang ở render_page().
+	 */
+	public function check_read_permission( \WP_REST_Request $request ) {
+		return $this->can_read() ? true : $this->check_permission( $request );
+	}
+
 	/** Tham số REST dạng số nguyên dương bắt buộc. */
 	protected function arg_id() {
 		return [

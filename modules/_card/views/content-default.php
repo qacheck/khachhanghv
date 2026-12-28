@@ -13,7 +13,7 @@ if ( '' != $default['content'] ) { // phpcs:ignore Universal.Operators.StrictCom
 
 	if ( $has_voice ) {
 		$content .= '<div class="require-content-voice d-flex">' . wp_audio_shortcode( [ 'src' => $default['content_voice']['url'], 'preload' => 'none', 'class' => 'wp-audio-shortcode', 'style' => 'width: 300px;' ] );
-		$content .= '<a href="' . esc_url( admin_url( 'admin-ajax.php' ) . '?action=force_download_attachment&id=' . absint( $default['content_voice']['attachment_id'] ) ) . '" download class="audio-download d-flex align-items-center px-2 text-white"><span class="dashicons dashicons-download" target="_blank"></span></a></div>';
+		$content .= '<a href="' . esc_url( hv_attachment_download_url( $default['content_voice']['attachment_id'] ) ) . '" download class="audio-download d-flex align-items-center px-2 text-white"><span class="dashicons dashicons-download" target="_blank"></span></a></div>';
 	}
 
 	$content .= '<a class="zalo-copy btn btn-sm btn-primary" href="#">Copy</a></div>';

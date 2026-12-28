@@ -17,6 +17,11 @@ class Ajax {
 		$attachment_id = isset($_GET['id']) ? absint($_GET['id']) : 0;
 		if (!$attachment_id || get_post_type($attachment_id) !== 'attachment') wp_die('ID không hợp lệ');
 
+		// Chỉ tải được qua nút tải do trang module in ra cho chính người dùng này (hv_attachment_download_url)
+		if (!current_user_can('manage_options') && !check_ajax_referer(hv_attachment_download_action($attachment_id), '_wpnonce', false)) {
+			wp_die('Link tải không hợp lệ hoặc đã hết hạn, vui lòng tải lại trang rồi bấm lại.', '', ['response' => 403]);
+		}
+
 		// Lấy URL của file trên DigitalOcean Spaces
 		$file_url = wp_get_attachment_url($attachment_id);
 

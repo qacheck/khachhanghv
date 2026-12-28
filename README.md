@@ -18,6 +18,7 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 | `inc/class-authentication.php` | Bắt buộc đăng nhập toàn site và REST API, cho qua AJAX/Cron, chặn index |
 | `inc/class-custom-types.php` | Đăng ký ~64 CPT + taxonomy (mỗi CPT có `capability_type` riêng, `map_meta_cap => true`) |
 | `inc/class-header.php` | Menu quản lý ở header, dựng theo option `menu_top/middle/bottom`: `Header::menu_html()` sinh mọi mục từ bảng `Type_Catalog::MENUS` + `CONTEXTS` (không còn hàm `<slug>_menu()`), `page_menu_html()` dùng chung với dòng MÁY/HẠNG MỤC |
+| `inc/modules/class-write-lock.php` | Khóa ghi (`GET_LOCK` MySQL) cho REST của mọi module để các lần lưu vào cùng một mảng meta chạy lần lượt. Route ghi mới dùng tham số ngữ cảnh chuẩn (vd `client`) thì tự có |
 | `inc/class-api.php` | REST `theme-api/v1/*` dùng chung: phân quyền user, Google Drive, đếm media |
 | `inc/admin/` | Màn hình admin: post type dùng lớp chung `Admin_Post_Types` (`class-admin-post-types.php`: meta box, cột, CSS, lọc nhóm, sắp xếp, ô "Tiêu đề ảnh thumbnail" có nonce, in bằng `esc_textarea`), taxonomy dùng lớp chung `Admin_Taxonomies` (`class-admin-taxonomies.php`); file riêng chỉ cho code riêng thật: taxonomy `passwords`, `province`, `hotel_project`; post type `class-admin-duplicate-web-fb.php` (3 module Ảnh), `class-admin-recruitment.php`, `class-admin-xuonggo.php` |
 | `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES`: 88 taxonomy admin, mỗi dòng gồm `kind` (`count`/`named`/`plain`/`phone`), nhãn cột, CSS; thêm taxonomy mới = thêm 1 dòng. `Type_Catalog::POST_TYPES`: 73 post type admin, mỗi dòng khai báo `css`, `no_parent_box`, `boxes`, `columns`, `unset_date`, `cat_filter`, `admin_order`, `extra` (xem chú thích trong bảng); thêm post type mới = thêm 1 dòng. `Type_Catalog::MENUS`: 73 mục menu header (thứ tự = thứ tự lựa chọn ở Theme Settings > Sắp xếp menu, `menu-settings.php` lấy nhãn từ đây), mỗi dòng gồm `label`, `ctx` (taxonomy ngữ cảnh: có thì menu có menu con theo term; quyền xem menu luôn là `read_<slug>s`/`edit_<slug>s`); `Type_Catalog::CONTEXTS`: 17 taxonomy ngữ cảnh (biến toàn cục `current_*`, tham số URL, `sortable` cho Chủ đầu tư); thêm menu mới = thêm 1 dòng |
@@ -192,6 +193,16 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.29.2 – Lưu đồng thời, quyền tải tệp, "Tải thêm", thu quyền
+- Nhiều người lưu cùng lúc trong cùng một chủ đầu tư (hoặc phiên bản, dự án...) không còn ghi đè dữ liệu của nhau:
+  REST ghi của mọi module chạy lần lượt theo term ngữ cảnh/bài viết. Chờ quá 15 giây thì báo "Có người khác đang lưu mục này".
+  Hai người sửa cùng một phần tử thì bản lưu sau vẫn thay bản lưu trước.
+- Nút tải tệp trong "Đề bài" dùng link gắn với người đang xem (`hv_attachment_download_url()`). Trang mở quá 12–24 giờ cần tải lại trước khi bấm.
+- Tài khoản "Chỉ xem" dùng được nút "Tải thêm" (nhóm cpricing, module Công việc).
+- Thu quyền sửa một module không còn gỡ quyền tải tệp khi người dùng vẫn còn quyền sửa module khác.
+- Code: `inc/modules/class-write-lock.php`, `View_Module::receive_chunk()`, `Module::check_read_permission()`, `API::revoke_cap()`,
+  `Ajax::ajax_force_download_attachment()`.
 
 ### 4.29.1 – REST API yêu cầu đăng nhập
 - REST API yêu cầu đăng nhập giống frontend (cookie + nonce hoặc Application Password). Namespace cần gọi khi chưa

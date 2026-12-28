@@ -105,7 +105,7 @@ class HV_Cpricing_Family_Module extends \HomeViet\Modules\View_Module
 
 		$this->route( 'update', WP_REST_Server::CREATABLE, [ $this, 'update_item' ] );
 
-		$this->route( 'fetchmore', 'POST', [ $this, 'fetchmore_items' ] );
+		$this->route( 'fetchmore', 'POST', [ $this, 'fetchmore_items' ], [], [ $this, 'check_read_permission' ] );
 
 		$this->route( 'arrange-item', 'POST', [ $this, 'arrange_item' ], [
 			'id' => $this->arg_id(),
@@ -592,7 +592,7 @@ class HV_Cpricing_Family_Module extends \HomeViet\Modules\View_Module
 							if(isset($default_data['content_voice']['attachment_id'])) {
 								$item_content .= '<div class="require-content-voice d-flex">'.wp_audio_shortcode(['src'=>$default_data['content_voice']['url'], 'preload'  => 'none', 'class'=>'wp-audio-shortcode', 'style'=>'width: 300px;']);
 
-								$item_content .= '<a href="'.admin_url("admin-ajax.php").'?action=force_download_attachment&id='.$default_data['content_voice']['attachment_id'].'" download class="audio-download d-flex align-items-center px-2 text-white"><span class="dashicons dashicons-download" target="_blank"></span></a></div>';
+								$item_content .= '<a href="'.esc_url(hv_attachment_download_url($default_data['content_voice']['attachment_id'])).'" download class="audio-download d-flex align-items-center px-2 text-white"><span class="dashicons dashicons-download" target="_blank"></span></a></div>';
 							}
 
 							$item_content .= '<a class="zalo-copy btn btn-sm btn-primary" href="#">Copy</a></div>';

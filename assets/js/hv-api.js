@@ -44,6 +44,8 @@
 			return 'Từ chối truy cập [' + error.code + ']: Bạn không có quyền.';
 		} else if (error.status === 404) {
 			return 'Tham số không tồn tại hoặc đã bị xóa!';
+		} else if (error.code === 'rest_save_busy') {
+			return error.message; // chờ người khác lưu quá lâu (inc/modules/class-write-lock.php)
 		} else if (!error.status) {
 			// Không có mã HTTP: thường là rớt mạng hoặc bị chặn CORS
 			return rawNetwork ? error.message : 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.';
