@@ -194,6 +194,12 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.29.3 – Đổi tham số link của menu Khách sạn
+- Link mục con đổi từ `?hotel_project=` thành `?hpj=`, tham số REST của module `hotel` đổi thành `hproject` (cùng cách đặt tên với `apj`/`aproject`).
+  Máy chủ hosting chặn (406) mọi link có phần sau dấu `?` bắt đầu bằng "hot", nên mục con, sửa nhanh và xem thông tin của module không dùng được.
+- Taxonomy `hotel_project`, post type `hotel`, quyền và dữ liệu giữ nguyên. Không đặt tên tham số link bắt đầu bằng "hot".
+- Code: `Type_Catalog::CONTEXTS`, `inc/class-setup.php`, `Item_Decorator::context_taxonomies()`, `modules/hotel/module.php`.
+
 ### 4.29.2 – Lưu đồng thời, quyền tải tệp, "Tải thêm", thu quyền
 - Nhiều người lưu cùng lúc trong cùng một chủ đầu tư (hoặc phiên bản, dự án...) không còn ghi đè dữ liệu của nhau:
   REST ghi của mọi module chạy lần lượt theo term ngữ cảnh/bài viết. Chờ quá 15 giây thì báo "Có người khác đang lưu mục này".

@@ -88,7 +88,7 @@ class Setup {
 	}
 
 	public function wp_loaded() {
-		global $current_client, $current_employee, $current_investor, $current_version, $current_construct, $current_customer, $current_istyle, $current_estyle, $current_cstyle, $current_ppcustomer, $current_ocontractor, $current_aproject, $current_avproject, $current_iproject, $current_company, $current_abi_type, $current_hotel_project;
+		global $current_client, $current_employee, $current_investor, $current_version, $current_construct, $current_customer, $current_istyle, $current_estyle, $current_cstyle, $current_ppcustomer, $current_ocontractor, $current_aproject, $current_avproject, $current_iproject, $current_company, $current_abi_type, $current_hproject;
 
 		$current_client = isset($_REQUEST['client'])?get_term_by( 'id', absint($_REQUEST['client']), 'passwords' ):null;
 		$current_employee = isset($_REQUEST['em'])?get_term_by( 'id', absint($_REQUEST['em']), 'employee' ):null;
@@ -106,7 +106,7 @@ class Setup {
 		$current_iproject = isset($_REQUEST['ipj'])?get_term_by( 'id', absint($_REQUEST['ipj']), 'interior_project' ):null;
 		$current_company = isset($_REQUEST['com'])?get_term_by( 'id', absint($_REQUEST['com']), 'company' ):null;
 		$current_abi_type = isset($_REQUEST['abit'])?get_term_by( 'id', absint($_REQUEST['abit']), 'abi_type' ):null;
-		$current_hotel_project = isset($_REQUEST['hotel_project'])?get_term_by( 'id', absint($_REQUEST['hotel_project']), 'hotel_project' ):null;
+		$current_hproject = isset($_REQUEST['hpj'])?get_term_by( 'id', absint($_REQUEST['hpj']), 'hotel_project' ):null;
 	}
 
 

@@ -33,7 +33,7 @@ trait Item_Decorator {
 			'current_iproject'      => 'interior_project',
 			'current_company'       => 'company',
 			'current_abi_type'      => 'abi_type',
-			'current_hotel_project' => 'hotel_project',
+			'current_hproject'      => 'hotel_project',
 		];
 	}
 

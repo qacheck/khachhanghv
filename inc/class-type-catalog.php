@@ -237,7 +237,7 @@ final class Type_Catalog {
 		'company'               => [ 'global' => 'current_company',        'param' => 'com' ],
 		'abi_type'              => [ 'global' => 'current_abi_type',       'param' => 'abit' ],
 		'ocontractor'           => [ 'global' => 'current_ocontractor',    'param' => 'oct' ],
-		'hotel_project'         => [ 'global' => 'current_hotel_project',  'param' => 'hotel_project' ],
+		'hotel_project'         => [ 'global' => 'current_hproject',       'param' => 'hpj' ],
 	];
 
 	/**
