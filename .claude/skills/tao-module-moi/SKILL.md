@@ -9,6 +9,7 @@ description: Checklist thêm một module mới vào theme khachhanghv (post typ
 
 ## Bước 0. Chọn module mẫu
 Tìm module có sẵn giống nhất và xem commit thêm nó để chép đúng phong cách:
+(Các commit mẫu có file `inc/admin/class-admin-<slug>.php` và `class-admin-<slug>_cat.php`: từ 4.26.0 bỏ qua hai file đó, chỉ thêm dòng vào `Type_Catalog::POST_TYPES` / `TAXONOMIES`.)
 
 | Kiểu | Module mẫu | Commit tham khảo |
 |---|---|---|
@@ -26,18 +27,27 @@ Module giống hệt một module cũ mà chưa có family thì báo Kiến trú
       `supports => ['title','thumbnail']`), đặt ngay sau post type của module mẫu.
       Và `register_taxonomy('abc_cat', 'abc', ...)` với `capabilities` `manage_terms/edit_terms/delete_terms/assign_terms` = `edit_abcs`,
       `public => false`, `show_admin_column => true`, `rewrite => false`.
-- [ ] **2. `inc/admin/class-admin-abc.php`** (mới): lớp `Admin_Abc` chép từ module mẫu, đổi slug.
-      Thêm nonce cho ô `thumbnail_title` (mẫu cũ thiếu).
-- [ ] **3. `inc/admin/class-admin-abc_cat.php`** (mới): lớp `Admin_Abc_Cat`, chép từ mẫu.
-- [ ] **4. `inc/admin/class-admin.php`**: thêm 2 dòng `require_once THEME_DIR.'/inc/admin/class-admin-abc.php';` và `..._cat.php` cạnh module mẫu.
-- [ ] **5. `assets/css/admin-abc.css`** (mới): `#newabc_cat_parent { display: none; }`.
+- [ ] **2. `inc/class-type-catalog.php`**: thêm 1 dòng vào `POST_TYPES` cho `abc` (cạnh module mẫu): `'abc' => [ 'css' => true ],`. Không còn file
+      `class-admin-abc.php`: meta box `slugdiv`/`pageparentdiv`, tắt lọc tháng, ô "Tiêu đề ảnh thumbnail" (nonce `<slug>_thumbnail_title_nonce`) do `Admin_Post_Types` lo.
+      Điểm khác khai báo bằng khóa (xem chú thích bảng): `css` (nạp `admin-abc.css`), `no_parent_box`, `boxes` (gỡ thêm box taxonomy ngữ cảnh,
+      vd `[ 'tagsdiv-version' => 'side' ]`), `columns` (`thumbnail_title`/`note`/`zalo`/`dates`), `unset_date`, `cat_filter`, `admin_order`, `extra`.
+      Chọn theo module mẫu giống nhất: xem dòng của module mẫu trong bảng. Code riêng thật (chống trùng...) thì thêm file `inc/admin/class-admin-<tên>.php` + khóa `extra`.
+- [ ] **3. `inc/class-type-catalog.php`**: thêm 1 dòng vào `TAXONOMIES` cho `abc_cat` (cạnh module mẫu), cùng `kind` với nhóm của module mẫu
+      (`count` cho Card_Module/family dconstruction; `named` + `name` cho module View có nhóm). Không còn file `class-admin-abc_cat.php`;
+      cột, slug tự động và CSS `manage-abc_cat.css` do `Admin_Taxonomies` lo.
+- [ ] **4.** (đã bỏ) `inc/admin/class-admin.php` không còn phải sửa: không có lớp admin riêng cho post type để nạp.
+- [ ] **5. `assets/css/admin-abc.css`** (mới, chỉ khi dòng bảng có `'css' => true`): `#newabc_cat_parent { display: none; }`.
 - [ ] **6. `assets/css/manage-abc_cat.css`** (mới): ẩn ô mô tả/slug/parent của màn hình nhóm, chép từ mẫu.
+      Nếu `kind` là `named` hoặc `phone`: tạo thêm `assets/js/manage-abc_cat.js` (chép từ mẫu), vì `Admin_Taxonomies` tự nạp file này (thiếu là 404).
 - [ ] **7. `framework-customizations/theme/options/posts/abc.php`** (mới): option Unyson, box khóa `abc`, mọi khóa `abc_*`.
       Chú ý không chép nhầm tiền tố của module mẫu (từng phải sửa bằng migration v1).
-- [ ] **8. `inc/class-header.php`**: hàm `private function abc_menu()`:
-      Card_Module → menu 1 cấp như `collection_menu()`; family dconstruction → menu con theo chủ đầu tư như `fullarchitecture_menu()`.
-      Kiểm tra quyền `read_abcs || edit_abcs`, escape `esc_html`/`esc_url`/`absint`.
-- [ ] **9. `framework-customizations/theme/options/menu-settings.php`**: thêm `'abc' => 'ABC',` vào mảng `$menus` (cạnh module cùng nhóm).
+- [ ] **8. `inc/class-type-catalog.php`**: thêm 1 dòng vào `MENUS` (cạnh module cùng nhóm; thứ tự trong bảng = thứ tự lựa chọn ở Sắp xếp menu):
+      menu 1 link như `collection`: `'abc' => [ 'label' => 'ABC' ],`;
+      family dconstruction (menu con theo chủ đầu tư, có nút đẩy term): `'abc' => [ 'label' => 'ABC', 'ctx' => 'passwords' ],`;
+      module theo ngữ cảnh khác thì `ctx` là taxonomy ngữ cảnh có sẵn trong `CONTEXTS` (vd `'ctx' => 'version'`). Ngữ cảnh mới (hiếm) thì thêm 1 dòng `CONTEXTS`
+      (`global`, `param`) và cả biến toàn cục + tham số URL trong `Setup::wp_loaded()` (chưa dùng chung bảng).
+      Quyền xem menu luôn là `read_abcs || edit_abcs`. Không còn viết hàm `abc_menu()` trong `Header`.
+- [ ] **9.** (đã bỏ) `framework-customizations/theme/options/menu-settings.php` không còn phải sửa: danh sách lựa chọn tự lấy nhãn từ `Type_Catalog::MENUS`.
 - [ ] **10. `modules/abc/module.php`** (mới):
       ```php
       <?php
@@ -65,8 +75,8 @@ Link tùy ý và nút 1..5 (tự gắn bằng hook; tắt bằng `'applied_conte
 
 ## Kiểm tra
 ```bash
-php -l inc/class-custom-types.php inc/class-header.php inc/admin/class-admin.php inc/admin/class-admin-abc.php \
-  inc/admin/class-admin-abc_cat.php modules/abc/module.php framework-customizations/theme/options/posts/abc.php \
+php -l inc/class-custom-types.php inc/class-header.php inc/class-type-catalog.php \
+  inc/admin/class-admin-post-types.php modules/abc/module.php framework-customizations/theme/options/posts/abc.php \
   framework-customizations/theme/options/menu-settings.php
 grep -rln "abc" inc modules framework-customizations assets/css style.css README.md   # đủ các file trong checklist
 grep -n "<slug_mẫu>" <các file mới>                                                     # không còn sót slug của module mẫu
