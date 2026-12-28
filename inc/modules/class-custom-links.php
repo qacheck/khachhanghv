@@ -2,7 +2,7 @@
 namespace HomeViet\Modules;
 
 /**
- * Link tùy ý (nhãn + url) cho phần tử của MỌI module.
+ * Link tùy ý (nhãn + url) và "Thư mục" (PC PATH sửa nhanh) cho phần tử của MỌI module.
  *
  * Design pattern: DECORATOR qua hook - không sửa từng module, chỉ "bọc" các điểm chung mà mọi module đều có:
  *  - Admin: filter fw_post_options thêm option "<post_type>_links" (Unyson addable-popup) vào box
@@ -18,6 +18,11 @@ namespace HomeViet\Modules;
  *
  * Hiển thị: link admin màu xanh (btn-primary) trước, link sửa nhanh màu đỏ (btn-danger) sau.
  *
+ * PC PATH sửa nhanh: ô "Thư mục" được chèn vào form sửa nhanh cùng mục Link, hiện thành nút đỏ "Thư mục" đứng đầu
+ * nhóm đỏ; lưu như link đỏ (theo phần tử hoặc theo ngữ cảnh) ở meta _hv_pcpath. Module có ô PC PATH riêng trong form
+ * (tên kết thúc "_pcpath": data, documents, collaboration, task) thì không chèn thêm. Nút xanh "Thư mục" (admin,
+ * option <post_type>_pcpath) do view của từng module vẽ.
+ *
  * Module theo ngữ cảnh (cấu hình 'sub_term_global' hoặc 'links_context', vd current_client = chủ đầu tư): dữ liệu sửa nhanh của các
  * module này lưu riêng cho từng ngữ cảnh, nên link đỏ cũng vậy: term meta _hv_links của term ngữ cảnh,
  * dạng [ post_id => links ]. Link xanh (admin) vẫn theo phần tử như "Thông mặc định".
@@ -30,6 +35,8 @@ final class Custom_Links {
 
 	/** Post meta lưu link nhập ở form sửa nhanh: [ [ 'label' => ..., 'url' => ... ], ... ] */
 	const META = '_hv_links';
+	/** Meta lưu PC PATH nhập ở form sửa nhanh (cùng nơi lưu với link đỏ). */
+	const PCPATH_META = '_hv_pcpath';
 	/** Số link tối đa mỗi nơi (admin / sửa nhanh). */
 	const LIMIT = 30;
 
@@ -122,6 +129,33 @@ final class Custom_Links {
 		update_post_meta( $post_id, self::META, $links );
 	}
 
+	/** PC PATH nhập ở form sửa nhanh ('' = chưa có). */
+	public function quick_pcpath( $post_id, $context_term_id = 0 ) {
+		if ( $context_term_id ) {
+			$all  = get_term_meta( $context_term_id, self::PCPATH_META, true );
+			$path = is_array( $all ) && isset( $all[ $post_id ] ) ? $all[ $post_id ] : '';
+		} else {
+			$path = get_post_meta( $post_id, self::PCPATH_META, true );
+		}
+		return is_string( $path ) ? $path : '';
+	}
+
+	/** Đường dẫn Windows có dấu "\" nên phải wp_slash() trước khi ghi meta. */
+	private function save_quick_pcpath( $post_id, $context_term_id, $path ) {
+		if ( $context_term_id ) {
+			$all = get_term_meta( $context_term_id, self::PCPATH_META, true );
+			$all = is_array( $all ) ? $all : [];
+			if ( '' !== $path ) {
+				$all[ $post_id ] = $path;
+			} else {
+				unset( $all[ $post_id ] );
+			}
+			update_term_meta( $context_term_id, self::PCPATH_META, wp_slash( $all ) );
+			return;
+		}
+		update_post_meta( $post_id, self::PCPATH_META, wp_slash( $path ) );
+	}
+
 	/**
 	 * Đọc link từ form sửa nhanh: hv_links[label][] và hv_links[url][] (cùng thứ tự).
 	 */
@@ -156,6 +190,10 @@ final class Custom_Links {
 			'btn-danger'  => $this->quick_links( $post_id, $context_term_id ),
 		];
 		foreach ( $groups as $class => $links ) {
+			if ( 'btn-danger' === $class && '' !== ( $pcpath = $this->quick_pcpath( $post_id, $context_term_id ) ) ) {
+				// Không dùng esc_url: giao thức openfolder:// không nằm trong danh sách cho phép.
+				$buttons .= '<a class="btn btn-sm btn-danger my-1 mx-1" href="openfolder://open?path=' . esc_attr( $pcpath ) . '" target="_blank">Thư mục</a>';
+			}
 			foreach ( $links as $link ) {
 				$buttons .= '<a class="btn btn-sm ' . $class . ' my-1 mx-1" href="' . esc_url( $link['url'] ) . '" target="_blank" rel="noopener">' . esc_html( $link['label'] ) . '</a>';
 			}
@@ -165,6 +203,14 @@ final class Custom_Links {
 			$class .= ' d-flex flex-wrap justify-content-center mt-2';
 		}
 		return '<div class="' . esc_attr( $class ) . '">' . $buttons . '</div>';
+	}
+
+	/** Ô "Thư mục" (PC PATH) trong form sửa nhanh. */
+	private function pcpath_field_html( $post_id, $context_term_id ) {
+		return '<div class="hv-pcpath-field mt-3">'
+			. '<div class="mb-1">Thư mục</div>'
+			. '<input type="text" class="form-control" name="hv_pcpath" value="' . esc_attr( $this->quick_pcpath( $post_id, $context_term_id ) ) . '" placeholder="D:\\...">'
+			. '</div>';
 	}
 
 	/**
@@ -310,8 +356,14 @@ final class Custom_Links {
 				break;
 
 			case 'update':
-				if ( $request->get_param( 'hv_links_present' ) && ( current_user_can( $module->cap_edit() ) || current_user_can( 'manage_options' ) ) ) {
+				if ( ! current_user_can( $module->cap_edit() ) && ! current_user_can( 'manage_options' ) ) {
+					return $response;
+				}
+				if ( $request->get_param( 'hv_links_present' ) ) {
 					$this->save_quick_links( $post_id, $context, $this->links_from_request( $request->get_param( 'hv_links' ) ) );
+				}
+				if ( $request->has_param( 'hv_pcpath' ) ) {
+					$this->save_quick_pcpath( $post_id, $context, sanitize_pcpath( $request->get_param( 'hv_pcpath' ) ) );
 				}
 				return $response;
 
@@ -329,10 +381,13 @@ final class Custom_Links {
 	}
 
 	/**
-	 * Chèn mục Link vào form sửa nhanh, ngay trên vùng thông báo + nút Lưu.
+	 * Chèn ô "Thư mục" (nếu form chưa có ô PC PATH riêng) và mục Link vào form sửa nhanh, ngay trên vùng thông báo + nút Lưu.
 	 */
 	private function insert_form_field( $form, $post_id, $module, $context = 0 ) {
 		$field = $this->form_html( $post_id, $context );
+		if ( ! preg_match( '/\sname="[a-z0-9_]+_pcpath"/', $form ) ) {
+			$field = $this->pcpath_field_html( $post_id, $context ) . $field;
+		}
 		foreach ( array_unique( [ $module->post_type(), $module->slug() ] ) as $key ) {
 			$pos = strpos( $form, '<div id="edit-' . $key . '-response"' );
 			if ( false !== $pos ) {
