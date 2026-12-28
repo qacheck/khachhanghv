@@ -15,7 +15,7 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 |---|---|
 | `functions.php` | Nạp `vendor/autoload.php` và khởi tạo `HomeViet\Theme` |
 | `inc/class-theme.php` | Nạp các module; tạo role `manager` khi kích hoạt theme |
-| `inc/class-authentication.php` | Bắt buộc đăng nhập toàn site, cho qua REST/AJAX/Cron, chặn index |
+| `inc/class-authentication.php` | Bắt buộc đăng nhập toàn site và REST API, cho qua AJAX/Cron, chặn index |
 | `inc/class-custom-types.php` | Đăng ký ~64 CPT + taxonomy (mỗi CPT có `capability_type` riêng, `map_meta_cap => true`) |
 | `inc/class-header.php` | Menu quản lý ở header, dựng theo option `menu_top/middle/bottom`: `Header::menu_html()` sinh mọi mục từ bảng `Type_Catalog::MENUS` + `CONTEXTS` (không còn hàm `<slug>_menu()`), `page_menu_html()` dùng chung với dòng MÁY/HẠNG MỤC |
 | `inc/class-api.php` | REST `theme-api/v1/*` dùng chung: phân quyền user, Google Drive, đếm media |
@@ -192,6 +192,11 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.29.1 – REST API yêu cầu đăng nhập
+- REST API yêu cầu đăng nhập giống frontend (cookie + nonce hoặc Application Password). Namespace cần gọi khi chưa
+  đăng nhập khai báo ở `Authentication::public_rest_namespaces()` hoặc filter `hv_public_rest_namespaces`.
+- Code: `Authentication::require_login_for_rest()`.
 
 ### 4.29.0 – PC PATH (nút "Thư mục") cho mọi module
 - Form sửa nhanh của mọi module có thêm ô "Thư mục", hiện thành nút đỏ "Thư mục" trên thẻ. Module đã có ô riêng (data, documents, collaboration, task) giữ nguyên.
